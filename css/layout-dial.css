@@ -311,6 +311,7 @@ html body .side-panel .sp-tab {
   border-radius: 3px !important; background: color-mix(in srgb, var(--muted) 45%, transparent) !important;
   box-shadow: none !important; animation: none !important; opacity: .5 !important;
 }
+html body .side-panel .sp-tab::after { inset: -12px -20px !important; } /* 45 x 80 px finger target on a 5 px handle */
 html body.sp-open .side-panel .sp-tab { opacity: .85 !important; }
 html body.sp-scrolling .side-panel .sp-tab { opacity: .12 !important; }
 

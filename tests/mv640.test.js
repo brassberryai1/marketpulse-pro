@@ -42,6 +42,7 @@ check('2. the star is gone and a plain handle takes its place', function () {
 
 check('2. the tap target is the same as before', function () {
   assert(/\.sp-tab::after \{ content: ''; position: absolute; inset: -12px; \}/.test(app), 'the finger target from app.css still applies');
+  assert(/html body \.side-panel \.sp-tab::after \{ inset: -12px -20px !important; \}/.test(late), 'and the thin handle keeps a 45 px wide target, not a 29 px one');
   assert(/\$\('#spTab', box\)\.onclick/.test(nav), 'and tapping the handle still opens and closes the panel');
 });
 

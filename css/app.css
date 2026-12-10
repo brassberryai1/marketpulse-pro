@@ -3080,3 +3080,16 @@ td .px-stamp { font-size: 9.5px; opacity: .7; }
 .mv-thin { margin-top: 4px; }
 .mv-list .mv-row { border-bottom: 1px dashed var(--line); padding: 9px 0; }
 .mv-list .mv-row:last-child { border-bottom: 0; }
+
+/* 6.48: the last thing on a screen clears the floating + button and the bottom nav.
+   On a phone the price line was sitting under both: the FAB covered its right end and the nav cut its second line.
+   The scroll container now reserves the nav, the FAB and a gap, and the status lines keep clear of the FAB's column. */
+body.nav-style-tabs .main { padding-bottom: calc(164px + env(safe-area-inset-bottom, 0px)); }
+body.layout-grid.nav-style-tabs .main { padding-bottom: calc(180px + env(safe-area-inset-bottom, 0px)); }
+body.layout-grid:not(.nav-style-tabs) .main { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
+body.nav-style-rudder .main { padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px)) !important; }
+.hero .pstat, .hero .pstat.warn { padding-right: 76px; }
+
+/* 6.48: on the theme-kit screen the sticky header let the page text show through it - one card's words and a red OFF pill
+   were legible behind "MarketPulse Pro". The header goes opaque there, the same as it already is on Home. */
+body:has(.tp-sec) .topbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }

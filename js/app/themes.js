@@ -35,7 +35,17 @@ var THEME_KITS = [['auto', 'Default', 'Classic look, light or dark with your pho
   // 6.45: the round-gauge family grows by three, all on the Dial layout
   ['midnightdial', 'Midnight Dial (dark)', 'Near-black navy page, blue ring, deep navy gauge with big green / red numbers'],
   ['rosedial', 'Rose Dial (light)', 'Blush page, deep rose gauge with cream numbers, soft neumorphic cards'],
-  ['emeralddial', 'Emerald Dial (dark)', 'Deep green page, mint ring, forest gauge with big green / red numbers']];
+  ['emeralddial', 'Emerald Dial (dark)', 'Deep green page, mint ring, forest gauge with big green / red numbers'],
+  // 6.48: the seven sculpted 3D dials from his own sheet, and the two reverse-colour variants of them
+  ['embersolar', 'Ember Solar Dial', 'Sculpted 3D dial: matte charcoal base, raised plates, gold-to-red carved arc'],
+  ['kyotomatcha', 'Kyoto Matcha & Lacquer', 'Sculpted 3D dial: deep matcha base, sage-to-lacquer arc, cream ink'],
+  ['graphitelime', 'Graphite Lime Dial', 'Sculpted 3D dial: graphite base, lime-to-ember arc, hard shadows'],
+  ['midnightemerald', 'Midnight Emerald Dial', 'Sculpted 3D dial: forest base, gold-to-emerald arc, brass numerals'],
+  ['royalplum', 'Royal Plum Dial', 'Sculpted 3D dial: plum base, champagne-to-amber arc, carved grooves'],
+  ['satrana', 'Satrana Emerald & Brass', 'Sculpted 3D dial: deep emerald base, brass-to-ivory arc, brass rims'],
+  ['olivecitron', 'Olive Citron & Charcoal Stone', 'Sculpted 3D dial: charcoal stone base, citron-to-bone arc'],
+  ['embersolarrev', 'Ember Solar Dial - Reverse', 'The Ember Solar dial inverted: warm light base, dark carved lip, amber ink'],
+  ['kyotomatcharev', 'Kyoto Matcha - Reverse', 'The Kyoto Matcha dial inverted: cream base, sage ink, reversed groove shadows']];
 function themesPickerHtml() {
   const cur = S.settings.theme || 'auto';
   const grid = list => {
@@ -49,7 +59,7 @@ function themesPickerHtml() {
   const listed = THEME_KITS.filter(k => { return THEME_HIDDEN.indexOf(k[0]) < 0 || k[0] === cur; });
   const nw = listed.filter(k => { return NEW_THEMES.indexOf(k[0]) >= 0; });
   const old = listed.filter(k => { return NEW_THEMES.indexOf(k[0]) < 0; });
-  return blockHtml('newthemes', '✨ New themes', grid(nw), nw.length + ' new colour themes: Cyber Glass and the three round gauges') + blockHtml('oldthemes', 'Older themes', grid(old), old.length + ' themes, Default first');
+  return blockHtml('newthemes', '✨ New themes', grid(nw), nw.length + ' new colour themes: the seven sculpted dials and their two reverse variants') + blockHtml('oldthemes', 'Older themes', grid(old), old.length + ' themes, Default first');
 }
 function themeSummary() {
   const T = window.ThemeOpts;

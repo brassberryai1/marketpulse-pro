@@ -26,7 +26,7 @@ var DROPPED = ['royalglass', 'auroraglass', 'sunsetglass', 'bronzeglass', 'navyg
 
 check('1. Cyber Glass is the only glass theme in the build', function () {
   assert(/^\s*\['cyberglass', 'Cyber Glass \(dark\)'/m.test(shell), 'THEMES lists Cyber Glass');
-  assert(/\{ cyberglass: 'hero'/.test(shell), 'it opens in the hero layout');
+  assert(/\bcyberglass: 'hero'/.test(shell), 'it opens in the hero layout');
   assert(/^\s*\['cyberglass', 'Cyber Glass \(dark\)', 'Deep violet-black glass/m.test(kits), 'THEME_KITS describes it');
   assert(common.indexOf("var NEW_THEMES = ['cyberglass',") === 0 + common.indexOf("var NEW_THEMES = ['cyberglass',"), 'the New group starts with it');
   DROPPED.forEach(function (id) {
@@ -90,18 +90,18 @@ check('7. the blur budget', function () {
 
 check('8. version sync and the identifiers that carry saved data', function () {
   var v = JSON.parse(rd('version.json'));
-  assert(v.version === '6.47', 'version.json version');
+  assert(v.version === '6.48', 'version.json version');
   assert(v.history[0].version === v.version, 'history[0] is this release');
   assert(v.history[0].date === '2026-12-11', 'dated today');
   var notes = v.notes[0];
   assert(/MarketPulse Pro/.test(notes) && notes.length > 200, 'the note says what changed');
-  assert(rd('js/app.js').indexOf("var APP_VERSION = '6.47'") > 0, 'APP_VERSION');
-  assert(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.47'") > 0, 'sw.js VERSION');
-  assert(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.47') === 0, 'README title');
-  assert(rd('README.md').indexOf('## New in 6.47') > 0, 'README release notes');
+  assert(rd('js/app.js').indexOf("var APP_VERSION = '6.48'") > 0, 'APP_VERSION');
+  assert(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.48'") > 0, 'sw.js VERSION');
+  assert(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.48') === 0, 'README title');
+  assert(rd('README.md').indexOf('## New in 6.48') > 0, 'README release notes');
   var g = rd('UPLOAD-GUIDE.txt');
-  assert(g.indexOf('MarketPulse Pro 6.47') === 0, 'UPLOAD-GUIDE header');
-  assert(g.indexOf('"version": "6.47"') > 0, 'UPLOAD-GUIDE version line');
+  assert(g.indexOf('MarketPulse Pro 6.48') === 0, 'UPLOAD-GUIDE header');
+  assert(g.indexOf('"version": "6.48"') > 0, 'UPLOAD-GUIDE version line');
   assert(/fp_state_v1/.test(rd('js/app/folders.js')), 'the saved-state key is unchanged');
   assert(/MarketPulse Pro/.test(rd('index.html')), 'the app name is unchanged');
 });

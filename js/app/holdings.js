@@ -264,6 +264,7 @@ function renderHoldings(el, opts) {
   el.innerHTML = h;
   bindTables(el, () => { again(); });
   bindCommon(el);
+  if (typeof bindDialEntries === 'function') bindDialEntries(el);
   bindFoldTree(el);
   const dh = $('#deadHead', el);if (dh) dh.onclick = () => { S.settings.deadOpen = S.settings.deadOpen === 0 ? 1 : 0; save(); again(); };
   const mb = $('#moreRows', el);if (mb) mb.onclick = () => { holdLimit += 150; again(); };

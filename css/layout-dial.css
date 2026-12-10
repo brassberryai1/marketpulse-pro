@@ -344,3 +344,7 @@ body.layout-hero .dd-chart .mh-line { stroke: var(--dc); stroke-width: 2px; fill
 body.layout-hero .dd-chart .mh-prev { stroke: currentColor; stroke-opacity: .3; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
 /* solid light cards: the index change takes the card's own ink, like .dd-pct already does there */
 html[data-theme="amber3d"] body.layout-hero .dd-nifty .dn-chg, html[data-theme="neoblocks"] body.layout-hero .dd-nifty .dn-chg { color: inherit; }
+
+/* 6.48: the last thing on the screen clears the floating + button and the bottom nav (the app.css rule is beaten by the
+   two layout rules above, so the reservation is made here, at the same specificity and after them) */
+body.layout-dial.nav-style-tabs .main, body.layout-hero.nav-style-tabs .main { padding-bottom: calc(164px + env(safe-area-inset-bottom, 0px)); }

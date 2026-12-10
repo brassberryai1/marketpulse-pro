@@ -183,15 +183,15 @@ check('the 6.21 note tells him the gallery copies stop', function () {
 
 check('version 6.24 everywhere, release notes and guide', function () {
   var v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '6.47');
-  assert.strictEqual(v.history[0].version, '6.47');
+  assert.strictEqual(v.version, '6.48');
+  assert.strictEqual(v.history[0].version, '6.48');
   assert.ok(/delisted/.test(JSON.stringify(v.history.filter(h => h.version === '6.21'))), 'the 6.21 note explains the dead identifiers');
-  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '6.47'") > 0);
-  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.47'") > 0);
-  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.47') === 0, 'README title');
+  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '6.48'") > 0);
+  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.48'") > 0);
+  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.48') === 0, 'README title');
   assert.ok(rd('README.md').indexOf('## New in 6.24') > 0, 'README release notes');
   var g = rd('UPLOAD-GUIDE.txt');
-  assert.ok(g.indexOf('MarketPulse Pro 6.47') === 0 && g.indexOf('marketpulse-pro') > 0 && g.indexOf('"version": "6.47"') > 0, 'upload guide');
+  assert.ok(g.indexOf('MarketPulse Pro 6.48') === 0 && g.indexOf('marketpulse-pro') > 0 && g.indexOf('"version": "6.48"') > 0, 'upload guide');
 });
 
 console.log(fails ? ('\n' + fails + ' failed') : '\nall passed');

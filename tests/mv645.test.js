@@ -33,7 +33,7 @@ check('the three are listed as the new themes, and only they are', function () {
   var m = /var NEW_THEMES = \[([^\]]*)\]/.exec(app);
   assert.ok(m, 'NEW_THEMES missing');
   var ids = m[1].split(',').map(function (s) { return s.replace(/['\s]/g, ''); });
-  assert.deepStrictEqual(ids, ['cyberglass'].concat(KITS));
+  assert.deepStrictEqual(ids, ['embersolar', 'kyotomatcha', 'graphitelime', 'midnightemerald', 'royalplum', 'satrana', 'olivecitron', 'embersolarrev', 'kyotomatcharev']);
 });
 check('they are colour only: no images, no web fonts, nothing fetched', function () {
   assert.ok(!/url\(\s*['"]?https?:|@import|fonts\.(googleapis|gstatic)\.com/.test(kitCss));
@@ -126,14 +126,14 @@ check('kits-6-45.css is the last stylesheet, so it wins over the kits it extends
 // ---------- version sync ----------
 check('version 6.47 in APP_VERSION, sw.js, version.json, README, UPLOAD-GUIDE', function () {
   var v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '6.47');
-  assert.strictEqual(v.history[0].version, '6.47');
-  assert.strictEqual(v.history[1].version, '6.46');
-  assert.ok(app.indexOf("var APP_VERSION = '6.47'") > 0);
-  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.47'") > 0);
-  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.47') === 0);
+  assert.strictEqual(v.version, '6.48');
+  assert.strictEqual(v.history[0].version, '6.48');
+  assert.strictEqual(v.history[2].version, '6.46');
+  assert.ok(app.indexOf("var APP_VERSION = '6.48'") > 0);
+  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.48'") > 0);
+  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.48') === 0);
   var g = rd('UPLOAD-GUIDE.txt');
-  assert.ok(g.indexOf('MarketPulse Pro 6.47') === 0 && g.indexOf('"version": "6.47"') > 0);
+  assert.ok(g.indexOf('MarketPulse Pro 6.48') === 0 && g.indexOf('"version": "6.48"') > 0);
 });
 check('the compatibility identifiers are untouched', function () {
   ['fp_state_v1', 'b2_tab', 'fp_seen_new', 'mv_menu_open'].forEach(function (k) {

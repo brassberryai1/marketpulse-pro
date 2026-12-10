@@ -39,7 +39,7 @@ var css = cssFiles.map(function (f) { return rd('css/' + f); }).join('\n');
 var kit24 = rd('css/kits-6-24.css');
 
 check('the five 6.24 themes are in the theme list, in the order he sent them', function () {
-  assert.deepStrictEqual(NEW_THEMES, ['cyberglass', 'midnightdial', 'rosedial', 'emeralddial'], 'NEW_THEMES is the last two rounds: Cyber Glass and the three round gauges');
+  assert.deepStrictEqual(NEW_THEMES, ['embersolar', 'kyotomatcha', 'graphitelime', 'midnightemerald', 'royalplum', 'satrana', 'olivecitron', 'embersolarrev', 'kyotomatcharev'], 'NEW_THEMES is the last two rounds: the seven sculpted dials and their two reverse variants');
   var pos = NEW5.map(function (id) { return kitIds.indexOf(id); });
   pos.forEach(function (p, i) { assert.ok(p >= 0, NEW5[i] + ' is a theme'); });
   assert.deepStrictEqual(pos.slice().sort(function (a, b) { return a - b; }), pos, 'listed in the order he sent them');
@@ -105,10 +105,10 @@ check('the New group holds the last two rounds, and everything else is under Old
   var listed = kits.filter(function (k) { return THEME_HIDDEN.indexOf(k[0]) < 0; });
   var nw = listed.filter(function (k) { return NEW_THEMES.indexOf(k[0]) >= 0; }).map(function (k) { return k[0]; });
   var old = listed.filter(function (k) { return NEW_THEMES.indexOf(k[0]) < 0; }).map(function (k) { return k[0]; });
-  assert.deepStrictEqual(nw, ['cyberglass', 'midnightdial', 'rosedial', 'emeralddial'], 'New themes is Cyber Glass and the three round gauges');
+  assert.deepStrictEqual(nw, ['embersolar', 'kyotomatcha', 'graphitelime', 'midnightemerald', 'royalplum', 'satrana', 'olivecitron', 'embersolarrev', 'kyotomatcharev'], 'New themes is the seven sculpted dials and their two reverse variants');
   assert.strictEqual(nw.length + old.length, listed.length, 'no theme is in both groups or missing');
   assert.strictEqual(listed.length, kitIds.length - HIDDEN.length, 'the picker lists ' + listed.length + ' themes');
-  assert.ok(/new colour themes: Cyber Glass and the three round gauges/.test(themeSrc), 'the New group says what it holds');
+  assert.ok(/new colour themes: the seven sculpted dials and their two reverse variants/.test(themeSrc), 'the New group says what it holds');
   assert.ok(!/6\.01, 4\.21, 4\.17/.test(themeSrc), 'the old subtitle is gone');
 });
 
@@ -131,17 +131,17 @@ check('the chart ramp a screen asks for is the one on screen now, not the one at
 
 check('version 6.24 everywhere, and the notes name the five and the sixteen', function () {
   var v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '6.47');
-  assert.strictEqual(v.history[0].version, '6.47');
+  assert.strictEqual(v.version, '6.48');
+  assert.strictEqual(v.history[0].version, '6.48');
   var notes = v.notes.join(' ');
   var labels = { rosecream: 'Rose & Cream', maroonglass: 'Maroon Glass', bronzepaper: 'Bronze Paper', navyteal: 'Navy Teal', tangerine: 'Tangerine' };
   NEW5.forEach(function (id) { assert.ok(notes.indexOf(labels[id]) >= 0, id + ' named in the notes'); });
   assert.ok(notes.indexOf('sixteen of the oldest flat colour-swap themes') > 0, 'the pruning is stated');
-  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '6.47'") > 0);
-  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.47'") > 0);
+  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '6.48'") > 0);
+  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.48'") > 0);
   assert.ok(rd('sw.js').indexOf("'css/kits-6-24.css'") > 0, 'the new stylesheet is in the offline shell');
   assert.ok(rd('index.html').indexOf('css/kits-6-24.css') > 0, 'and loaded by the page');
-  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.47') === 0);
+  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.48') === 0);
   assert.ok(rd('README.md').indexOf('## New in 6.24') > 0);
 });
 

@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.47
+# MarketPulse Pro (web app) v6.48
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -7,7 +7,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
 
-## New in 6.47
+## New in 6.48
+
+6.48 adds the seven sculpted 3D dial themes Rajiv drew in his own sheet to MarketPulse Pro, plus two reverse-colour variants of them, and one big round dial that opens from the Home orbs, the allocation pills, a legend row and the Stocks, Mutual funds and FDs screens. Each theme takes its four printed colours exactly as they appear on his sheet; the page is the printed base, the raised plates are that base lifted by one fixed step, the dial is a carved face with a two-colour arc from accent to accent2, the metric rows sit in recessed grooves and the nav is a raised plate with the active tab pressed in. Under the dial, five raised orbs pick the class the dial reads - ALL, EQ, MF, FD, GLD - and the chosen one stays sunk in its well. Tapping it again, or the arrow on the dial, opens the big round dial: the slice's value, its share of the portfolio as the arc, its day change and the holdings behind it. The same view opens from an allocation pill, from a legend row and from the Stocks, Mutual funds and FDs screens, and outside these nine themes it draws the theme's own flat surface, so no carved chrome reaches the older themes. The two reverse variants turn the matte base light, keep the accent hue and re-tune it for contrast on a light ground, and reverse the groove shadows so the geometry still reads carved. The dial's numbers clear 4.5:1 on every one of the nine.
+
 - **The Card layout's index panel is back** (`css/layout-dial.css`): `.dd-nifty` and `.dd-chart` were `display:none` outside Layout = Dial, so on the Card layout the P&L card drew the big number on the left and left the right half empty in every theme - the case Rajiv circled on Rose Dial. The card is a two-column grid now: the day P&L on the left, NIFTY 50 with its value, change and session line on the right, and the session sparkline as the card's full-bleed background (edge to edge, opacity .3) with a scrim of the card's own paint fading out under the text. The big number keeps to one line (`white-space: nowrap`, slightly smaller clamp) so it cannot wrap next to the panel.
 - **The price-status line follows the card's ink** (`css/kits-6-45.css`): `.hero .pstat` and `.hero .pstat.muted` forced `#fff`, which was white on white on every theme whose net-worth card is light (Clay, Pearl, Tangerine, Rose, Lilac, Mint, Ice Dial and others). Both now inherit the card's own text colour; the amber `.warn` chip keeps its own ink.
 - **Swept, not sampled**: at 390, all 72 listed themes x 6 layouts = 432 checks - the price-status line is present and visible in all 432, the index panel renders with the live index quote and its sparkline inside the card in all 72 themes in the Card layout, and the Dial and Strip layouts keep their own index blocks.

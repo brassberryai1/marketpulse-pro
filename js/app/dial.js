@@ -1,0 +1,153 @@
+/* MarketPulse Pro 6.48 · the big-round dial detail and the five class orbs.
+ *
+ * One view for every way in: a Home orb (EQ / MF / FD / GLD / ALL), an allocation pill, a legend row, or the
+ * Stocks / Mutual funds / FDs tab. The view is drawn from the theme's own variables only, so an old theme shows its
+ * own surface; the seven sculpted ids add their carved face in css/kits-6-47-sculpted.css.
+ * No number is invented here: every figure comes from the same summary the screen behind it uses.
+ */
+'use strict';
+
+var DIAL7 = ['embersolar', 'kyotomatcha', 'graphitelime', 'midnightemerald', 'royalplum', 'satrana', 'olivecitron', 'embersolarrev', 'kyotomatcharev'];
+var DIAL_ORBS = [['', 'ALL', '\u25C9'], ['stock', 'EQ', '\u25B2'], ['mf', 'MF', '\u2263'], ['fd', 'FD', '\u25A4'], ['sgb', 'GLD', '\u25CF']];
+
+function dial7() {
+  try { return DIAL7.indexOf(String((S.settings && S.settings.theme) || '')) >= 0; } catch (e) { return false; }
+}
+
+// the five orbs sit under the dial and are the dial's class selector: the chosen one stays sunk in its well
+function dialOrbsHtml() {
+  if (!dial7()) return '';
+  const cur = clsFilter || '';
+  return `<div class="dial-orbs" role="group" aria-label="Class for the dial">${DIAL_ORBS.map(o => {
+    const on = cur === o[0];
+    return `<button type="button" class="dial-orb${(on ? ' on' : '')}" data-dorb="${esc(o[0])}" aria-pressed="${on}"><b>${o[2]}</b><small>${o[1]}</small></button>`;
+  }).join('')}</div>`;
+}
+
+// a sector / industry / person slice of the stocks in view, grouped the same way the Analysis screen groups them
+function dialGroup(agg, kind) {
+  const g = {}, list = [];
+  (agg || []).forEach(a => {
+    let s = null;
+    try { s = sectorOf(a.ys, a.symbol); } catch (e) { s = null; }
+    const k = s ? (kind === 'industry' ? (s.industry || s.sector) : s.sector) : 'Unclassified';
+    let x = g[k];
+    if (!x) { x = g[k] = { name: k, value: 0, invested: 0, pnl: 0, day: 0, items: [] }; list.push(x); }
+    x.value += a.value || 0; x.invested += a.invested || 0; x.pnl += a.pnl || 0; x.day += a.dayChange || 0; x.items.push(a);
+  });
+  return list.sort((a, b) => { return b.value - a.value; });
+}
+
+function dialSliceStats(spec) {
+  spec = spec || {};
+  const all = summarizeForRender(scopeOpts());
+  const total = all.value || 0;
+  const out = { label: 'All assets', value: total, day: all.dayChange || 0, pnl: all.pnl || 0, inv: all.invested || 0, total: total, rows: [] };
+  const k = spec.kind === 'cls' ? ({ eq: 'stock', gld: 'sgb' }[spec.key] || spec.key || '') : null;
+  if (spec.kind === 'cls') {
+    const t = k ? summarizeForRender(scopeOpts(k)) : all;
+    out.label = k ? viewClsLabel(k) : 'All assets';
+    out.value = t.value || 0; out.day = t.dayChange || 0; out.pnl = t.pnl || 0; out.inv = t.invested || 0;
+    out.rows = (t.rows || []).filter(r => { return (r.value || 0) > 0; }).sort((a, b) => { return b.value - a.value; }).slice(0, 10)
+      .map(r => { return { label: r.label || r.name || '\u2014', sub: r.member || '', value: r.value || 0 }; });
+  } else if (spec.kind === 'sector' || spec.kind === 'industry') {
+    const agg = A.aggregateStocks(all.rows, CACHE.quotes, CACHE.stats).filter(a => { return a.value > 0; });
+    const g = dialGroup(agg, spec.kind).filter(x => { return x.name === spec.key; })[0];
+    if (g) {
+      out.label = g.name; out.value = g.value; out.day = g.day || 0; out.pnl = g.pnl || 0; out.inv = g.invested || 0;
+      out.rows = g.items.slice(0, 10).map(a => { return { label: a.label || a.symbol || '\u2014', sub: '', value: a.value || 0 }; });
+    }
+  } else if (spec.kind === 'person') {
+    const p = (S.persons || []).filter(x => { return x.name === spec.key; })[0];
+    if (p) {
+      const t = personTotals(p.id), sp = classSplit(t);
+      out.label = p.name; out.value = t.value || 0; out.day = t.dayChange || 0; out.pnl = t.pnl || 0; out.inv = t.invested || 0;
+      out.rows = DIAL_ORBS.filter(o => { return o[0]; }).map(o => { return { label: viewClsLabel(o[0]), sub: '', value: sp[o[0]] || 0 }; })
+        .filter(r => { return Math.abs(r.value) >= 1; }).sort((a, b) => { return b.value - a.value; });
+    }
+  }
+  out.share = total ? out.value / total * 100 : NaN;
+  out.dayPct = (out.value - out.day) ? out.day / (out.value - out.day) * 100 : NaN;
+  return out;
+}
+
+// the one big round dial: the arc is the slice's share of the whole
+function openDialSlice(spec) {
+  const s = dialSliceStats(spec);
+  const pct = isFinite(s.share) ? Math.max(0, Math.min(100, s.share)) : 0;
+  const key = spec && spec.kind === 'cls' ? (spec.key || '') : null;
+  openSheet('\u25C9 ' + s.label, body => {
+    const rows = s.rows.length
+      ? s.rows.map(r => `<div><span class="dds-rn">${esc(r.label)}${(r.sub ? ` <small class="muted">${esc(r.sub)}</small>` : '')}</span><b>${C.fmtShort(r.value)}</b></div>`).join('')
+      : '<div class="muted small">Nothing in this slice yet.</div>';
+    body.innerHTML = `<div class="dds" style="--s:${pct.toFixed(1)}">
+      <div class="dds-disc"><div class="dds-face">
+        <small class="dds-lbl">${esc(s.label)}</small>
+        <b class="dds-val">${C.fmtShort(s.value)}</b>
+        <span class="dds-share">${(isFinite(s.share) ? s.share.toFixed(1) + '% of ' + C.fmtShort(s.total) : 'no value yet')}</span>
+        <span class="dds-day ${cls(s.day)}">${sgn(s.day, C.fmtShort)}${(isFinite(s.dayPct) ? ' (' + C.fmtPct(s.dayPct) + ')' : '')}</span>
+        <small class="dds-sub">${esc(dayWord())} \u00B7 invested ${C.fmtShort(s.inv)}</small>
+      </div></div>
+      <div class="dds-rows">${rows}</div>
+      ${(key !== null ? `<div class="row gap wrap mt"><button type="button" class="btn ghost sm" data-ddsf="1">Show only this in the list</button></div>` : '')}
+    </div>`;
+    const f = $('[data-ddsf]', body);
+    if (f) f.onclick = () => { closeTop(); setClsFilter(key); };
+  }, '', { size: 'form' });
+}
+
+// every way into the view, wired on each render that draws them
+function bindDialOrbs(root) {
+  const el = root || document;
+  $$('[data-dorb]', el).forEach(b => {
+    b.onclick = () => {
+      const k = b.getAttribute('data-dorb');
+      if ((clsFilter || '') === k) openDialSlice({ kind: 'cls', key: k });
+      else setClsFilter(k);
+    };
+  });
+  const ex = $('#ddExpand', el);
+  if (ex) ex.onclick = e => { if (e) e.stopPropagation(); openDialSlice({ kind: 'cls', key: clsFilter || '' }); };
+}
+
+function bindDialEntries(root) {
+  const el = root || document;
+  bindDialOrbs(el);
+  // a pill on the allocation card opens that slice in the big dial (the sheet keeps the plain filter as a button);
+  // themes outside the seven keep the pill doing exactly what it did before
+  if (dial7()) {
+    $$('.cls-chips[data-ccard="alloc"] [data-ccls]', el).forEach(b => {
+      b.onclick = () => { openDialSlice({ kind: 'cls', key: b.getAttribute('data-ccls') || '' }); };
+    });
+  }
+  // a legend row opens its own slice, when the card is grouped by something a slice can be built from
+  const card = $('.alloc-card[data-lgkind]', el);
+  if (card) {
+    const kind = card.getAttribute('data-lgkind');
+    if (kind === 'sector' || kind === 'industry' || kind === 'person') {
+      $$('.legend > div', card).forEach(row => {
+        const sp = row.querySelector('span');
+        if (!sp) return;
+        const nm = sp.textContent.trim();
+        if (!nm) return;
+        row.classList.add('lg-tap');
+        row.setAttribute('role', 'button');
+        row.setAttribute('tabindex', '0');
+        row.onclick = () => { openDialSlice({ kind: kind, key: nm }); };
+      });
+    }
+  }
+  // the Stocks / Mutual funds / FDs screens get the same door, in the same row as their class chips
+  if (dial7() && typeof oneClassTab === 'function' && oneClassTab(tab)) {
+    const bar = $('.chips', el);
+    if (bar && !bar.querySelector('.dial-tabbtn')) {
+      const k = { stocks: 'stock', mfs: 'mf', fds: 'fd', sgbs: 'sgb', bonds: 'bond' }[tab] || '';
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip sm dial-tabbtn';
+      b.textContent = '\u25C9 Big dial';
+      b.onclick = () => { openDialSlice({ kind: 'cls', key: k }); };
+      bar.insertBefore(b, bar.firstChild);
+    }
+  }
+}

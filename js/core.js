@@ -1788,7 +1788,7 @@
       holdings: [],
       // 6.35: lang is part of the default settings, in English: the app's own wording is English, so a device that
       // never opened Settings > Language must not have the setting silently sitting at Hindi. See appLang().
-      settings: { theme: 'auto', autoRefresh: true, sort: 'value', sortDir: 'desc', liveExchange: true, dataStyle: 'heat', priceSource: 'auto', lang: 'en' }
+      settings: { theme: 'cyberglass', autoRefresh: true, sort: 'value', sortDir: 'desc', liveExchange: true, dataStyle: 'heat', priceSource: 'auto', lang: 'en' }
     };
   }
 

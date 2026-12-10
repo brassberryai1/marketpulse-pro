@@ -3,7 +3,7 @@
  * slate-blue pill and a dark charcoal pill, each with a light rim on the top edge, a soft shadow underneath, a
  * hairline border and no flat fill. Type is thin and widely tracked.
  * This sheet loads last, so the html[data-theme="pillstone"] prefix is enough to win over the kits.
- * Also in this file: the brushed-metal dial faces (gold and steel), keyed off html[data-dial-metal]. */
+ * The brushed-metal dial faces were removed in 6.43 at his request; the dial is a plain glass card again. */
 
 html[data-theme="pillstone"] {
   --bg: #14171c; --bg2: #1b2027;
@@ -211,44 +211,3 @@ html[data-theme="pillstone"] .seg button.on { background: linear-gradient(180deg
 .thp-pillstone .l1 { background: #7d94ab; border-radius: 999px; }
 .thp-pillstone .l2 { background: #2e343d; border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px; }
 .thp-pillstone .s { background: linear-gradient(180deg, #22262b, #0e1114); border: 1px solid rgba(255, 255, 255, .25); border-radius: 999px; }
-
-/* ============================================================================================
- * Brushed-metal dial faces, keyed off html[data-dial-metal="gold" | "steel"].
- * A real metallic gradient, a specular sweep that reads as a curved surface, a darker rim, and the
- * value in dark ink so it stays legible on the metal in both page themes. Nothing here animates;
- * the ring keeps whatever the layout already does.
- * ============================================================================================ */
-html[data-dial-metal] .dial-disc {
-  position: relative; color: #1a1d21; border: 0;
-  box-shadow:
-    0 26px 44px -28px rgba(0, 0, 0, .95), 0 3px 8px rgba(0, 0, 0, .5),
-    inset 0 0 0 2px rgba(0, 0, 0, .38),
-    inset 0 2px 2px rgba(255, 255, 255, .7),
-    inset 0 -16px 26px rgba(0, 0, 0, .4);
-}
-html[data-dial-metal] .dial-disc::before {
-  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
-  background:
-    repeating-linear-gradient(to bottom, rgba(255, 255, 255, .16) 0 1px, rgba(255, 255, 255, 0) 1px 3px, rgba(0, 0, 0, .07) 3px 4px, rgba(255, 255, 255, 0) 4px 6px),
-    radial-gradient(120% 80% at 26% 6%, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .12) 30%, rgba(255, 255, 255, 0) 58%),
-    radial-gradient(100% 90% at 76% 100%, rgba(0, 0, 0, .32) 0%, rgba(0, 0, 0, 0) 64%);
-  mix-blend-mode: soft-light; opacity: .9;
-}
-html[data-dial-metal] .dial-disc::after { content: none; }
-html[data-dial-metal] .dial-disc > * { position: relative; z-index: 2; }
-html[data-dial-metal="gold"] .dial-disc {
-  background: linear-gradient(168deg, #fcf2da 0%, #e8d1a2 14%, #c9a566 30%, #f7ead0 44%, #b98f4e 58%, #e3c99a 72%, #a97f42 86%, #f4e5c2 100%);
-}
-html[data-dial-metal="steel"] .dial-disc {
-  background: linear-gradient(168deg, #f4f7fa 0%, #ccd6df 14%, #a1adb9 30%, #eff4f8 44%, #8d9aa6 58%, #c7d1da 72%, #7e8a95 86%, #e7edf2 100%);
-}
-html[data-dial-metal] .dial-disc .dd-big, html[data-dial-metal] .dial-disc .dn-price { color: #171a1e; text-shadow: 0 1px 0 rgba(255, 255, 255, .6); }
-html[data-dial-metal] .dial-disc .dd-lbl, html[data-dial-metal] .dial-disc .dn-lbl, html[data-dial-metal] .dial-disc .dn-day,
-html[data-dial-metal] .dial-disc .dd-nw, html[data-dial-metal] .dial-disc .dn-pl, html[data-dial-metal] .dial-disc .dd-clock b,
-html[data-dial-metal] .dial-disc .dd-clock small, html[data-dial-metal] .dial-disc .dd-date b,
-html[data-dial-metal] .dial-disc .dd-date small { color: #2b3138; letter-spacing: .18em; text-transform: uppercase; }
-html[data-dial-metal] .dial-disc .dd-pct, html[data-dial-metal] .dial-disc .dn-chg { color: #14532d; font-weight: 700; }
-html[data-dial-metal] .dial-hero.up .dial-disc .dd-pct, html[data-dial-metal] .dial-hero.up .dial-disc .dn-chg { color: #14532d; }
-html[data-dial-metal] .dial-hero.down .dial-disc .dd-pct, html[data-dial-metal] .dial-hero.down .dial-disc .dn-chg, html[data-dial-metal] .dial-disc.down .dd-pct, html[data-dial-metal] .dial-disc.down .dn-chg { color: #8c1c1c; }
-html[data-dial-metal] .dial-disc .dd-chart svg polyline { stroke: #14532d; }
-html[data-dial-metal] .dial-disc .dd-chart svg polyline[stroke="#ef4444"] { stroke: #991b1b; }

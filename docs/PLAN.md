@@ -3,7 +3,7 @@
 ## Recent releases
 | Version | Highlights |
 |---|---|
-| **6.42** | Cyber Glass theme and the brushed-metal dial; holding names wrap instead of being cut; drawer pins on hover only and the footer pill no longer clips; cheaper blur (12px, four surfaces). No identifier changed. |
+| **6.43** | 6.42 with the metal dial removed: the Last session card is a plain glass card, value in the theme ink, change in red; the metal faces and their switch are gone. Cyber Glass stays the only glass theme; the drawer, name-wrap, sheet and blur work from 6.42 stands. No identifier changed. |
 | **6.40** | Drawer labels fit at phone width; the side-panel star is replaced by a plain handle; the dial ring glows instead of spinning. No identifier changed. |
 | **6.39** | Display rename to MarketPulse Pro in the new `marketpulse-pro` repository; every saved-data, encryption and sync identifier unchanged; personal test fixtures replaced with made-up ones. |
 | 2.9.0 | Optional account: Google sign-in, encrypted Drive sync, Recovery Key (the version hellorajiv1008.github.io ran until 4.02). |

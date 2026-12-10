@@ -82,6 +82,20 @@ html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auror
   box-shadow: var(--glass-shadow);
   color: var(--text);
 }
+
+/* ---- the dial card is a plain glass card: theme ground, theme ink, gain and loss in the theme's colours.
+ * The brushed-metal face was removed in 6.43 at his request, so the disc is a plain glass card again. ---- */
+html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) body .dial-disc {
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow);
+  color: var(--text);
+}
+html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) body .dial-disc::before { content: none; }
+html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) body .dial-disc :is(.dd-big, .dn-price) { color: var(--text); text-shadow: none; }
+html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) body .dial-hero.up .dial-disc :is(.dd-pct, .dn-chg) { color: var(--gain); font-weight: 700; }
+html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) body .dial-hero.down .dial-disc :is(.dd-pct, .dn-chg) { color: var(--loss); font-weight: 700; }
 html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) :is(.card .card, .card .list-item, .card .idx-box, .card .treemap) {
   background: rgba(255, 255, 255, .04); border-color: rgba(255, 255, 255, .10); box-shadow: none;
 }
@@ -358,45 +372,9 @@ html:is([data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunag
 
 
 /* ============================================================================================
- * 6.42 review pass: the metal dial inside the glass themes, a themed sheet ground, accent
- * controls that must never fall back to a hard-coded colour, a drawer you cannot read through,
- * and a theme row that starts at the first pill.
+ * 6.42 review pass: a themed sheet ground, accent controls that must never fall back to a hard-coded
+ * colour, and a drawer you cannot read through.
  * ============================================================================================ */
-
-/* ---- 1. the metal face. Every glass theme gets a metal of its own; bronze is the default look ---- */
-html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) body :is(.dial-hero, .dial-disc) { --metal-ink: #1a1d21; }
-html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) body .dial-disc {
-  position: relative; color: var(--metal-ink, #1a1d21); border: 0;
-  box-shadow:
-    0 26px 44px -28px rgba(0, 0, 0, .95), 0 3px 8px rgba(0, 0, 0, .5),
-    inset 0 0 0 2px rgba(0, 0, 0, .34),
-    inset 0 2px 2px rgba(255, 255, 255, .7),
-    inset 0 -16px 26px rgba(0, 0, 0, .38);
-}
-html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) body .dial-disc::before {
-  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
-  background:
-    repeating-linear-gradient(to bottom, rgba(255, 255, 255, .16) 0 1px, rgba(255, 255, 255, 0) 1px 3px, rgba(0, 0, 0, .07) 3px 4px, rgba(255, 255, 255, 0) 4px 6px),
-    radial-gradient(120% 80% at 26% 6%, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .12) 30%, rgba(255, 255, 255, 0) 58%),
-    radial-gradient(100% 90% at 76% 100%, rgba(0, 0, 0, .32) 0%, rgba(0, 0, 0, 0) 64%);
-  mix-blend-mode: soft-light; opacity: .9;
-}
-html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) body .dial-disc > * { position: relative; z-index: 2; }
-html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) body .dial-disc :is(.dd-big, .dn-price) { color: #171a1e; text-shadow: 0 1px 0 rgba(255, 255, 255, .6); }
-html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) body .dial-disc :is(.dd-lbl, .dn-lbl, .dn-day, .dd-nw, .dn-pl, .dd-clock b, .dd-clock small, .dd-date b, .dd-date small) {
-  color: #2b3138; letter-spacing: .18em; text-transform: uppercase;
-}
-html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) body .dial-hero.up .dial-disc :is(.dd-pct, .dn-chg) { color: #14532d; font-weight: 700; }
-html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) body .dial-hero.down .dial-disc :is(.dd-pct, .dn-chg) { color: #8c1c1c; font-weight: 700; }
-html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) body .dial-disc .dd-chart svg polyline { stroke: #14532d; }
-
-html[data-theme="bronzeglass"] body .dial-disc { background: linear-gradient(168deg, #fcf2da 0%, #e8d1a2 14%, #c9a566 30%, #f7ead0 44%, #b98f4e 58%, #e3c99a 72%, #a97f42 86%, #f4e5c2 100%); }
-html[data-theme="navyglass"] body .dial-disc { background: linear-gradient(168deg, #eef4fa 0%, #c2d2e2 14%, #93a9c0 30%, #e6eef6 44%, #7e94ad 58%, #b9cadd 72%, #6f8499 86%, #dfe9f3 100%); }
-html[data-theme="lunaglass"] body .dial-disc { background: linear-gradient(168deg, #f2fdff 0%, #c9eef4 14%, #a3dbe6 30%, #eefbfe 44%, #86c8d6 58%, #bfeaf1 72%, #6fb3c4 86%, #e6f9fd 100%); }
-html[data-theme="cyberglass"] body .dial-disc { background: linear-gradient(168deg, #f3f0ff 0%, #cfc6f5 14%, #a99be0 30%, #efeaff 44%, #8b7bc9 58%, #c3b8ee 72%, #7364b5 86%, #ece6ff 100%); }
-html[data-theme="royalglass"] body .dial-disc { background: linear-gradient(168deg, #fff7e6 0%, #f3dca8 14%, #d8b46a 30%, #fff3d8 44%, #c79a4c 58%, #ecd3a0 72%, #b8863f 86%, #fbefd2 100%); }
-html[data-theme="auroraglass"] body .dial-disc { background: linear-gradient(168deg, #f0fffb 0%, #c3efe4 14%, #93d8c6 30%, #e9fff8 44%, #77c4b0 58%, #b4e8db 72%, #5ea894 86%, #e2fdf5 100%); }
-html[data-theme="sunsetglass"] body .dial-disc { background: linear-gradient(168deg, #fff2ef 0%, #f6cfc2 14%, #dba493 30%, #ffe8e0 44%, #c98b7c 58%, #eec4b6 72%, #b0756a 86%, #fbe2d8 100%); }
 
 /* ---- 2. the sheet takes its own theme's ground, and every accent control in it follows ---- */
 html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) .sheet {

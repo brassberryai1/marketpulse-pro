@@ -276,13 +276,13 @@ check('a stock with no price says so, and an older price is never shown as today
 
 check('version 6.24 everywhere', function () {
   var v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '6.42');
-  assert.strictEqual(v.history[0].version, '6.42');
-  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '6.42'") > 0);
-  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.42'") > 0);
-  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.42') === 0);
+  assert.strictEqual(v.version, '6.43');
+  assert.strictEqual(v.history[0].version, '6.43');
+  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '6.43'") > 0);
+  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.43'") > 0);
+  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.43') === 0);
   var g = rd('UPLOAD-GUIDE.txt');
-  assert.ok(g.indexOf('MarketPulse Pro 6.42') === 0 && g.indexOf('marketpulse-pro') > 0 && g.indexOf('"version": "6.42"') > 0);
+  assert.ok(g.indexOf('MarketPulse Pro 6.43') === 0 && g.indexOf('marketpulse-pro') > 0 && g.indexOf('"version": "6.43"') > 0);
 });
 
 Promise.all(pending).then(function () { return new Promise(function (r) { setTimeout(r, 50); }); }).then(function () {

@@ -1,4 +1,4 @@
-/* node tests/mv645.test.js - 6.45: the Home layout switch (Dial / Card / Grid) is a setting of its own, three round-gauge
+/* node tests/mv645.test.js - 6.46: the Home layout switch (Dial / Card / Grid) is a setting of its own, three round-gauge
  * colour themes join the Ice Dial family, and the offline precache list finally carries every stylesheet the app links. */
 'use strict';
 var assert = require('assert'), fs = require('fs'), path = require('path');
@@ -124,16 +124,16 @@ check('kits-6-45.css is the last stylesheet, so it wins over the kits it extends
 });
 
 // ---------- version sync ----------
-check('version 6.45 in APP_VERSION, sw.js, version.json, README, UPLOAD-GUIDE', function () {
+check('version 6.46 in APP_VERSION, sw.js, version.json, README, UPLOAD-GUIDE', function () {
   var v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '6.45');
-  assert.strictEqual(v.history[0].version, '6.45');
-  assert.strictEqual(v.history[1].version, '6.44');
-  assert.ok(app.indexOf("var APP_VERSION = '6.45'") > 0);
-  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.45'") > 0);
-  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.45') === 0);
+  assert.strictEqual(v.version, '6.46');
+  assert.strictEqual(v.history[0].version, '6.46');
+  assert.strictEqual(v.history[1].version, '6.45');
+  assert.ok(app.indexOf("var APP_VERSION = '6.46'") > 0);
+  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.46'") > 0);
+  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.46') === 0);
   var g = rd('UPLOAD-GUIDE.txt');
-  assert.ok(g.indexOf('MarketPulse Pro 6.45') === 0 && g.indexOf('"version": "6.45"') > 0);
+  assert.ok(g.indexOf('MarketPulse Pro 6.46') === 0 && g.indexOf('"version": "6.46"') > 0);
 });
 check('the compatibility identifiers are untouched', function () {
   ['fp_state_v1', 'b2_tab', 'fp_seen_new', 'mv_menu_open'].forEach(function (k) {

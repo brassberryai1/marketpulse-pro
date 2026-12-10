@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.45
+# MarketPulse Pro (web app) v6.46
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,11 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.46
+- **The dial face reads again** (`css/kits-6-45.css`): in Midnight Dial, Rose Dial and Emerald Dial the session sparkline was drawn across the whole disc, so the line ran through the value, the change and the last-session line. The line now sits in a band at the top of the face and fades out before the text starts, and the ring round the disc is the gauge - it fills with the day's move in the gain or loss colour. Nothing is drawn over the numbers; checked at 390 px in all three.
+- Everything in 6.45 is unchanged: the app-name banner is the first block on Home in the glass themes, Home layout is its own setting (Dial / Card / Grid), Cyber Glass and Card are still the defaults, and the offline precache list is complete.
+- Tests: `tests/mv646.test.js` (the dial face rules and the version sync).
 
 ## New in 6.45
 - **The app-name banner is the first block on Home** (`css/glass-6-42.css`, `css/kits-6-45.css`): in the Cyber Glass family the Home grid gave every block `order: 10` and only the named cards a lower number, so the banner with the app name and the dial fell through to 10 and landed below the reminders card, near the bottom of Home. It has its own order now, above the net-worth card and the KPI tiles, in every glass theme, and a guard in `kits-6-45.css` keeps it first in every other theme. Checked across all 72 listed themes and all six layouts at 390 and 1280 px: 432 checks at each width, the banner (or, where the layout hides it, the P&L hero) is the first content block in every one.

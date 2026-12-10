@@ -31,9 +31,9 @@ check('the handle fix is in the last stylesheet, so it wins over the theme kit',
   var order = (html.match(/href="(css\/[^"]+)"/g) || []).map(function (h) { return h.replace(/^href="/, '').replace(/"$/, ''); });
   assert.ok(order.indexOf('css/kits-4-21.css') >= 0 && order.indexOf('css/layout-dial.css') >= 0);
   assert.ok(order.indexOf('css/layout-dial.css') > order.indexOf('css/kits-4-21.css'), 'layout-dial.css loads after the kit');
-  // 6.45 loads three sheets after it; every one of them is a 6.45 file, so nothing older can win over the handle fix
+  // 6.46 loads three sheets after it; every one of them is a 6.46 file, so nothing older can win over the handle fix
   var after = order.slice(order.indexOf('css/layout-dial.css') + 1);
-  assert.deepStrictEqual(after, ['css/kits-6-42.css', 'css/fix-6-42.css', 'css/glass-6-42.css', 'css/touch-6-44.css', 'css/kits-6-45.css'], 'only the 6.42, 6.44 and 6.45 sheets come after it');
+  assert.deepStrictEqual(after, ['css/kits-6-42.css', 'css/fix-6-42.css', 'css/glass-6-42.css', 'css/touch-6-44.css', 'css/kits-6-45.css'], 'only the 6.42, 6.44 and 6.46 sheets come after it');
 });
 
 check('the footer counts Upstox as Upstox, and a Yahoo quote as Yahoo', function () {
@@ -82,15 +82,15 @@ check('the footer buttons exist and are wired', function () {
 
 check('version 6.24 everywhere', function () {
   var v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '6.45');
-  assert.strictEqual(v.history[0].version, '6.45');
+  assert.strictEqual(v.version, '6.46');
+  assert.strictEqual(v.history[0].version, '6.46');
   assert.ok(JSON.stringify(v.history).indexOf('pull tab') > 0, 'the release notes describe the fix');
-  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '6.45'") > 0);
-  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.45'") > 0);
-  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.45') === 0);
+  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '6.46'") > 0);
+  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.46'") > 0);
+  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.46') === 0);
   assert.ok(rd('README.md').indexOf('## New in 6.24') > 0 && rd('README.md').indexOf('### Also in 6.19') > 0);
   var g = rd('UPLOAD-GUIDE.txt');
-  assert.ok(g.indexOf('MarketPulse Pro 6.45') === 0 && g.indexOf('marketpulse-pro') > 0 && g.indexOf('"version": "6.45"') > 0);
+  assert.ok(g.indexOf('MarketPulse Pro 6.46') === 0 && g.indexOf('marketpulse-pro') > 0 && g.indexOf('"version": "6.46"') > 0);
   assert.ok(g.indexOf('.nojekyll') > 0, 'the guide calls out the approved repo root');
 });
 

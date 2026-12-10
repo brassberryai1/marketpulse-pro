@@ -44,6 +44,24 @@ html[data-theme="emeralddial"] body.layout-dial .dial-disc { color: #e8f6ee;
 html[data-theme="emeralddial"] body.layout-dial .dial-hero.up .dd-big { color: #86efac; }
 html[data-theme="emeralddial"] body.layout-dial .dial-hero.down .dd-big { color: #fca5a5; }
 
+/* ---------------- 6.46: the day's line and the gauge never cross the numbers ----------------
+ * The dial face used to draw the session sparkline across the whole disc, so in these three themes the red or green line ran
+ * straight through the value, the change and the last-session line. Now the line sits in a band at the top of the face and fades
+ * out before the text begins, and the ring around the disc is the gauge: it fills with the day's move (--g, 50 = flat) in the
+ * gain or loss colour, and nothing is drawn over the numbers. */
+html:is([data-theme="midnightdial"], [data-theme="rosedial"], [data-theme="emeralddial"]) body.layout-dial .dial-disc .dd-chart {
+  inset: 2% 10% auto 10%; height: 27%; opacity: .75;
+  -webkit-mask: linear-gradient(#000 40%, transparent 92%); mask: linear-gradient(#000 40%, transparent 92%); }
+html:is([data-theme="midnightdial"], [data-theme="rosedial"], [data-theme="emeralddial"]) body.layout-dial .dial-disc .dd-chart .mh-line { stroke-width: 2px; }
+html:is([data-theme="midnightdial"], [data-theme="rosedial"], [data-theme="emeralddial"]) body.layout-dial .dial-disc::after {
+  inset: -12px; animation: none; will-change: auto;
+  background: conic-gradient(from -90deg, var(--dc) calc(var(--g) * 3.6deg), color-mix(in srgb, var(--text) 22%, transparent) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); }
+html[data-theme="midnightdial"] body.layout-dial .dial-disc .dd-big { text-shadow: 0 1px 6px rgba(0, 0, 0, .55); }
+html[data-theme="rosedial"] body.layout-dial .dial-disc .dd-big { text-shadow: 0 1px 6px rgba(58, 10, 27, .45); }
+html[data-theme="emeralddial"] body.layout-dial .dial-disc .dd-big { text-shadow: 0 1px 6px rgba(0, 0, 0, .55); }
+
 /* the three previews in the colour-theme picker (same shape as every other kit preview) */
 .thp-midnightdial .thp-m { background: #0b1020; } .thp-midnightdial .h { background: #5b8cff; height: 18px; } .thp-midnightdial .c { background: #151b2e; border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0, 0, 0, .45); } .thp-midnightdial .l1, .thp-midnightdial .l2 { background: #22d3ee; opacity: .55; border-radius: 6px; } .thp-midnightdial .s { background: #5b8cff; border-radius: 999px; }
 .thp-rosedial .thp-m { background: #f7e9ec; } .thp-rosedial .h { background: #6d1030; height: 18px; } .thp-rosedial .c { background: #fff6f7; border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(122, 20, 48, .2); } .thp-rosedial .l1, .thp-rosedial .l2 { background: #b0245e; opacity: .55; border-radius: 6px; } .thp-rosedial .s { background: #b0245e; border-radius: 999px; }

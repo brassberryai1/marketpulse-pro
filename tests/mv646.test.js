@@ -39,18 +39,19 @@ check('the chart is still drawn - the fix moves it, it does not remove it', func
   assert.ok(/\.dial-disc \.dd-chart \.mh-line \{ stroke-width: 2px; \}/.test(css), 'the line rule is gone');
   assert.ok(app.indexOf('dd-chart') > 0, 'the chart markup is gone from home.js');
 });
-check('version 6.46 in APP_VERSION, sw.js, version.json, README, UPLOAD-GUIDE', function () {
+check('version 6.47 in APP_VERSION, sw.js, version.json, README, UPLOAD-GUIDE', function () {
   var v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '6.46');
-  assert.strictEqual(v.history[0].version, '6.46');
-  assert.strictEqual(v.history[1].version, '6.45');
-  assert.ok(/dial face|sparkline|day line/i.test(v.notes[0]), 'the note does not say what changed');
-  assert.ok(app.indexOf("var APP_VERSION = '6.46'") > 0);
-  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.46'") > 0);
-  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.46') === 0);
-  assert.ok(rd('README.md').indexOf('## New in 6.46') > 0);
+  assert.strictEqual(v.version, '6.47');
+  assert.strictEqual(v.history[0].version, '6.47');
+  assert.strictEqual(v.history[1].version, '6.46');
+  var n646 = (v.history.filter(function (x) { return x.version === '6.46'; })[0] || { notes: [] }).notes[0] || '';
+  assert.ok(/dial face|sparkline|day line/i.test(n646), 'the 6.46 note does not say what changed');
+  assert.ok(app.indexOf("var APP_VERSION = '6.47'") > 0);
+  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.47'") > 0);
+  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.47') === 0);
+  assert.ok(rd('README.md').indexOf('## New in 6.47') > 0);
   var g = rd('UPLOAD-GUIDE.txt');
-  assert.ok(g.indexOf('MarketPulse Pro 6.46') === 0 && g.indexOf('"version": "6.46"') > 0);
+  assert.ok(g.indexOf('MarketPulse Pro 6.47') === 0 && g.indexOf('"version": "6.47"') > 0);
 });
 check('6.45 keeps its place behind this build', function () {
   var v = JSON.parse(rd('version.json'));

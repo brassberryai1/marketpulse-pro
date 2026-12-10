@@ -318,3 +318,29 @@ html body .side-panel .sp-tab::after { inset: -12px -20px !important; } /* 45 x 
 html body.sp-open .side-panel .sp-tab { opacity: .85 !important; }
 html body.sp-scrolling .side-panel .sp-tab { opacity: .12 !important; }
 
+
+/* ---- 6.47: P&L card layout (Card) shows the index panel on the right in EVERY theme ----
+   Before this, .dd-nifty and .dd-chart were display:none outside Layout = Dial (rule above), so the
+   right half of the P&L card was empty in every theme that uses the Card layout (Rose Dial, Midnight
+   Dial, Emerald Dial and the rest). The panel is drawn from the same markup the Dial layout uses, in
+   the card's own text colour, so it follows each theme's card. */
+body.layout-hero .dial-disc { position: relative; grid-template-columns: minmax(0, 1fr) minmax(0, 38%); column-gap: 10px; align-items: start; }
+body.layout-hero .dd-txt { grid-column: 1; grid-row: 1; min-width: 0; }
+body.layout-hero .dd-txt .dd-big { white-space: nowrap; font-size: clamp(28px, 9vw, 44px); } /* the index panel takes the right column now: keep the big number on one line */
+body.layout-hero .dd-nifty { display: grid; grid-column: 2; grid-row: 1; gap: 1px; justify-items: end; align-content: start; text-align: right; position: relative; z-index: 1; padding-bottom: 44px; color: inherit; }
+body.layout-hero .dd-nifty .dn-lbl { font-size: 11px; font-weight: 700; letter-spacing: .6px; opacity: .8; }
+body.layout-hero .dd-nifty .dn-day { font-size: 10px; opacity: .65; }
+body.layout-hero .dd-nifty .dn-price { font-size: clamp(16px, 4.6vw, 21px); font-weight: 800; line-height: 1.15; letter-spacing: -.2px; }
+body.layout-hero .dd-nifty .dn-chg { font-size: 11px; font-weight: 700; color: var(--dc); }
+body.layout-hero .dd-nifty .dn-pl { display: none; } /* the big number on the left already says it */
+/* 6.47 (his correction): the session line is the card's background again, edge to edge - not a band under the numbers.
+   A scrim of the card's own paint sits between the line and the text, so the numbers keep their contrast in every theme. */
+body.layout-hero .dd-chart { display: block; position: absolute; inset: 0; width: 100%; height: 100%; clip-path: none; color: var(--dc); opacity: .3; z-index: 0; pointer-events: none; }
+body.layout-hero .dial-disc::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; z-index: 1; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 0 42%, transparent 74%); mask-image: linear-gradient(90deg, #000 0 42%, transparent 74%); }
+body.layout-hero .dd-txt, body.layout-hero .dd-nifty { position: relative; z-index: 2; }
+body.layout-hero .dd-chart .mh-chart { position: absolute; inset: 0; width: 100%; height: 100%; animation: none; color: var(--dc); }
+body.layout-hero .dd-chart .mh-line { stroke: var(--dc); stroke-width: 2px; fill: none; vector-effect: non-scaling-stroke; }
+body.layout-hero .dd-chart .mh-prev { stroke: currentColor; stroke-opacity: .3; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
+/* solid light cards: the index change takes the card's own ink, like .dd-pct already does there */
+html[data-theme="amber3d"] body.layout-hero .dd-nifty .dn-chg, html[data-theme="neoblocks"] body.layout-hero .dd-nifty .dn-chg { color: inherit; }

@@ -82,15 +82,15 @@ check('the footer buttons exist and are wired', function () {
 
 check('version 6.24 everywhere', function () {
   var v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '6.46');
-  assert.strictEqual(v.history[0].version, '6.46');
+  assert.strictEqual(v.version, '6.47');
+  assert.strictEqual(v.history[0].version, '6.47');
   assert.ok(JSON.stringify(v.history).indexOf('pull tab') > 0, 'the release notes describe the fix');
-  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '6.46'") > 0);
-  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.46'") > 0);
-  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.46') === 0);
+  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '6.47'") > 0);
+  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.47'") > 0);
+  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.47') === 0);
   assert.ok(rd('README.md').indexOf('## New in 6.24') > 0 && rd('README.md').indexOf('### Also in 6.19') > 0);
   var g = rd('UPLOAD-GUIDE.txt');
-  assert.ok(g.indexOf('MarketPulse Pro 6.46') === 0 && g.indexOf('marketpulse-pro') > 0 && g.indexOf('"version": "6.46"') > 0);
+  assert.ok(g.indexOf('MarketPulse Pro 6.47') === 0 && g.indexOf('marketpulse-pro') > 0 && g.indexOf('"version": "6.47"') > 0);
   assert.ok(g.indexOf('.nojekyll') > 0, 'the guide calls out the approved repo root');
 });
 

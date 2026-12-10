@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.46
+# MarketPulse Pro (web app) v6.47
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,13 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.47
+- **The Card layout's index panel is back** (`css/layout-dial.css`): `.dd-nifty` and `.dd-chart` were `display:none` outside Layout = Dial, so on the Card layout the P&L card drew the big number on the left and left the right half empty in every theme - the case Rajiv circled on Rose Dial. The card is a two-column grid now: the day P&L on the left, NIFTY 50 with its value, change and session line on the right, and the session sparkline as the card's full-bleed background (edge to edge, opacity .3) with a scrim of the card's own paint fading out under the text. The big number keeps to one line (`white-space: nowrap`, slightly smaller clamp) so it cannot wrap next to the panel.
+- **The price-status line follows the card's ink** (`css/kits-6-45.css`): `.hero .pstat` and `.hero .pstat.muted` forced `#fff`, which was white on white on every theme whose net-worth card is light (Clay, Pearl, Tangerine, Rose, Lilac, Mint, Ice Dial and others). Both now inherit the card's own text colour; the amber `.warn` chip keeps its own ink.
+- **Swept, not sampled**: at 390, all 72 listed themes x 6 layouts = 432 checks - the price-status line is present and visible in all 432, the index panel renders with the live index quote and its sparkline inside the card in all 72 themes in the Card layout, and the Dial and Strip layouts keep their own index blocks.
+- Everything in 6.46 is unchanged: the three round-gauge dial faces, Home layout as its own setting, Cyber Glass and Card as the defaults, the complete offline precache list.
+- Tests: `tests/mv647.test.js` (the Card-layout panel rules, the price-line ink rule, the version sync).
 
 ## New in 6.46
 - **The dial face reads again** (`css/kits-6-45.css`): in Midnight Dial, Rose Dial and Emerald Dial the session sparkline was drawn across the whole disc, so the line ran through the value, the change and the last-session line. The line now sits in a band at the top of the face and fades out before the text starts, and the ring round the disc is the gauge - it fills with the day's move in the gain or loss colour. Nothing is drawn over the numbers; checked at 390 px in all three.

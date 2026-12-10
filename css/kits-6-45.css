@@ -89,3 +89,10 @@ body .dgrid > .mkt-hero { order: -1; }
 .lo-prev.lo-hero i:nth-child(4) { display: none; }
 .lo-prev.lo-strip { grid-template-rows: 16px 1fr 1fr; }
 .lo-prev.lo-strip i:first-child { background: var(--accent); }
+
+/* ---- 6.47: price-status text on the net-worth card follows that card's own ink ----
+   .hero .pstat and .hero .pstat.muted forced #fff (css/app.css), so on every theme whose net-worth card
+   is light (Clay, Pearl, Tangerine, Rose, Lilac, Mint, Ice Dial, ...) the "Prices: N live · N Yahoo"
+   line and the loading chip were white on white - present in the DOM, invisible on screen. They now
+   inherit the card's text colour, which each theme already sets against its own card. */
+html body .card.hero .hero-status .pstat:not(.warn) { color: inherit; }

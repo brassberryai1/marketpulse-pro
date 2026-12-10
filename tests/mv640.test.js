@@ -16,19 +16,20 @@ var nav = rd('js/app/nav.js');
 var app = rd('css/app.css');
 
 check('1. the drawer label gets the room, and the small controls stop growing', function () {
-  var m = late.match(/@media \(max-width: 480px\) \{[\s\S]*?#drawer button\[data-tab\] > span:not\(\.pin-btn\)[^}]*\}/);
-  assert(m, 'the phone rule is there');
+  var m = late.match(/#drawer button\[data-tab\] > span:not\(\.pin-btn\)[^{]*\{[^}]*\}/);
+  assert(m, 'the label rule is there (6.41 took it out of the phone-only media query)');
   assert(/white-space: nowrap/.test(m[0]), 'the label stays on one line');
-  assert(/flex: 1 1 auto; min-width: 0/.test(m[0]), 'and takes what is left');
-  assert(/#drawer \.pin-btn \{[^}]*flex: 0 0 20px; width: 20px; min-width: 20px/.test(late), 'the pin no longer grows');
-  assert(/#drawer \.nav-chev, #drawer \.cz-chev \{[^}]*flex: 0 0 22px/.test(late), 'the chevron has a fixed size');
+  assert(/flex: 1 1 auto !important; min-width: 0 !important/.test(m[0]), 'and takes what is left');
+  assert(/#drawer \.pin-btn \{[^}]*flex: 0 0 20px !important; width: 20px !important/.test(late), 'the pin no longer grows');
+  assert(/#drawer \.nav-chev, #drawer \.cz-chev \{[^}]*flex: 0 0 22px !important/.test(late), 'the chevron has a fixed size');
 });
 
 check('1. the All reports hint stays inside its card', function () {
   assert(/#drawer \.drawer-rp-h small \{[^}]*white-space: nowrap; overflow: hidden; text-overflow: ellipsis/.test(late), 'one line, clipped only if it ever overflows');
-  assert(/#drawer \.drawer-rp-h \.grow \{ min-width: 0; \}/.test(late), 'the header can shrink around it');
+  assert(nav.indexOf('All reports<small>Movers, volume +') > 0, 'and the hint is short enough to fit the narrowest drawer');
+  assert(/#drawer \.drawer-rp-h \.grow \{ min-width: 0 !important; \}/.test(late), 'the header can shrink around it');
   assert(nav.indexOf('= side panel</small>') < 0, 'the long hint is gone');
-  assert(/volume \+' \+ \(ds\.length - 3\) \+ '</.test(nav), 'it still says how many more reports there are');
+  assert(/Movers, volume \+' \+ \(ds\.length - 3\) \+ '</.test(nav), 'it still says how many more reports there are');
 });
 
 check('2. the star is gone and a plain handle takes its place', function () {
@@ -46,19 +47,16 @@ check('2. the tap target is the same as before', function () {
   assert(/\$\('#spTab', box\)\.onclick/.test(nav), 'and tapping the handle still opens and closes the panel');
 });
 
-check('3. nothing on the screen spins any more', function () {
-  var all = [app, rd('css/themes2.css'), rd('css/kits-4-21.css'), rd('css/kits-6-01.css'), rd('css/kits-6-37.css'), late].join('\n');
-  var users = all.split('\n').filter(function (l) { return /animation:\s*ddSpin/.test(l); });
-  assert(users.length === 0, 'ddSpin is no longer applied: ' + users.join(' | '));
-  assert(/@keyframes ddGlow \{ 0%, 100% \{ opacity: \.45; \} 50% \{ opacity: 1; \} \}/.test(late), 'a soft glow replaces it');
-  assert(/body\.layout-dial \.dial-disc::after[^{]*\{[^}]*animation: ddGlow 7s ease-in-out infinite/.test(late), 'on the dial ring');
-  assert(/html\[data-theme="lavpill"\] body\.layout-dial \.dd-clock::after[^{]*\{[^}]*ddGlow/.test(late), 'on the Lavender Pill clock ring');
-  assert(/html\[data-theme="mintarc"\] body\.layout-dial \.dial-disc::after[^{]*\{[^}]*ddGlow/.test(late), 'on the Mint Arc highlight');
-  assert(!/rotate\(360deg\)/.test(late), 'no rotate keyframe is left in the dial stylesheet');
-  assert(!/@keyframes ddSpin|@keyframes ddSweep/.test(late), 'the spinning and sweeping keyframes are gone');
+check('3. the dial ring was put back exactly as 6.39 had it (6.41: he meant the refresh button, not this)', function () {
+  assert(/@keyframes ddSpin \{ to \{ transform: rotate\(360deg\); \} \}/.test(late), 'ddSpin is back');
+  assert(/body\.layout-dial \.dial-disc::after[^{]*\{[^}]*animation: ddSpin 6s linear infinite/.test(late), 'the dial ring turns again, 6 s linear');
+  assert(/html\[data-theme="lavpill"\] body\.layout-dial \.dd-clock::after[^{]*\{[^}]*animation: ddSpin 6s linear infinite/.test(late), 'and so does the Lavender Pill clock ring');
+  assert(/@keyframes ddSweep \{ to \{ --sw: 360deg; \} \}/.test(late), 'ddSweep is back');
+  assert(/html\[data-theme="mintarc"\] body\.layout-dial \.dial-disc::after[^{]*\{[^}]*animation: ddSweep 5s linear infinite/.test(late), 'and the Mint Arc highlight sweeps again');
+  assert(late.indexOf('ddGlow') < 0, 'the glow I had added is gone');
 });
 
-check('3. reduced motion and low-end phones still switch it off', function () {
+check('3. reduced motion and low-end phones still switch the restored ring off', function () {
   assert(/@media \(prefers-reduced-motion: reduce\) \{ body\.layout-dial \.dial-disc::after, body\.layout-dial \.dd-clock::after \{ animation: none !important; \} \}/.test(late), 'reduced motion');
   assert(/html\.no-blur body\.layout-dial \.dial-disc::after, html\.no-blur body\.layout-dial \.dd-clock::after \{ animation: none !important; \}/.test(late), 'no-blur phones');
 });
@@ -71,20 +69,19 @@ check('the identifiers that carry saved data did not move', function () {
   assert(rd('js/appname.js').indexOf("const DEFAULT_NAME = 'MarketPulse Pro'") > 0, 'the display name');
 });
 
-check('version 6.40 everywhere, with this build in the notes', function () {
+check('the 6.40 release stays in the history with its own note', function () {
   var v = JSON.parse(rd('version.json'));
-  assert(v.version === '6.40', 'version.json');
-  assert(v.history[0].version === '6.40', 'history carries it first');
-  var notes = v.notes[0];
-  assert(/MarketPulse Pro/.test(notes), 'the note names the app');
-  assert(/star/.test(notes) && /glow/.test(notes) && /drawer/.test(notes), 'and says what changed');
-  assert(rd('js/app.js').indexOf("var APP_VERSION = '6.40'") > 0, 'APP_VERSION');
-  assert(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.40'") > 0, 'sw.js VERSION');
-  assert(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.40') === 0, 'README title');
+  var h = v.history.filter(function (x) { return x.version === '6.40'; })[0];
+  assert(h, '6.40 kept in history');
+  var notes = h.notes.join(' ');
+  assert(/star/.test(notes) && /drawer/.test(notes), 'the 6.40 note still says what it changed');
+  assert(rd('js/app.js').indexOf("var APP_VERSION = '6.41'") > 0, 'APP_VERSION');
+  assert(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.41'") > 0, 'sw.js VERSION');
+  assert(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.41') === 0, 'README title');
   assert(rd('README.md').indexOf('## New in 6.40') > 0, 'README release notes');
   var g = rd('UPLOAD-GUIDE.txt');
-  assert(g.indexOf('MarketPulse Pro 6.40') === 0, 'UPLOAD-GUIDE header');
-  assert(g.indexOf('"version": "6.40"') > 0, 'UPLOAD-GUIDE version line');
+  assert(g.indexOf('MarketPulse Pro 6.41') === 0, 'UPLOAD-GUIDE header');
+  assert(g.indexOf('"version": "6.41"') > 0, 'UPLOAD-GUIDE version line');
 });
 
 if (fails) { console.log('\n' + fails + ' check(s) failed'); process.exit(1); }

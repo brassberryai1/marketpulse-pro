@@ -208,12 +208,12 @@ html[data-theme="lavpill"] body.layout-dial .dd-clock b { font-size: 15px; }
 html[data-theme="lavpill"] body.layout-dial .dn-price { font-size: clamp(20px, 6vw, 25px); }
 html[data-theme="lavpill"] body.layout-dial .dn-pl { text-align: left; max-width: none; font-size: 10px; }
 
-/* 6.03 animated ring, changed in 6.40: the ring used to travel round the dial every 6 s, forever. Rajiv asked for something calmer, so it now
- * glows softly in place and nothing rotates. Only opacity changes, the browser pauses it when the page is hidden, and it is switched off for
- * reduced motion and low-end phones (html.no-blur). The inner fill is unchanged. */
+/* 6.03 animated ring: a slow light sweep runs around the outer ring, green when the market is up, red when down. Only transform / one small repaint,
+ * paused by the browser when the page is hidden, and switched off for reduced motion and low-end phones (html.no-blur). The inner fill is unchanged. */
 @property --sw { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-@keyframes ddGlow { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
-body.layout-dial .dial-disc::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; z-index: 2; animation: ddGlow 7s ease-in-out infinite; will-change: opacity;
+@keyframes ddSpin { to { transform: rotate(360deg); } }
+@keyframes ddSweep { to { --sw: 360deg; } }
+body.layout-dial .dial-disc::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; z-index: 2; animation: ddSpin 6s linear infinite; will-change: transform;
   background: conic-gradient(from 0deg, var(--dc) 0deg, color-mix(in srgb, var(--dc) 35%, #fff) 70deg, var(--dc) 140deg, var(--dc) 360deg); }
 /* Ice Dial: ring just outside the dark disc */
 html[data-theme="icedial"] body.layout-dial .dial-disc::after { inset: -12px; -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); }
@@ -221,13 +221,13 @@ html[data-theme="icedial"] body.layout-dial .dial-disc::after { inset: -12px; -w
 html[data-theme="sandring"] body.layout-dial .dial-disc::after, html[data-theme="graphiteknob"] body.layout-dial .dial-disc::after { inset: 0; opacity: .5; mix-blend-mode: soft-light; -webkit-mask: radial-gradient(farthest-side, transparent 58%, #000 59%); mask: radial-gradient(farthest-side, transparent 58%, #000 59%); }
 html[data-theme="graphiteknob"] body.layout-dial .dial-disc { background: radial-gradient(circle, var(--card) 0 58%, transparent 59%), conic-gradient(from 0deg, var(--dc) calc(var(--g) * 1%), #c9ccd2 0); }
 /* Mint Arc: highlight sweeps along the arc */
-html[data-theme="mintarc"] body.layout-dial .dial-disc::after { inset: 0 0 auto 0; aspect-ratio: 2 / 1; border-radius: 999px 999px 0 0; animation: ddGlow 7s ease-in-out infinite; will-change: opacity;
+html[data-theme="mintarc"] body.layout-dial .dial-disc::after { inset: 0 0 auto 0; aspect-ratio: 2 / 1; border-radius: 999px 999px 0 0; animation: ddSweep 5s linear infinite; will-change: auto;
   background: conic-gradient(from 270deg at 50% 100%, transparent calc(var(--sw) * .5 - 14deg), color-mix(in srgb, var(--dc) 30%, #fff) calc(var(--sw) * .5), transparent calc(var(--sw) * .5 + 6deg), transparent 180deg, transparent 360deg);
   -webkit-mask: radial-gradient(circle at 50% 100%, transparent 0 62%, #000 63%); mask: radial-gradient(circle at 50% 100%, transparent 0 62%, #000 63%); opacity: .8; }
 /* Lavender Pill: ring around the clock circle */
 html[data-theme="lavpill"] body.layout-dial .dd-clock { position: relative; }
 html[data-theme="lavpill"] body.layout-dial .dial-disc::after { display: none; }
-html[data-theme="lavpill"] body.layout-dial .dd-clock::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; z-index: 2; pointer-events: none; animation: ddGlow 7s ease-in-out infinite; will-change: opacity;
+html[data-theme="lavpill"] body.layout-dial .dd-clock::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; z-index: 2; pointer-events: none; animation: ddSpin 6s linear infinite; will-change: transform;
   background: conic-gradient(from 0deg, var(--dc) 0deg, color-mix(in srgb, var(--dc) 35%, #fff) 70deg, var(--dc) 140deg, var(--dc) 360deg);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); }
 @media (prefers-reduced-motion: reduce) { body.layout-dial .dial-disc::after, body.layout-dial .dd-clock::after { animation: none !important; } }
@@ -287,20 +287,23 @@ img { -webkit-touch-callout: none; -webkit-user-drag: none; -webkit-user-select:
 
 /* ---- 6.40 (Rajiv's request, 10 Dec): drawer labels fit on a phone, the star is gone, the ring stops spinning ---- */
 
-/* 1. Drawer rows at phone width. The label sat between the icon, a count, the chevron and the pin, so the row ran
-      out of width and "My Portfolio" wrapped to two lines while "Analytics" broke mid-word. The label now takes
-      whatever is left on one line, and the small trailing controls keep a fixed, small size instead of growing. */
-@media (max-width: 480px) {
-  #drawer button[data-tab], #drawer .nav-route-sheet, #drawer .nav-route-group { gap: 9px; }
-  #drawer button[data-tab] > svg, #drawer .nav-route-group > svg { flex: 0 0 20px; width: 20px; height: 20px; }
-  #drawer button[data-tab] > span:not(.pin-btn), #drawer .nav-route-group > span { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
-  #drawer .pin-btn { flex: 0 0 20px; width: 20px; min-width: 20px; margin-left: 0; padding: 0; font-size: 12px; line-height: 1; text-align: center; }
-  #drawer .nav-chev, #drawer .cz-chev { flex: 0 0 22px; width: 22px; min-width: 22px; height: 22px; }
-  #drawer .nrg-cnt, #drawer .ds-cnt { flex: 0 0 auto; }
-  #drawer .drawer-rp-h { gap: 8px; }
-  #drawer .drawer-rp-h .grow { min-width: 0; }
-  #drawer .drawer-rp-h small { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-}
+/* 1. Drawer rows, at every width. The drawer column is narrow on a phone and still only about 250-360 px on a
+      desktop, so the label was squeezed between the icon, a count, the chevron and the pin: "My Portfolio" wrapped to
+      two lines, "Analytics" broke mid-word, and on a wide screen the labels were cut to "My ...", "Mar ...", "Anal ...".
+      The label now takes whatever is left on one line, and the small trailing controls keep a fixed, small size
+      instead of growing. Not tied to a viewport query: the column is narrow at every width. */
+#drawer .drawer-nav button[data-tab], #drawer button[data-tab].nav-route-sheet, #drawer button[data-tab].nav-route-group,
+#drawer .drawer-nav button[data-tab]:hover { gap: 8px !important; }
+#drawer button[data-tab] > svg, #drawer .nav-route-group > svg { flex: 0 0 20px !important; width: 20px !important; height: 20px !important; }
+#drawer button[data-tab] > span:not(.pin-btn), #drawer .nav-route-group > span {
+  flex: 1 1 auto !important; min-width: 0 !important; white-space: nowrap !important; overflow: visible; text-overflow: clip; }
+#drawer .pin-btn { flex: 0 0 20px !important; width: 20px !important; min-width: 20px !important; margin-left: 0 !important;
+  padding: 0 !important; font-size: 12px !important; line-height: 1 !important; text-align: center; }
+#drawer .nav-chev, #drawer .cz-chev { flex: 0 0 22px !important; width: 22px !important; min-width: 22px !important; height: 22px !important; }
+#drawer .nrg-cnt, #drawer .ds-cnt { flex: 0 0 auto !important; }
+#drawer .drawer-rp-h { gap: 8px !important; }
+#drawer .drawer-rp-h .grow { min-width: 0 !important; }
+#drawer .drawer-rp-h small { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
 @media (max-width: 360px) { #drawer .drawer-rp-h small { font-size: 10px; letter-spacing: -.1px; } }
 
 /* 2. The star is gone. The side-panel opener is a plain thin edge handle: nothing drawn on it, nothing breathing.
@@ -315,6 +318,3 @@ html body .side-panel .sp-tab::after { inset: -12px -20px !important; } /* 45 x 
 html body.sp-open .side-panel .sp-tab { opacity: .85 !important; }
 html body.sp-scrolling .side-panel .sp-tab { opacity: .12 !important; }
 
-/* 3. The dial ring no longer spins: the 6.03 ring block above now uses ddGlow (a soft brighten and dim in place) instead of
-      ddSpin / ddSweep, for the dial ring, the Lavender Pill clock ring and the Mint Arc highlight. Nothing rotates any more, and
-      reduced motion plus low-end phones still switch it off. */

@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.40
+# MarketPulse Pro (web app) v6.41
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,12 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.41
+- **The dial ring is back exactly as it was** (`css/layout-dial.css`): the ring round the P&L dial, the Lavender Pill clock ring and the Mint Arc highlight turn and sweep again with their original timings. The 6.40 glow is gone; the change was not wanted.
+- **The refresh button is a star** (`index.html`, `css/app.css`): the circular arrow in the top bar is now a star. It blinks while prices are actually being fetched and sits still the rest of the time. Same tap target, same aria-label and title, and no blink under reduced motion.
+- **Drawer labels fit at every width** (`css/layout-dial.css`, `js/app/nav.js`): the 6.40 rule is no longer limited to phone widths, so the drawer labels stop being cut to "My ...", "Mar ...", "Anal ..." on a laptop. The All reports hint is "Movers, volume +24", one line in the narrowest drawer.
+- Tests: `tests/mv641.test.js` (the restored ring, the star and its blink, the width-independent drawer rule, version sync).
 
 ## New in 6.40
 - **Drawer labels fit on a phone** (`css/layout-dial.css`, `js/app/nav.js`): under 480 px the label takes the width it needs on one line, and the pin, the count and the chevron keep a fixed small size instead of squeezing it. My Portfolio, Market, Analytics and the All reports header no longer wrap or break mid-word; the All reports hint is shorter so it stays inside its card.

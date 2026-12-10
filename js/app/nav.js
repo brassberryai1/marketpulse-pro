@@ -500,7 +500,7 @@ function renderDrawerReports() {
   const open = !!S.settings.drawerRpOpen;
   const ds = reportDests();
   const sp = spItems();
-  let x = '<button type="button" class="drawer-rp-h" id="drawerRpH" aria-expanded="' + open + '" aria-controls="drawerRpList"><span class="drp-ic">📑</span><span class="grow">All reports<small>52-week, movers, volume +' + (ds.length - 3) + '</small></span><i class="cz-chev drp-car" data-open="' + (open ? 1 : 0) + '" aria-hidden="true"></i></button>';
+  let x = '<button type="button" class="drawer-rp-h" id="drawerRpH" aria-expanded="' + open + '" aria-controls="drawerRpList"><span class="drp-ic">📑</span><span class="grow">All reports<small>Movers, volume +' + (ds.length - 3) + '</small></span><i class="cz-chev drp-car" data-open="' + (open ? 1 : 0) + '" aria-hidden="true"></i></button>';
   if (open) {
     let grp = '';
     x += `<div class="drawer-rp-list" id="drawerRpList">${ds.map(d => {

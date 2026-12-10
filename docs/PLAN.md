@@ -3,6 +3,7 @@
 ## Recent releases
 | Version | Highlights |
 |---|---|
+| **6.41** | Dial ring restored as it was; refresh button is a star that blinks only while fetching; drawer label rule now width-independent. No identifier changed. |
 | **6.40** | Drawer labels fit at phone width; the side-panel star is replaced by a plain handle; the dial ring glows instead of spinning. No identifier changed. |
 | **6.39** | Display rename to MarketPulse Pro in the new `marketpulse-pro` repository; every saved-data, encryption and sync identifier unchanged; personal test fixtures replaced with made-up ones. |
 | 2.9.0 | Optional account: Google sign-in, encrypted Drive sync, Recovery Key (the version hellorajiv1008.github.io ran until 4.02). |

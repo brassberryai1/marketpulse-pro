@@ -32,15 +32,15 @@ check('a row he does not care about can be hidden, never deleted', function () {
 
 check('version 6.24 everywhere', function () {
   var v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '6.40');
-  assert.strictEqual(v.history[0].version, '6.40');
+  assert.strictEqual(v.version, '6.41');
+  assert.strictEqual(v.history[0].version, '6.41');
   assert.ok(/downloaded/.test(v.notes.join(' ')), 'the note explains the picker copy'); // 6.24: the notes carry this build first, then 6.23's paragraph
-  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '6.40'") > 0);
-  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.40'") > 0);
-  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.40') === 0);
+  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '6.41'") > 0);
+  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.41'") > 0);
+  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.41') === 0);
   assert.ok(rd('README.md').indexOf('## New in 6.24') > 0);
   var g = rd('UPLOAD-GUIDE.txt');
-  assert.ok(g.indexOf('MarketPulse Pro 6.40') === 0 && g.indexOf('marketpulse-pro') > 0 && g.indexOf('"version": "6.40"') > 0);
+  assert.ok(g.indexOf('MarketPulse Pro 6.41') === 0 && g.indexOf('marketpulse-pro') > 0 && g.indexOf('"version": "6.41"') > 0);
 });
 
 console.log(fails ? ('\n' + fails + ' failed') : '\nall passed');

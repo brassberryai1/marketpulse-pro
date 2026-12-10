@@ -1,0 +1,42 @@
+/* MarketPulse Pro 6.42 · drawer fixes.
+ * Two defects he reported twice, fixed here rather than inside the theme sheet so they hold for every theme.
+ *
+ * 1. The pin glyph (📌) sat at the right edge of every drawer row whenever the side panel was on - eight of them,
+ *    reading as clutter instead of a control. The pin is a real control (it adds the row to the side panel), so it
+ *    stays, but it only shows on the row you are hovering or focusing. Keyboard and screen-reader reach is kept:
+ *    the pin is still focusable, and focusing it reveals it through the row's :focus-within.
+ *
+ * 2. The drawer footer scope line clipped its own value: "Viewing · folders Whol…". The label and the scope name
+ *    are two flex children of one pill; the name was nowrap with an ellipsis. Now the pill wraps to a second line
+ *    instead of cutting the name, and neither part is allowed to clip. */
+
+body.has-sidepanel #drawer .pin-btn { opacity: 0; pointer-events: none; transition: opacity .12s ease; }
+body.has-sidepanel #drawer button:hover > .pin-btn,
+body.has-sidepanel #drawer button:focus-within > .pin-btn,
+body.has-sidepanel #drawer .pin-btn:focus { opacity: 1; pointer-events: auto; }
+@media (hover: none) {
+  /* no hover on touch: the pin would be invisible and unreachable, so keep it off the rows there entirely */
+  body.has-sidepanel #drawer .pin-btn { display: none; }
+}
+
+#sideScopeBtn { flex-wrap: wrap; row-gap: 1px; height: auto; }
+#sideScopeBtn > span { white-space: normal; min-width: 0; flex: 1 1 auto; overflow-wrap: break-word; }
+#sideScopeBtn > b {
+  margin-left: auto; min-width: 0; max-width: 100%;
+  white-space: normal; overflow: visible; text-overflow: clip;
+  text-align: right; overflow-wrap: break-word;
+}
+
+/* 6.42: holding names were cut to "State B..." on a 390 phone because the three-line value block took 54% of the
+ * row and the name had a nowrap ellipsis. The name now wraps to a second line and the value block gives back a
+ * little width, so the full company name shows and the value, today and gain columns stay aligned. */
+.list-item.hold3 .li-title { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; }
+.list-item.hold3 > .li-right.three-lines { flex: 0 0 48%; width: 48%; }
+@media (max-width: 380px) {
+  .list-item.hold3 > .li-right.three-lines { flex: 0 0 52%; width: 52%; }
+}
+
+/* low-end phones, data saver and reduced transparency: the app already sets html.no-blur; the glass themes honour it */
+html.no-blur:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) :is(.topbar, .drawer, .sheet, .card.hero) {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}

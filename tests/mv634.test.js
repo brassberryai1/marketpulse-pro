@@ -245,14 +245,14 @@ check('the strip is wired on every render, and the candle call is one instrument
 
 check('version 6.35 everywhere, with the warm-up in the notes', function () {
   const v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '6.41');
-  assert.strictEqual(v.history[0].version, '6.41');
+  assert.strictEqual(v.version, '6.42');
+  assert.strictEqual(v.history[0].version, '6.42');
   const notes = v.notes.join(' ');
   assert.ok(/movers strip/.test(notes) && /candle/.test(notes));
   assert.ok(/sixteen of the oldest flat colour-swap themes/.test(notes), 'older notes are carried forward');
-  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '6.41'") > 0);
-  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.41'") > 0);
-  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.41') === 0);
+  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '6.42'") > 0);
+  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.42'") > 0);
+  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.42') === 0);
 });
 
 runAll();

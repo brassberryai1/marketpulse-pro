@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.41
+# MarketPulse Pro (web app) v6.42
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -7,11 +7,13 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
 
-## New in 6.41
-- **The dial ring is back exactly as it was** (`css/layout-dial.css`): the ring round the P&L dial, the Lavender Pill clock ring and the Mint Arc highlight turn and sweep again with their original timings. The 6.40 glow is gone; the change was not wanted.
-- **The refresh button is a star** (`index.html`, `css/app.css`): the circular arrow in the top bar is now a star. It blinks while prices are actually being fetched and sits still the rest of the time. Same tap target, same aria-label and title, and no blink under reduced motion.
-- **Drawer labels fit at every width** (`css/layout-dial.css`, `js/app/nav.js`): the 6.40 rule is no longer limited to phone widths, so the drawer labels stop being cut to "My ...", "Mar ...", "Anal ..." on a laptop. The All reports hint is "Movers, volume +24", one line in the narrowest drawer.
-- Tests: `tests/mv641.test.js` (the restored ring, the star and its blink, the width-independent drawer rule, version sync).
+## New in 6.42
+- **Cyber Glass** (`css/glass-6-42.css`): a glass surface treatment over the existing layout - a three-stop ground, cyan and magenta light behind the content, glass cards with a lit 1px edge, tinted KPI tiles, accent pills and the tri-colour wash in the hero. Home, holdings, the drawer, the sheets and the forms. Same sections, same numbers, same order of information.
+- **The metal dial** (`css/glass-6-42.css`): the Last session card's disc is a brushed-metal face with a specular sweep and a darker rim, in dark ink so the value stays readable. Gold and steel are both in Settings.
+- **Holding names read in full** (`css/fix-6-42.css`): the three-line value block takes 48% of the row instead of 54%, so the name wraps to a second line instead of being cut to "State B...", and the value, today and gain columns stay aligned.
+- **Drawer pins and footer** (`css/fix-6-42.css`): the pin glyph shows on hover or keyboard focus and never on a touch device; the footer scope pill wraps instead of clipping.
+- **Cheaper blur** (`css/glass-6-42.css`): 12px, and only on the top bar, drawer, sheet and hero card. The orb layer is plain gradients with no filter, so it does not repaint on scroll. A 390px viewport with the CPU throttled 4x went from 22.7ms average / 33.4ms p95 to 16.7ms / 16.8ms with 0 frames over 32ms - the same as with blur off.
+- Tests: `tests/mv642.test.js` (the glass theme, the metal dial, the name wrap, the drawer fixes, the blur budget, version sync).
 
 ## New in 6.40
 - **Drawer labels fit on a phone** (`css/layout-dial.css`, `js/app/nav.js`): under 480 px the label takes the width it needs on one line, and the pin, the count and the chevron keep a fixed small size instead of squeezing it. My Portfolio, Market, Analytics and the All reports header no longer wrap or break mid-word; the All reports hint is shorter so it stays inside its card.

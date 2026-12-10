@@ -84,6 +84,10 @@ var THEMES = [
   ['harborbeige', 'Harbor Beige (light)', false, '#e3ebf1', ['#e3ebf1', '#34495e', '#d9ac85']],
   ['prismdark', 'Prism (dark)', true, '#1c1e25', ['#1c1e25', '#4fd1c5', '#b565d9']],
   ['meadowcoral', 'Meadow Coral (light)', false, '#f4efe9', ['#f4efe9', '#ef5b4c', '#2bd4a0']],
+  // 6.42: from his reference image (css/kits-6-42.css)
+  // 6.42: the glass family, from his dark 3D-glass reference (css/glass-6-42.css)
+  ['cyberglass', 'Cyber Glass (dark)', true, '#0a0818', ['#0a0818', '#f97316', '#38bdf8']],
+  // 6.42: the muted metallic set, from his second reference (the one he prefers); Royal Bronze is the default
   ['dark', 'Dark', true, '#0d1017', ['#0d1017', '#6b8cff', '#a685ff']],
   ['ocean', 'Ocean', false, '#eef7fb', ['#eef7fb', '#0077b6', '#00b4d8']],
   ['forest', 'Forest', false, '#f1f7f2', ['#f1f7f2', '#2d6a4f', '#52b788']],
@@ -156,7 +160,7 @@ var LAYOUTS = [['classic', 'Classic', 'Full-size cards and comfortable spacing']
 function layoutInfo(v) { return LAYOUTS.filter(l => { return l[0] === v; })[0] || LAYOUTS[0]; }
 // 6.02: a theme can bring its own layout (the five dial-type themes use the Dial layout). A layout the user picked in Settings always wins.
 var THEME_REPLACED = { mocha: 'onyxgold', gadget: 'slatenavy', dracula: 'dusksunset', sand: 'harborbeige', violet: 'prismdark', sunset: 'meadowcoral' }; // 6.10: a saved old id moves to its replacement
-var THEME_LAYOUT = { onyxgold: 'hero', slatenavy: 'hero', dusksunset: 'hero', harborbeige: 'hero', prismdark: 'hero', meadowcoral: 'hero', icedial: 'dial', sandring: 'dial', mintarc: 'dial', lavpill: 'dial', graphiteknob: 'dial', railday: 'hero', emberglass: 'hero', greenglass: 'hero', amber3d: 'hero', neoblocks: 'hero', icesquircle: 'hero', silveredge: 'strip' };
+var THEME_LAYOUT = { cyberglass: 'hero', onyxgold: 'hero', slatenavy: 'hero', dusksunset: 'hero', harborbeige: 'hero', prismdark: 'hero', meadowcoral: 'hero', icedial: 'dial', sandring: 'dial', mintarc: 'dial', lavpill: 'dial', graphiteknob: 'dial', railday: 'hero', emberglass: 'hero', greenglass: 'hero', amber3d: 'hero', neoblocks: 'hero', icesquircle: 'hero', silveredge: 'strip' };
 var THEME_MENU = { onyxgold: 'tabs', dusksunset: 'tabs', prismdark: 'tabs', slatenavy: 'tabs', harborbeige: 'tabs', meadowcoral: 'tabs', lavpill: 'tabs', amber3d: 'tabs', neoblocks: 'tabs', silveredge: 'side', icesquircle: 'tabs', railday: 'rail', emberglass: 'side', greenglass: 'side' };
 function layoutName() { const st = S && S.settings; return layoutInfo((st && st.layout) || (st && THEME_LAYOUT[st.theme]) || '')[0]; }
 function isGridLayout() { return layoutName() === 'grid'; }

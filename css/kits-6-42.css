@@ -1,0 +1,254 @@
+/* MarketPulse Pro 6.42 · Pill Stone (dark) - built from the reference image Rajiv sent on 10 Dec.
+ * The image is a near-black slate ground with four pills on it: a warm cream pill, a black pill beside it, a muted
+ * slate-blue pill and a dark charcoal pill, each with a light rim on the top edge, a soft shadow underneath, a
+ * hairline border and no flat fill. Type is thin and widely tracked.
+ * This sheet loads last, so the html[data-theme="pillstone"] prefix is enough to win over the kits.
+ * Also in this file: the brushed-metal dial faces (gold and steel), keyed off html[data-dial-metal]. */
+
+html[data-theme="pillstone"] {
+  --bg: #14171c; --bg2: #1b2027;
+  --card: #2e343d; --card2: #363d47;
+  --cream: #efe2cb; --cream2: #ddcaa8;
+  --slate: #7d94ab; --slate2: #a3b7c9;
+  --ink: #14171c;
+  --text: #e9edf2; --muted: #9aa6b4;
+  --line: rgba(255, 255, 255, .14);
+  --accent: #7d94ab; --accent2: #a3b7c9;
+  --gain: #6fcf97; --loss: #e08a8a; --warn: #e3c07a;
+  --radius: 28px;
+  --rim: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -2px 6px rgba(0, 0, 0, .55);
+  --shadow: 0 20px 34px -22px rgba(0, 0, 0, .95), 0 4px 10px rgba(0, 0, 0, .5), var(--rim);
+  --nf-in: inset 0 2px 8px rgba(0, 0, 0, .7), inset 0 -1px 0 rgba(255, 255, 255, .07);
+  --nf-btnr: 999px;
+}
+
+html[data-theme="pillstone"] body {
+  background: radial-gradient(120% 70% at 50% -10%, #242b35 0%, #191e24 45%, #101318 100%) fixed;
+  background-color: #14171c; color: var(--text); -webkit-font-smoothing: antialiased;
+}
+
+/* ---- top bar ---- */
+html[data-theme="pillstone"] .topbar { background: rgba(18, 21, 26, .86); border-bottom: 1px solid var(--line); }
+html[data-theme="pillstone"] .tb-title { color: var(--cream); letter-spacing: .2em; text-transform: uppercase; font-weight: 500; font-size: 12.5px; }
+html[data-theme="pillstone"] .tb-sub, html[data-theme="pillstone"] .tb-left small { color: var(--muted); letter-spacing: .12em; text-transform: uppercase; font-size: 9.5px; }
+html[data-theme="pillstone"] .icon-btn {
+  background: linear-gradient(180deg, #3a424c, #262c34); color: var(--cream);
+  border: 1px solid var(--line); border-radius: 999px;
+  box-shadow: 0 12px 20px -14px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .24), inset 0 -3px 5px rgba(0, 0, 0, .5);
+}
+
+/* ---- cards: the charcoal pill ---- */
+html[data-theme="pillstone"] .card,
+html[data-theme="pillstone"] .kpi,
+html[data-theme="pillstone"] .qtile,
+html[data-theme="pillstone"] .lq-tile,
+html[data-theme="pillstone"] .dial-hero,
+html[data-theme="pillstone"] .sec-card {
+  background: linear-gradient(180deg, #343b45 0%, #2a3038 48%, #22272e 100%);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); color: var(--text);
+}
+html[data-theme="pillstone"] .card .card { background: linear-gradient(180deg, #242a31, #1d2228); box-shadow: var(--nf-in); border-color: rgba(255, 255, 255, .08); }
+html[data-theme="pillstone"] .card h3, html[data-theme="pillstone"] .section-title {
+  color: var(--slate2); text-transform: uppercase; letter-spacing: .2em; font-size: 10px; font-weight: 600;
+}
+html[data-theme="pillstone"] .muted, html[data-theme="pillstone"] small, html[data-theme="pillstone"] .hint { color: var(--muted); }
+html[data-theme="pillstone"] .gain, html[data-theme="pillstone"] .up { color: var(--gain); }
+html[data-theme="pillstone"] .loss, html[data-theme="pillstone"] .dn { color: var(--loss); }
+/* the slate-blue pill, for the second tier of tiles */
+html[data-theme="pillstone"] .kpi.k2, html[data-theme="pillstone"] .qtile.alt {
+  background: linear-gradient(180deg, #8ba3ba 0%, #7d94ab 55%, #6c8095 100%);
+  color: var(--ink); border-color: rgba(255, 255, 255, .35);
+  box-shadow: 0 20px 34px -22px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -4px 8px rgba(30, 45, 60, .35);
+}
+html[data-theme="pillstone"] .kpi.k2 small, html[data-theme="pillstone"] .kpi.k2 > span { color: rgba(20, 23, 28, .72); }
+
+/* ---- hero card: the cream pill from the image ---- */
+html[data-theme="pillstone"] .card.hero {
+  border-radius: 34px; border: 1px solid rgba(255, 255, 255, .5);
+  background: linear-gradient(166deg, #f8eedc 0%, #efe2cb 48%, #e3d2b5 100%);
+  color: var(--ink);
+  box-shadow: 0 26px 44px -26px rgba(0, 0, 0, .95), 0 4px 12px rgba(0, 0, 0, .45), inset 0 2px 0 rgba(255, 255, 255, .9), inset 0 -6px 14px rgba(150, 122, 82, .26);
+}
+html[data-theme="pillstone"] .card.hero .lbl {
+  color: rgba(20, 23, 28, .6); letter-spacing: .22em; text-transform: uppercase; font-size: 9.5px; font-weight: 600;
+}
+html[data-theme="pillstone"] .card.hero .big { color: var(--ink); font-weight: 600; letter-spacing: -.01em; }
+html[data-theme="pillstone"] .card.hero .hero-gauge {
+  color: var(--ink); background: rgba(20, 23, 28, .07); border: 1px solid rgba(20, 23, 28, .16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); letter-spacing: .1em;
+}
+html[data-theme="pillstone"] .card.hero .grid3 > div {
+  background: rgba(20, 23, 28, .055); border: 1px solid rgba(20, 23, 28, .1); border-radius: 18px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+html[data-theme="pillstone"] .card.hero .grid3 small { color: rgba(20, 23, 28, .58); letter-spacing: .1em; }
+html[data-theme="pillstone"] .card.hero .grid3 b { color: var(--ink); }
+html[data-theme="pillstone"] .card.hero .ret-lbl { color: rgba(20, 23, 28, .5); letter-spacing: .24em; text-transform: uppercase; font-size: 9px; }
+html[data-theme="pillstone"] .card.hero .hero-status .pstat { color: rgba(20, 23, 28, .62); }
+html[data-theme="pillstone"] .card.hero .gain { color: #1c6b40; }
+html[data-theme="pillstone"] .card.hero .loss { color: #9b2c2c; }
+html[data-theme="pillstone"] .card.hero .btn {
+  background: linear-gradient(180deg, #22262b, #14171b); color: var(--cream); border-color: rgba(20, 23, 28, .35);
+}
+html[data-theme="pillstone"] .mkt-hero {
+  border-radius: 40px; border: 1px solid rgba(255, 255, 255, .45);
+  background: linear-gradient(168deg, #f7ecd9 0%, #efe2cb 46%, #e2d1b3 100%);
+  box-shadow: 0 26px 44px -26px rgba(0, 0, 0, .95), 0 4px 12px rgba(0, 0, 0, .45), inset 0 2px 0 rgba(255, 255, 255, .85), inset 0 -6px 14px rgba(150, 122, 82, .28);
+  overflow: hidden;
+}
+html[data-theme="pillstone"] .mkt-hero-img { opacity: .1; filter: grayscale(1) brightness(.6); }
+html[data-theme="pillstone"] .mkt-hero .mh-gold {
+  color: var(--ink); background: none; -webkit-text-fill-color: var(--ink);
+  letter-spacing: .22em; text-transform: uppercase; font-weight: 500; animation: none;
+}
+html[data-theme="pillstone"] .mkt-hero .mh-sub { color: rgba(20, 23, 28, .62); letter-spacing: .26em; text-transform: uppercase; font-size: 9px; }
+html[data-theme="pillstone"] .mkt-hero .mh-meta, html[data-theme="pillstone"] .mkt-hero .mh-meta small { color: rgba(20, 23, 28, .66); letter-spacing: .1em; }
+html[data-theme="pillstone"] .mkt-hero .mh-name::after { background: linear-gradient(90deg, transparent, rgba(20, 23, 28, .35), transparent); }
+html[data-theme="pillstone"] .mkt-hero .mh-chart .mh-line { stroke: #1f3d2e; }
+html[data-theme="pillstone"] .mkt-hero .mh-chart .mh-area { opacity: .25; }
+/* the quote faces become the black pill from the image */
+html[data-theme="pillstone"] .mkt-hero .mc-face {
+  background: linear-gradient(180deg, #22262b 0%, #14171b 60%, #0e1114 100%);
+  border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; color: var(--cream);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -4px 8px rgba(0, 0, 0, .8), 0 12px 20px -14px rgba(0, 0, 0, .9);
+}
+html[data-theme="pillstone"] .mkt-hero .mc-face small, html[data-theme="pillstone"] .mkt-hero .mc-face b { color: var(--cream); }
+html[data-theme="pillstone"] .mkt-hero .mc-dots i { background: rgba(20, 23, 28, .22); }
+html[data-theme="pillstone"] .mkt-hero .mc-dots i.on { background: rgba(20, 23, 28, .8); }
+
+/* ---- movers strip ---- */
+html[data-theme="pillstone"] .movers { gap: 8px; }
+html[data-theme="pillstone"] .movers > * {
+  background: linear-gradient(180deg, #333a44, #262c34); border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 -2px 5px rgba(0, 0, 0, .5);
+}
+html[data-theme="pillstone"] .mv-seg { background: #171b21; border: 1px solid var(--line); border-radius: 999px; padding: 2px; box-shadow: var(--nf-in); }
+html[data-theme="pillstone"] .mv-seg button { border-radius: 999px; color: var(--muted); letter-spacing: .12em; font-size: 10px; text-transform: uppercase; }
+html[data-theme="pillstone"] .mv-seg button.on { background: linear-gradient(180deg, #f5ead6, #d9c5a2); color: var(--ink); box-shadow: 0 8px 14px -10px rgba(0, 0, 0, .95); }
+
+/* ---- buttons: black pill for the quiet action, cream for the main one ---- */
+html[data-theme="pillstone"] .btn, html[data-theme="pillstone"] button.btn {
+  border-radius: 999px; border: 1px solid rgba(255, 255, 255, .18);
+  background: linear-gradient(180deg, #262b32 0%, #171b21 55%, #0f1216 100%);
+  color: var(--cream); letter-spacing: .16em; text-transform: uppercase; font-size: 10.5px; font-weight: 600;
+  box-shadow: 0 12px 20px -14px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -3px 6px rgba(0, 0, 0, .7);
+}
+html[data-theme="pillstone"] .btn.primary, html[data-theme="pillstone"] .btn.acc, html[data-theme="pillstone"] .fab {
+  background: linear-gradient(180deg, #f8eeda 0%, #e9d9ba 55%, #d8c29b 100%);
+  color: var(--ink); border-color: rgba(255, 255, 255, .6);
+  box-shadow: 0 16px 26px -16px rgba(0, 0, 0, .95), inset 0 2px 0 rgba(255, 255, 255, .9), inset 0 -4px 8px rgba(140, 112, 70, .35);
+}
+html[data-theme="pillstone"] .chip, html[data-theme="pillstone"] .pill {
+  background: linear-gradient(180deg, #2c323b, #21262d); border: 1px solid var(--line); border-radius: 999px;
+  color: var(--muted); letter-spacing: .12em; text-transform: uppercase; font-size: 10px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+html[data-theme="pillstone"] .chip.on { background: linear-gradient(180deg, #8ba3ba, #6c8095); color: var(--ink); border-color: rgba(255, 255, 255, .4); }
+
+/* ---- drawer ---- */
+html[data-theme="pillstone"] .drawer { background: linear-gradient(180deg, #191d23 0%, #111419 100%); border-right: 1px solid var(--line); }
+html[data-theme="pillstone"] .side-brand b, html[data-theme="pillstone"] .drawer .side-brand b {
+  color: var(--cream); letter-spacing: .18em; text-transform: uppercase; font-weight: 500; font-size: 12.5px;
+}
+html[data-theme="pillstone"] .side-brand .sb-sub { color: var(--muted); letter-spacing: .2em; text-transform: uppercase; font-size: 8.5px; }
+html[data-theme="pillstone"] .drawer-nav button {
+  border-radius: 999px; color: var(--text); letter-spacing: .08em; font-weight: 500;
+  background: linear-gradient(180deg, #2c333c, #21262d); border: 1px solid rgba(255, 255, 255, .1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 10px 16px -14px rgba(0, 0, 0, .95);
+  margin-bottom: 5px;
+}
+html[data-theme="pillstone"] .drawer-nav button.active {
+  background: linear-gradient(180deg, #f4e9d5, #ddc9a6); color: var(--ink); border-color: rgba(255, 255, 255, .55);
+  box-shadow: 0 12px 20px -14px rgba(0, 0, 0, .95), inset 0 2px 0 rgba(255, 255, 255, .85), inset 0 -3px 6px rgba(140, 112, 70, .3);
+}
+html[data-theme="pillstone"] .drawer-nav button svg { fill: var(--slate2); }
+html[data-theme="pillstone"] .drawer-nav button.active svg { fill: var(--ink); }
+html[data-theme="pillstone"] .pin-btn { color: var(--slate2); }
+html[data-theme="pillstone"] .drawer-search input, html[data-theme="pillstone"] .drawer-rp-h {
+  border-radius: 999px; background: #161a20; border: 1px solid var(--line); box-shadow: var(--nf-in);
+}
+
+/* ---- sheets and forms ---- */
+html[data-theme="pillstone"] .modal, html[data-theme="pillstone"] .sheet-bg { background: rgba(5, 7, 10, .66); }
+html[data-theme="pillstone"] .sheet {
+  background: linear-gradient(180deg, #2c323b 0%, #1d2228 100%);
+  border: 1px solid rgba(255, 255, 255, .16); border-top-color: rgba(255, 255, 255, .26);
+  border-radius: 34px 34px 0 0;
+  box-shadow: 0 -20px 44px -22px rgba(0, 0, 0, .95), inset 0 2px 0 rgba(255, 255, 255, .2);
+}
+html[data-theme="pillstone"] .sheet-grab { background: rgba(255, 255, 255, .28); }
+html[data-theme="pillstone"] .sheet-head .t, html[data-theme="pillstone"] .sheet h3 {
+  color: var(--cream); letter-spacing: .18em; text-transform: uppercase; font-size: 11px; font-weight: 600;
+}
+html[data-theme="pillstone"] input, html[data-theme="pillstone"] select, html[data-theme="pillstone"] textarea {
+  background: #14181e; color: var(--text); border: 1px solid var(--line); border-radius: 999px;
+  box-shadow: var(--nf-in); letter-spacing: .06em;
+}
+html[data-theme="pillstone"] input::placeholder, html[data-theme="pillstone"] textarea::placeholder { color: #6d7a88; letter-spacing: .08em; }
+html[data-theme="pillstone"] input:focus, html[data-theme="pillstone"] select:focus, html[data-theme="pillstone"] textarea:focus {
+  outline: none; border-color: rgba(239, 226, 203, .55); box-shadow: var(--nf-in), 0 0 0 3px rgba(239, 226, 203, .14);
+}
+html[data-theme="pillstone"] .field label, html[data-theme="pillstone"] .form-row label, html[data-theme="pillstone"] .lbl {
+  color: var(--muted); letter-spacing: .18em; text-transform: uppercase; font-size: 9.5px;
+}
+html[data-theme="pillstone"] .opt-card, html[data-theme="pillstone"] .opts button {
+  background: linear-gradient(180deg, #2c333c, #21262d); border: 1px solid var(--line); border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+html[data-theme="pillstone"] .opt-card.on { border-color: rgba(239, 226, 203, .5); color: var(--cream); }
+
+/* ---- rows, badges, segments ---- */
+html[data-theme="pillstone"] .row, html[data-theme="pillstone"] .list-row { border-bottom: 1px solid rgba(255, 255, 255, .07); }
+html[data-theme="pillstone"] .badge { background: #171b21; border: 1px solid var(--line); color: var(--slate2); border-radius: 999px; letter-spacing: .12em; }
+html[data-theme="pillstone"] .seg { background: #171b21; border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--nf-in); }
+html[data-theme="pillstone"] .seg button { border-radius: 999px; }
+html[data-theme="pillstone"] .seg button.on { background: linear-gradient(180deg, #f5ead6, #d9c5a2); color: var(--ink); }
+
+/* ---- the picker thumbnail: the same four pills at a glance ---- */
+.thp-pillstone .thp-m { background: radial-gradient(120% 80% at 50% 0%, #242b35, #14171c 70%); }
+.thp-pillstone .h { background: linear-gradient(180deg, #262c34, #1a1e24); border-bottom: 1px solid rgba(255, 255, 255, .14); }
+.thp-pillstone .c { background: linear-gradient(168deg, #f7ecd9, #e2d1b3); border: 1px solid rgba(255, 255, 255, .6); border-radius: 16px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .9); }
+.thp-pillstone .l1 { background: #7d94ab; border-radius: 999px; }
+.thp-pillstone .l2 { background: #2e343d; border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px; }
+.thp-pillstone .s { background: linear-gradient(180deg, #22262b, #0e1114); border: 1px solid rgba(255, 255, 255, .25); border-radius: 999px; }
+
+/* ============================================================================================
+ * Brushed-metal dial faces, keyed off html[data-dial-metal="gold" | "steel"].
+ * A real metallic gradient, a specular sweep that reads as a curved surface, a darker rim, and the
+ * value in dark ink so it stays legible on the metal in both page themes. Nothing here animates;
+ * the ring keeps whatever the layout already does.
+ * ============================================================================================ */
+html[data-dial-metal] .dial-disc {
+  position: relative; color: #1a1d21; border: 0;
+  box-shadow:
+    0 26px 44px -28px rgba(0, 0, 0, .95), 0 3px 8px rgba(0, 0, 0, .5),
+    inset 0 0 0 2px rgba(0, 0, 0, .38),
+    inset 0 2px 2px rgba(255, 255, 255, .7),
+    inset 0 -16px 26px rgba(0, 0, 0, .4);
+}
+html[data-dial-metal] .dial-disc::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+  background:
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, .16) 0 1px, rgba(255, 255, 255, 0) 1px 3px, rgba(0, 0, 0, .07) 3px 4px, rgba(255, 255, 255, 0) 4px 6px),
+    radial-gradient(120% 80% at 26% 6%, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .12) 30%, rgba(255, 255, 255, 0) 58%),
+    radial-gradient(100% 90% at 76% 100%, rgba(0, 0, 0, .32) 0%, rgba(0, 0, 0, 0) 64%);
+  mix-blend-mode: soft-light; opacity: .9;
+}
+html[data-dial-metal] .dial-disc::after { content: none; }
+html[data-dial-metal] .dial-disc > * { position: relative; z-index: 2; }
+html[data-dial-metal="gold"] .dial-disc {
+  background: linear-gradient(168deg, #fcf2da 0%, #e8d1a2 14%, #c9a566 30%, #f7ead0 44%, #b98f4e 58%, #e3c99a 72%, #a97f42 86%, #f4e5c2 100%);
+}
+html[data-dial-metal="steel"] .dial-disc {
+  background: linear-gradient(168deg, #f4f7fa 0%, #ccd6df 14%, #a1adb9 30%, #eff4f8 44%, #8d9aa6 58%, #c7d1da 72%, #7e8a95 86%, #e7edf2 100%);
+}
+html[data-dial-metal] .dial-disc .dd-big, html[data-dial-metal] .dial-disc .dn-price { color: #171a1e; text-shadow: 0 1px 0 rgba(255, 255, 255, .6); }
+html[data-dial-metal] .dial-disc .dd-lbl, html[data-dial-metal] .dial-disc .dn-lbl, html[data-dial-metal] .dial-disc .dn-day,
+html[data-dial-metal] .dial-disc .dd-nw, html[data-dial-metal] .dial-disc .dn-pl, html[data-dial-metal] .dial-disc .dd-clock b,
+html[data-dial-metal] .dial-disc .dd-clock small, html[data-dial-metal] .dial-disc .dd-date b,
+html[data-dial-metal] .dial-disc .dd-date small { color: #2b3138; letter-spacing: .18em; text-transform: uppercase; }
+html[data-dial-metal] .dial-disc .dd-pct, html[data-dial-metal] .dial-disc .dn-chg { color: #14532d; font-weight: 700; }
+html[data-dial-metal] .dial-hero.up .dial-disc .dd-pct, html[data-dial-metal] .dial-hero.up .dial-disc .dn-chg { color: #14532d; }
+html[data-dial-metal] .dial-hero.down .dial-disc .dd-pct, html[data-dial-metal] .dial-hero.down .dial-disc .dn-chg, html[data-dial-metal] .dial-disc.down .dd-pct, html[data-dial-metal] .dial-disc.down .dn-chg { color: #8c1c1c; }
+html[data-dial-metal] .dial-disc .dd-chart svg polyline { stroke: #14532d; }
+html[data-dial-metal] .dial-disc .dd-chart svg polyline[stroke="#ef4444"] { stroke: #991b1b; }

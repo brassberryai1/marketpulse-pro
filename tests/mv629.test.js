@@ -81,13 +81,13 @@ check('nothing else moves: the star has its own hit area and takes no space in t
 
 check('version 6.40 everywhere, with this build in the notes', function () {
   var v = JSON.parse(rd('version.json'));
-  assert(v.version === '6.43', 'version.json');
-  assert(v.history[0].version === '6.43', 'history carries it first');
+  assert(v.version === '6.44', 'version.json');
+  assert(v.history[0].version === '6.44', 'history carries it first');
   var notes = v.notes.join(' ');
   assert(notes.indexOf('star') > 0, 'the notes mention the star');
-  assert(rd('js/app.js').indexOf("var APP_VERSION = '6.43'") > 0, 'APP_VERSION');
-  assert(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.43'") > 0, 'sw.js VERSION');
-  assert(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.43') === 0, 'README title');
+  assert(rd('js/app.js').indexOf("var APP_VERSION = '6.44'") > 0, 'APP_VERSION');
+  assert(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.44'") > 0, 'sw.js VERSION');
+  assert(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.44') === 0, 'README title');
 });
 
 if (fails) { console.log('\n' + fails + ' check(s) failed'); process.exit(1); }

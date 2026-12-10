@@ -109,16 +109,16 @@ check('the re-index is wired to a real button in the backup sheet', function () 
 
 check('version 6.32 everywhere, with the audit in the notes', function () {
   var v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '6.43');
-  assert.strictEqual(v.history[0].version, '6.43');
+  assert.strictEqual(v.version, '6.44');
+  assert.strictEqual(v.history[0].version, '6.44');
   var notes = v.notes.join(' ');
   assert.ok(notes.indexOf('data audit') > 0, 'the notes say what this build is');
   assert.ok(notes.indexOf('Re-index holdings') > 0, 'and name the re-index');
   assert.ok(notes.indexOf('never touches anything you typed') > 0, 'and its rule');
-  assert.ok(/APP_VERSION = '6\.43'/.test(rd('js/app.js')));
-  assert.ok(/b2-web-v6\.43/.test(rd('sw.js')));
-  assert.ok(/v6\.43/.test(rd('README.md')));
-  assert.ok(/MarketPulse Pro 6\.43/.test(rd('UPLOAD-GUIDE.txt')));
+  assert.ok(/APP_VERSION = '6\.44'/.test(rd('js/app.js')));
+  assert.ok(/b2-web-v6\.44/.test(rd('sw.js')));
+  assert.ok(/v6\.44/.test(rd('README.md')));
+  assert.ok(/MarketPulse Pro 6\.44/.test(rd('UPLOAD-GUIDE.txt')));
 });
 console.log(fails ? fails + ' check(s) failed' : 'all checks passed');
 process.exit(fails ? 1 : 0);

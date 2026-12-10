@@ -1,0 +1,59 @@
+/* MarketPulse Pro 6.44 · touch.
+ *
+ * He reported that on his phone the menu and the Compact/Detail buttons do not advance on touch, while
+ * they work with a mouse. The app's viewport does not disable zoom and no control declared a touch
+ * action, so on a real phone every tap sat in the 300 ms double-tap window: the first tap of a pair
+ * zooms the page instead of pressing the button, and a tap that drifts a few pixels can start a text
+ * selection that swallows the click. Nothing here changes layout, colour or behaviour.
+ *
+ * touch-action: manipulation removes the double-tap window and the delay on the controls themselves
+ * and still allows pinch to zoom the page, so nothing is taken away from anyone who needs to zoom.
+ * user-select / touch-callout off on the same controls stops a tap starting a selection on them.
+ */
+
+button,
+[role="button"],
+.vb-seg,
+.vb-all,
+.seg,
+.chip,
+.pill,
+.topbar,
+.view-bar,
+.drawer-nav,
+.drawer-nav button,
+.tabbar,
+.tabbar button,
+.thp,
+.tile,
+.kpi.tap,
+.li,
+.list-item,
+summary,
+a.btn,
+label.switch {
+  touch-action: manipulation;
+}
+
+.topbar,
+.view-bar,
+.drawer-nav,
+.drawer-nav button,
+.vb-seg,
+.vb-all,
+.tabbar,
+.tabbar button,
+button {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* A pressed control shows it at once, so a tap never looks ignored while the next screen renders. */
+button:active,
+.vb-seg button:active,
+.drawer-nav button:active,
+.tabbar button:active {
+  transition: none;
+  filter: brightness(1.12);
+}

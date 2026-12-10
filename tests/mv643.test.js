@@ -1,4 +1,4 @@
-/* node tests/mv642.test.js - 6.43: the glass build.
+/* node tests/mv642.test.js - 6.44: the glass build.
  *  1. Cyber Glass is the only glass theme in the build: no other colourway is registered, no theme row in the drawer
  *  2. the dial is a plain glass card: theme ground, theme ink, change in red - and no metal face anywhere
  *  3. the sheet is themed all the way through, not half: ground, segments, primary button, focus ring, toggle
@@ -6,7 +6,7 @@
  *  5. the holding name wraps instead of being cut, and the value columns stay aligned
  *  6. the drawer pins are hover-only, the footer pill wraps
  *  7. the blur budget: 12px, and only on the four surfaces content slides behind
- * plus the 6.43 version sync and the identifiers that carry saved data. */
+ * plus the 6.44 version sync and the identifiers that carry saved data. */
 'use strict';
 var fs = require('fs'), path = require('path');
 var root = path.join(__dirname, '..');
@@ -90,21 +90,21 @@ check('7. the blur budget', function () {
 
 check('8. version sync and the identifiers that carry saved data', function () {
   var v = JSON.parse(rd('version.json'));
-  assert(v.version === '6.43', 'version.json version');
-  assert(v.history[0].version === '6.43', 'history[0] is this release');
+  assert(v.version === '6.44', 'version.json version');
+  assert(v.history[0].version === v.version, 'history[0] is this release');
   assert(v.history[0].date === '2026-12-11', 'dated today');
   var notes = v.notes[0];
-  assert(/glass/i.test(notes) && /metal/i.test(notes) && /wrap/.test(notes), 'the note says what changed');
-  assert(rd('js/app.js').indexOf("var APP_VERSION = '6.43'") > 0, 'APP_VERSION');
-  assert(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.43'") > 0, 'sw.js VERSION');
-  assert(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.43') === 0, 'README title');
-  assert(rd('README.md').indexOf('## New in 6.43') > 0, 'README release notes');
+  assert(/touch/i.test(notes), 'the note says what changed');
+  assert(rd('js/app.js').indexOf("var APP_VERSION = '6.44'") > 0, 'APP_VERSION');
+  assert(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.44'") > 0, 'sw.js VERSION');
+  assert(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.44') === 0, 'README title');
+  assert(rd('README.md').indexOf('## New in 6.44') > 0, 'README release notes');
   var g = rd('UPLOAD-GUIDE.txt');
-  assert(g.indexOf('MarketPulse Pro 6.43') === 0, 'UPLOAD-GUIDE header');
-  assert(g.indexOf('"version": "6.43"') > 0, 'UPLOAD-GUIDE version line');
+  assert(g.indexOf('MarketPulse Pro 6.44') === 0, 'UPLOAD-GUIDE header');
+  assert(g.indexOf('"version": "6.44"') > 0, 'UPLOAD-GUIDE version line');
   assert(/fp_state_v1/.test(rd('js/app/folders.js')), 'the saved-state key is unchanged');
   assert(/MarketPulse Pro/.test(rd('index.html')), 'the app name is unchanged');
 });
 
 if (fails) { console.log('\n' + fails + ' check(s) failed'); process.exit(1); }
-console.log('\nall 6.43 checks passed');
+console.log('\nall 6.44 checks passed');

@@ -56,14 +56,14 @@ check('the new preview rules live in the kit file that owns those themes', funct
 
 check('version 6.24 everywhere, release notes and guide', function () {
   var v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '6.43');
-  assert.strictEqual(v.history[0].version, '6.43');
-  assert.ok(/APP_VERSION = '6\.43'/.test(rd('js/app.js')), 'APP_VERSION');
-  assert.ok(/var VERSION = 'b2-web-v6\.43'/.test(rd('sw.js')), 'sw.js VERSION');
-  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.43') === 0, 'README title');
+  assert.strictEqual(v.version, '6.44');
+  assert.strictEqual(v.history[0].version, '6.44');
+  assert.ok(/APP_VERSION = '6\.44'/.test(rd('js/app.js')), 'APP_VERSION');
+  assert.ok(/var VERSION = 'b2-web-v6\.44'/.test(rd('sw.js')), 'sw.js VERSION');
+  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.44') === 0, 'README title');
   assert.ok(rd('README.md').indexOf('## New in 6.24') > 0, 'README release notes');
   var g = rd('UPLOAD-GUIDE.txt');
-  assert.ok(g.indexOf('MarketPulse Pro 6.43') === 0 && g.indexOf('marketpulse-pro') > 0 && g.indexOf('"version": "6.43"') > 0, 'upload guide');
+  assert.ok(g.indexOf('MarketPulse Pro 6.44') === 0 && g.indexOf('marketpulse-pro') > 0 && g.indexOf('"version": "6.44"') > 0, 'upload guide');
 });
 
 console.log(fails ? fails + ' failed' : 'all passed');

@@ -17,7 +17,7 @@ var app = rd('css/app.css');
 
 check('1. the drawer label gets the room, and the small controls stop growing', function () {
   var m = late.match(/#drawer button\[data-tab\] > span:not\(\.pin-btn\)[^{]*\{[^}]*\}/);
-  assert(m, 'the label rule is there (6.43 took it out of the phone-only media query)');
+  assert(m, 'the label rule is there (6.44 took it out of the phone-only media query)');
   assert(/white-space: nowrap/.test(m[0]), 'the label stays on one line');
   assert(/flex: 1 1 auto !important; min-width: 0 !important/.test(m[0]), 'and takes what is left');
   assert(/#drawer \.pin-btn \{[^}]*flex: 0 0 20px !important; width: 20px !important/.test(late), 'the pin no longer grows');
@@ -47,7 +47,7 @@ check('2. the tap target is the same as before', function () {
   assert(/\$\('#spTab', box\)\.onclick/.test(nav), 'and tapping the handle still opens and closes the panel');
 });
 
-check('3. the dial ring was put back exactly as 6.39 had it (6.43: he meant the refresh button, not this)', function () {
+check('3. the dial ring was put back exactly as 6.39 had it (6.44: he meant the refresh button, not this)', function () {
   assert(/@keyframes ddSpin \{ to \{ transform: rotate\(360deg\); \} \}/.test(late), 'ddSpin is back');
   assert(/body\.layout-dial \.dial-disc::after[^{]*\{[^}]*animation: ddSpin 6s linear infinite/.test(late), 'the dial ring turns again, 6 s linear');
   assert(/html\[data-theme="lavpill"\] body\.layout-dial \.dd-clock::after[^{]*\{[^}]*animation: ddSpin 6s linear infinite/.test(late), 'and so does the Lavender Pill clock ring');
@@ -75,13 +75,13 @@ check('the 6.40 release stays in the history with its own note', function () {
   assert(h, '6.40 kept in history');
   var notes = h.notes.join(' ');
   assert(/star/.test(notes) && /drawer/.test(notes), 'the 6.40 note still says what it changed');
-  assert(rd('js/app.js').indexOf("var APP_VERSION = '6.43'") > 0, 'APP_VERSION');
-  assert(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.43'") > 0, 'sw.js VERSION');
-  assert(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.43') === 0, 'README title');
+  assert(rd('js/app.js').indexOf("var APP_VERSION = '6.44'") > 0, 'APP_VERSION');
+  assert(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.44'") > 0, 'sw.js VERSION');
+  assert(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.44') === 0, 'README title');
   assert(rd('README.md').indexOf('## New in 6.40') > 0, 'README release notes');
   var g = rd('UPLOAD-GUIDE.txt');
-  assert(g.indexOf('MarketPulse Pro 6.43') === 0, 'UPLOAD-GUIDE header');
-  assert(g.indexOf('"version": "6.43"') > 0, 'UPLOAD-GUIDE version line');
+  assert(g.indexOf('MarketPulse Pro 6.44') === 0, 'UPLOAD-GUIDE header');
+  assert(g.indexOf('"version": "6.44"') > 0, 'UPLOAD-GUIDE version line');
 });
 
 if (fails) { console.log('\n' + fails + ' check(s) failed'); process.exit(1); }

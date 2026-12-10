@@ -209,15 +209,15 @@ check('the Hindi list counts in Devanagari, the English list in English', functi
 // ---- the version ----------------------------------------------------------------------------------------
 check('version 6.35 everywhere, with the language fix in the notes', function () {
   const v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '6.48');
-  assert.strictEqual(v.history[0].version, '6.48');
+  assert.strictEqual(v.version, '6.49');
+  assert.strictEqual(v.history[0].version, '6.49');
   assert.ok(/English is now the default/.test(v.notes.join(' ')), 'the note names the fix');
   assert.ok(/faller/.test(v.notes.join(' ')), 'and the fallers');
-  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '6.48'") > 0);
-  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.48'") > 0);
-  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.48') === 0);
+  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '6.49'") > 0);
+  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.49'") > 0);
+  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.49') === 0);
   const g = rd('UPLOAD-GUIDE.txt');
-  assert.ok(g.indexOf('MarketPulse Pro 6.48') === 0 && g.indexOf('marketpulse-pro') > 0 && g.indexOf('"version": "6.48"') > 0);
+  assert.ok(g.indexOf('MarketPulse Pro 6.49') === 0 && g.indexOf('marketpulse-pro') > 0 && g.indexOf('"version": "6.49"') > 0);
 });
 
 runAll().then(() => {

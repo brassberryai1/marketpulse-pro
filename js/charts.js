@@ -30,14 +30,16 @@
     const cx = size / 2;
     const cy = size / 2;
     const r = size / 2 - 2;
-    const ir = r * 0.62;
+    // 6.49: opts.band sets the band as a fraction of the chart's size, so a ring and a square-segment donut can be drawn
+    // at the same weight side by side
+    const ir = opts.band ? Math.max(2, r - size * opts.band) : r * 0.62;
     ctx.clearRect(0, 0, size, size);
     if (!total) {
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.arc(cx, cy, ir, 0, Math.PI * 2, true);
       ctx.fillStyle = cssVar('--card2'); ctx.fill(); return;
     }
     let a = -Math.PI / 2;
-    const style = cssVar('--donut');
+    const style = opts.style || cssVar('--donut');
     const glow = parseFloat(cssVar('--chart-glow')) || 0;
     PALETTE = themePalette(); // 4.17: Soft Glass palette, 6.24: any theme's own ramp
     if (style === 'glass') {
@@ -51,20 +53,28 @@
         a += sw;
       });
     } else if (style === 'ring') {
-      const lw = Math.max(8, size * 0.11);
+      const lw = Math.max(8, size * (opts.band || 0.11));
       const rr = size / 2 - lw / 2 - Math.max(3, glow / 2);
       ctx.lineWidth = lw;ctx.lineCap = 'round';
       ctx.beginPath();ctx.arc(cx, cy, rr, 0, Math.PI * 2);ctx.strokeStyle = cssVar('--ring-track') || cssVar('--card2');ctx.stroke();
       const n = items.filter(it => { return it.value > 0; }).length;
-      const gap = n > 1 ? Math.min(0.12, lw / rr) : 0;
+      // 6.49: a round cap reaches half the stroke width past its own end, so a flat 2-degree gap gets swallowed by the
+      // cap and the neighbour's colour shows behind it. Every boundary is inset by the cap's own reach at this radius
+      // plus 2 degrees, so bare track shows between neighbours whatever order they draw in. A slice too thin to keep a
+      // gap is drawn with square ends instead of collapsing to a dot.
+      const capA = (lw / 2) / rr + Math.PI / 90;
+      const gap = n > 1 ? capA * 2 : 0;
       items.forEach((it, i) => {
         const v = Math.max(0, it.value);if (!v) return;
         const sweep = v / total * Math.PI * 2;
-        const s0 = a + gap / 2;
-        let s1 = a + sweep - gap / 2;
-        if (s1 <= s0) { s1 = s0 + 0.001; }
         const col = it.color || PALETTE[i % PALETTE.length];
-        ctx.save();if (glow) { ctx.shadowColor = col; ctx.shadowBlur = glow; }
+        const thin = sweep <= gap + 0.01;
+        const s0 = thin ? a : a + gap / 2;
+        let s1 = thin ? a + sweep : a + sweep - gap / 2;
+        if (s1 <= s0) { s1 = s0 + 0.001; }
+        ctx.save();
+        if (thin) ctx.lineCap = 'butt';
+        if (glow) { ctx.shadowColor = col; ctx.shadowBlur = glow; }
         ctx.beginPath();ctx.arc(cx, cy, rr, s0, s1);ctx.strokeStyle = col;ctx.stroke();ctx.restore();
         a += sweep;
       });
@@ -72,7 +82,13 @@
     } else items.forEach((it, i) => {
       const v = Math.max(0, it.value); if (!v) return;
       const sweep = v / total * Math.PI * 2;
-      ctx.beginPath(); ctx.arc(cx, cy, r, a, a + sweep); ctx.arc(cx, cy, ir, a + sweep, a, true); ctx.closePath();
+      // 6.49: the sculpted themes' square-segment rings get a flat 2-degree margin at each boundary (opts.band is set
+      // only by those nine themes). A square end does not reach past its own endpoint, so this is the whole gap - the
+      // round-cap reach above would eat a fifteen-slice ring alive. Every other donut in the app is untouched.
+      const sqN = items.filter(it2 => { return it2.value > 0; }).length;
+      const sqIn = (opts.band && sqN > 1 && sweep > Math.PI / 45) ? Math.PI / 90 : 0;
+      const q0 = a + sqIn, q1 = a + sweep - sqIn;
+      ctx.beginPath(); ctx.arc(cx, cy, r, q0, q1); ctx.arc(cx, cy, ir, q1, q0, true); ctx.closePath();
       ctx.fillStyle = it.color || PALETTE[i % PALETTE.length];
       if (glow) { ctx.save(); ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = glow; ctx.fill(); ctx.restore(); } else ctx.fill();
       a += sweep;

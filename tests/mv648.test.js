@@ -1,4 +1,4 @@
-/* node tests/mv648.test.js - 6.48: the seven sculpted 3D dial themes from Rajiv's own sheet, their two reverse-colour
+/* node tests/mv648.test.js - 6.49: the seven sculpted 3D dial themes from Rajiv's own sheet, their two reverse-colour
  * variants, the five class orbs under the dial and the one big round dial that opens from the orbs, the allocation pills,
  * a legend row and the Stocks / Mutual funds / FDs screens. Scope: the sculpted pattern and the orbs belong to the nine
  * new ids only; every other theme keeps its own look and the shared detail view draws the theme's own surface. */
@@ -131,22 +131,22 @@ check('11. the reverse variants reverse the geometry: light base, dark lip at th
   assert.ok(/inset 0 1px 0 rgba\(120, 108, 88, \.22\), inset 0 -1px 0 rgba\(255, 255, 255, \.95\)/.test(rev), 'the groove is reversed');
 });
 
-check('12. version 6.48 in APP_VERSION, sw.js, version.json, README, UPLOAD-GUIDE, PLAN', function () {
+check('12. version 6.49 in APP_VERSION, sw.js, version.json, README, UPLOAD-GUIDE, PLAN', function () {
   const v = JSON.parse(rd('version.json'));
   const app = rd('js/app.js');
-  assert.strictEqual(v.version, '6.48');
-  assert.strictEqual(v.history[0].version, '6.48');
-  assert.strictEqual(v.history[0].version, '6.48');
-  assert.strictEqual(v.history[1].version, '6.47');
-  assert.ok(v.notes[0].indexOf('6.48') === 0);
+  assert.strictEqual(v.version, '6.49');
+  assert.strictEqual(v.history[0].version, '6.49');
+  assert.strictEqual(v.history[0].version, '6.49');
+  assert.strictEqual(v.history[1].version, '6.48');
+  assert.ok(v.notes[0].indexOf('6.49') === 0);
   assert.ok(/sculpted|reverse|orb/i.test(v.notes[0]), 'the note says what changed');
-  assert.ok(app.indexOf("var APP_VERSION = '6.48'") > 0);
-  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.48'") > 0);
-  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.48') === 0);
-  assert.ok(rd('README.md').indexOf('## New in 6.48') > 0);
+  assert.ok(app.indexOf("var APP_VERSION = '6.49'") > 0);
+  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.49'") > 0);
+  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.49') === 0);
+  assert.ok(rd('README.md').indexOf('## New in 6.49') > 0);
   const g = rd('UPLOAD-GUIDE.txt');
-  assert.ok(g.indexOf('MarketPulse Pro 6.48') === 0 && g.indexOf('"version": "6.48"') > 0);
-  assert.ok(rd('docs/PLAN.md').indexOf('| **6.48** |') > 0);
+  assert.ok(g.indexOf('MarketPulse Pro 6.49') === 0 && g.indexOf('"version": "6.49"') > 0);
+  assert.ok(rd('docs/PLAN.md').indexOf('| **6.49** |') > 0);
 });
 
-console.log('\nall ' + n + ' 6.48 checks passed');
+console.log('\nall ' + n + ' 6.49 checks passed');

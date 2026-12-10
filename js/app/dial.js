@@ -8,6 +8,25 @@
 'use strict';
 
 var DIAL7 = ['embersolar', 'kyotomatcha', 'graphitelime', 'midnightemerald', 'royalplum', 'satrana', 'olivecitron', 'embersolarrev', 'kyotomatcharev'];
+// 6.49: the ring as his own sheet draws it - one fat closed track with a round-capped value arc lying on top of it,
+// so the bare track shows in the gap between the two ends. One constant stroke width, matte, no bevel anywhere.
+// pct is 0-100; the arc starts at 12 o'clock and runs clockwise.
+function dialRingSvg(pct) {
+  var g = Math.max(0, Math.min(100, Number(pct) || 0));
+  var C = 2 * Math.PI * 43, dash = (g / 100) * C;
+  // the gradient runs from the arc's first end to its last, so gold is at the start of the sweep and red at its end
+  var a0 = 0, a1 = (g / 100) * 2 * Math.PI;
+  var x1 = (50 + 50 * Math.cos(a0)).toFixed(2), y1 = (50 + 50 * Math.sin(a0)).toFixed(2);
+  var x2 = (50 + 50 * Math.cos(a1)).toFixed(2), y2 = (50 + 50 * Math.sin(a1)).toFixed(2);
+  return '<svg class="dring" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs>' +
+    '<linearGradient id="dringG" gradientUnits="userSpaceOnUse" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '">' +
+    '<stop class="s0" offset="0"/><stop class="s1" offset="1"/></linearGradient></defs>' +
+    '<circle class="dring-track" cx="50" cy="50" r="43"/>' +
+    '<circle class="dring-arc" cx="50" cy="50" r="43" stroke-dasharray="' + dash.toFixed(2) + ' ' + (C - dash).toFixed(2) + '"/>' +
+    '</svg>';
+}
+window.dialRingSvg = dialRingSvg;
+
 var DIAL_ORBS = [['', 'ALL', '\u25C9'], ['stock', 'EQ', '\u25B2'], ['mf', 'MF', '\u2263'], ['fd', 'FD', '\u25A4'], ['sgb', 'GLD', '\u25CF']];
 
 function dial7() {
@@ -81,7 +100,7 @@ function openDialSlice(spec) {
       ? s.rows.map(r => `<div><span class="dds-rn">${esc(r.label)}${(r.sub ? ` <small class="muted">${esc(r.sub)}</small>` : '')}</span><b>${C.fmtShort(r.value)}</b></div>`).join('')
       : '<div class="muted small">Nothing in this slice yet.</div>';
     body.innerHTML = `<div class="dds" style="--s:${pct.toFixed(1)}">
-      <div class="dds-disc"><div class="dds-face">
+      <div class="dds-disc">${dialRingSvg(pct)}<div class="dds-face">
         <small class="dds-lbl">${esc(s.label)}</small>
         <b class="dds-val">${C.fmtShort(s.value)}</b>
         <span class="dds-share">${(isFinite(s.share) ? s.share.toFixed(1) + '% of ' + C.fmtShort(s.total) : 'no value yet')}</span>

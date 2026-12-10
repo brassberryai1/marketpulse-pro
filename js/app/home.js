@@ -22,14 +22,21 @@ function dialNifty() {
 function dialSessionLabel() {
   try { const sd = heroData()['^NSEI']; if (!sd || !sd.day) return ''; return HeroChart.sessionLabel(sd, C.isMarketOpen() && sd.day === HeroChart.istKey(Date.now())); } catch (e) { return ''; }
 }
+// 6.49: the fat ring leaves a 62%-wide text column, so the dial face drops the "Last session . " prefix and keeps the day
+// ("Thu 10 Dec"); the long form still goes to the big-round detail view.
+function dialSessionLabelShort() {
+  const s = dialSessionLabel();
+  const i = s.lastIndexOf('\u00B7');
+  return i >= 0 ? s.slice(i + 1).trim() : s;
+}
 function dialHeroHtml(t) {
   const up = (t.dayChange || 0) >= 0;
   const n = dialNifty();
   const mk = n.dir || (up ? 'up' : 'dn');
   const pctv = isFinite(n.pct) ? n.pct : (t.dayChangePct || 0);
   const g = Math.max(4, Math.min(100, Math.round(50 + pctv * 50 / 3)));
-  const pl = `Your ${esc(dayWord(true))}: ${sgn(t.dayChange, C.fmtShort)} (${C.fmtPct(t.dayChangePct)})`;
-  return `<div class="dial-hero span2 ${up ? 'up' : 'down'} mk-${mk}" style="--g:${g}" aria-label="Today's profit and loss"><div class="dial-disc"><span class="dd-chart" aria-hidden="true">${n.chart}</span><span class="dd-clock"><b>${new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}</b><small>${C.isMarketOpen() ? 'open' : 'closed'}</small></span><span class="dd-nifty"><small class="dn-lbl">NIFTY 50</small><small class="dn-day">${esc(dialSessionLabel())}</small><b class="dn-price">${n.has ? esc(n.f.price) : '--'}</b><span class="dn-chg">${n.has ? esc(n.f.chg || n.f.short || '') : 'Waiting for index data'}</span><small class="dn-pl">${pl}</small></span><span class="dd-txt"><small class="dd-lbl">${esc(dayWord())}</small><b class="dd-big">${sgn(t.dayChange, C.fmtShort)}</b><span class="dd-pct">${up ? '\u25B2' : '\u25BC'} ${C.fmtPct(t.dayChangePct)}</span><small class="dd-nw">Net worth ${C.fmtShort(t.value)}</small></span><button type="button" class="dd-expand" id="ddExpand" aria-label="Open the big dial">⤢</button><span class="dd-date"><b>${new Date().getDate()}</b><small>${new Date().toLocaleDateString('en-IN', { month: 'long' })}</small></span></div><div class="dial-idx">${dialIdxHtml()}</div>${(typeof dialOrbsHtml === 'function' ? dialOrbsHtml() : '')}</div>`;
+  const pl = `Your ${esc(dayWord(true))}: <span class="nwv">${sgn(t.dayChange, C.fmtShort)} (${C.fmtPct(t.dayChangePct)})</span>`;
+  return `<div class="dial-hero span2 ${up ? 'up' : 'down'} mk-${mk}" style="--g:${g}" aria-label="Today's profit and loss"><div class="dial-disc">${(typeof dialRingSvg === 'function' ? dialRingSvg(g) : '')}<span class="dd-chart" aria-hidden="true">${n.chart}</span><span class="dd-clock"><b>${new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}</b><small>${C.isMarketOpen() ? 'open' : 'closed'}</small></span><span class="dd-nifty"><small class="dn-lbl">NIFTY 50</small><small class="dn-day">${esc(dialSessionLabelShort())}</small><b class="dn-price">${n.has ? esc(n.f.price) : '--'}</b><span class="dn-chg">${n.has ? esc(n.f.chg || n.f.short || '') : 'Waiting for index data'}</span><small class="dn-pl">${pl}</small></span><span class="dd-txt"><small class="dd-lbl">${esc(dayWord())}</small><b class="dd-big">${sgn(t.dayChange, C.fmtShort)}</b><span class="dd-pct">${up ? '\u25B2' : '\u25BC'} ${C.fmtPct(t.dayChangePct)}</span><small class="dd-nw">Net worth ${C.fmtShort(t.value)}</small></span><button type="button" class="dd-expand" id="ddExpand" aria-label="Open the big dial">⤢</button><span class="dd-date"><b>${new Date().getDate()}</b><small>${new Date().toLocaleDateString('en-IN', { month: 'long' })}</small></span></div><div class="dial-idx">${dialIdxHtml()}</div>${(typeof dialOrbsHtml === 'function' ? dialOrbsHtml() : '')}</div>`;
 }
 // keep the dial's Nifty and chart fresh when hero data arrives (called from heroPaint)
 function dialPaint() {
@@ -37,7 +44,7 @@ function dialPaint() {
   const n = dialNifty();
   const c = d.querySelector('.dd-chart'); if (c && n.chart && c.innerHTML !== n.chart) c.innerHTML = n.chart;
   const nf = d.querySelector('.dd-nifty');
-  const dy = d.querySelector('.dn-day'); if (dy) dy.textContent = dialSessionLabel();
+  const dy = d.querySelector('.dn-day'); if (dy) dy.textContent = dialSessionLabelShort();
   if (nf && n.has) { const p = nf.querySelector('.dn-price'), g = nf.querySelector('.dn-chg'); if (p) p.textContent = n.f.price; if (g) g.textContent = n.f.chg || n.f.short || ''; }
   if (n.dir) { d.classList.toggle('mk-up', n.dir === 'up'); d.classList.toggle('mk-dn', n.dir === 'dn'); }
   if (isFinite(n.pct)) d.style.setProperty('--g', String(Math.max(4, Math.min(100, Math.round(50 + n.pct * 50 / 3)))));
@@ -202,14 +209,14 @@ function renderDashboard(el) {
   if (typeof mvWire === 'function') mvWire();
   if ($('#plusSlot')) homePlus(t.rows);
   if ($('#v5Slot')) homeV5(t.rows);
-  if ($('#dClass')) Charts.donut($('#dClass'), clsItems, { size: 120 });
-  if ($('#dAlloc')) Charts.donut($('#dAlloc'), allocItems.slice(0, 12), { size: 120 });
+  if ($('#dClass')) Charts.donut($('#dClass'), clsItems, (typeof dial7 === 'function' && dial7()) ? { size: 120, band: 0.14 } : { size: 120 });
+  if ($('#dAlloc')) Charts.donut($('#dAlloc'), allocItems.slice(0, 12), (typeof dial7 === 'function' && dial7()) ? { size: 120, band: 0.14 } : { size: 120 });
   $$('[data-ccls]', el).forEach(b => { b.onclick = () => { const k = b.parentNode.getAttribute('data-ccard'); S.settings.cardCls = S.settings.cardCls || {}; S.settings.cardCls[k] = b.getAttribute('data-ccls'); save(); render(true); }; });
   if (typeof bindDialEntries === 'function') bindDialEntries(el);
   $$('[data-act="setsector"]', el).forEach(b => { b.onclick = () => { setSectorFlow(aggAl); }; });
   $$('[data-dal]', el).forEach(b => { b.onclick = () => { dashAlloc = b.getAttribute('data-dal'); S.settings.dashAlloc = dashAlloc; save(); render(true); }; });
   $$('[data-act="analysis"]', el).forEach(b => { b.onclick = () => { anSec = { sector: 'sector', industry: 'industry', person: 'mix', broker: 'mix', fdbank: 'fd' }[dashAlloc] || 'sector'; setTab('analysis'); }; });
-  if ($('#dMem')) Charts.donut($('#dMem'), memItems, { size: 130 });
+  if ($('#dMem')) Charts.donut($('#dMem'), memItems, (typeof dial7 === 'function' && dial7()) ? { size: 130, band: 0.14 } : { size: 130 });
   bindHeatCard(el, 'tmap', t.rows);
   drawFamilyHeat(el);
   bindCommon(el);

@@ -77,14 +77,14 @@ check('Language setting: default English, हिंदी on request, saved on t
 
 check('version 6.24 everywhere, release notes and guide', function () {
   var v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '6.48');
-  assert.strictEqual(v.history[0].version, '6.48');
-  assert.ok(/APP_VERSION = '6\.48'/.test(rd('js/app.js')), 'APP_VERSION');
-  assert.ok(/var VERSION = 'b2-web-v6\.48'/.test(rd('sw.js')), 'sw.js VERSION');
-  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.48') === 0, 'README title');
+  assert.strictEqual(v.version, '6.49');
+  assert.strictEqual(v.history[0].version, '6.49');
+  assert.ok(/APP_VERSION = '6\.49'/.test(rd('js/app.js')), 'APP_VERSION');
+  assert.ok(/var VERSION = 'b2-web-v6\.49'/.test(rd('sw.js')), 'sw.js VERSION');
+  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.49') === 0, 'README title');
   assert.ok(rd('README.md').indexOf('## New in 6.24') > 0, 'README release notes');
   var g = rd('UPLOAD-GUIDE.txt');
-  assert.ok(g.indexOf('MarketPulse Pro 6.48') === 0 && g.indexOf('marketpulse-pro') > 0 && g.indexOf('"version": "6.48"') > 0, 'upload guide');
+  assert.ok(g.indexOf('MarketPulse Pro 6.49') === 0 && g.indexOf('marketpulse-pro') > 0 && g.indexOf('"version": "6.49"') > 0, 'upload guide');
 });
 
 console.log(fails ? fails + ' failed' : 'all passed');

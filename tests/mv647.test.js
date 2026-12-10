@@ -1,4 +1,4 @@
-/* node tests/mv647.test.js - 6.48: the Card layout's P&L card shows the NIFTY 50 index panel and the session sparkline
+/* node tests/mv647.test.js - 6.49: the Card layout's P&L card shows the NIFTY 50 index panel and the session sparkline
  * in its right half in every theme, and the price-status line on the net-worth card follows that card's own ink instead
  * of being forced white. Rajiv circled the empty right half of the Last session card on Rose Dial in 6.46. */
 'use strict';
@@ -64,17 +64,17 @@ check('6. the sheets that changed are in the offline precache list', function ()
 check('7. version 6.47 in APP_VERSION, sw.js, version.json, README, UPLOAD-GUIDE', function () {
   const v = JSON.parse(rd('version.json'));
   const app = rd('js/app.js');
-  assert.strictEqual(v.version, '6.48');
-  assert.strictEqual(v.history[0].version, '6.48');
-  assert.strictEqual(v.history[2].version, '6.46');
-  assert.ok(v.notes[0].indexOf('6.48') === 0);
-  assert.ok(v.notes[1].indexOf('6.47') === 0, 'the 6.47 note is carried forward');
-  assert.ok(app.indexOf("var APP_VERSION = '6.48'") > 0);
-  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.48'") > 0);
-  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.48') === 0);
-  assert.ok(rd('README.md').indexOf('## New in 6.48') > 0);
+  assert.strictEqual(v.version, '6.49');
+  assert.strictEqual(v.history[0].version, '6.49');
+  assert.strictEqual(v.history[3].version, '6.46');
+  assert.ok(v.notes[0].indexOf('6.49') === 0);
+  assert.ok(v.notes[2].indexOf('6.47') === 0, 'the 6.47 note is carried forward');
+  assert.ok(app.indexOf("var APP_VERSION = '6.49'") > 0);
+  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.49'") > 0);
+  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.49') === 0);
+  assert.ok(rd('README.md').indexOf('## New in 6.49') > 0);
   const g = rd('UPLOAD-GUIDE.txt');
-  assert.ok(g.indexOf('MarketPulse Pro 6.48') === 0 && g.indexOf('"version": "6.48"') > 0);
+  assert.ok(g.indexOf('MarketPulse Pro 6.49') === 0 && g.indexOf('"version": "6.49"') > 0);
 });
 
 console.log('\nall ' + n + ' 6.47 checks passed');

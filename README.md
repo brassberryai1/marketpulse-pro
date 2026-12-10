@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.48
+# MarketPulse Pro (web app) v6.49
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -7,7 +7,11 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
 
-## New in 6.48
+## New in 6.49
+
+6.49 draws the dial ring the way Rajiv's own sheet draws it: one closed matte track of constant width, the value arc over it at the same width with round caps, a gap between the arc ends showing bare track, and a soft outer shadow on the disc in place of the carved lip. The band is 14% of the disc diameter, so the face steps in and the words inside it were re-measured to fit: the day line drops the "Last session . " prefix and reads Thu 10 Dec, the price and the sparkline sit inside a 124px column with 10px of air at the face edge, and the last-session amount never breaks away from its label. Button shadows on the nine sculpted themes are one wide low-alpha halo instead of the plate shadow, so the nav tabs, the orbs and the + button lose their black crescent and the nav container loses the dark band along its top edge; plates and rows keep their raised treatment. The three allocation donuts take the dial's band weight and the dial's soft halo, and all three are drawn the same way: square segments with a flat two-degree margin at every boundary, so the cards match each other. Asset allocation keeps the round-cap ring out on purpose - a round cap needs about ten degrees of reach at this radius, and on a 9.4% segment that leaves a stub with two caps on it and a gap wider than the segment itself, which is a distortion on a data chart rather than a style. The round-capped ring lives on the dial, where it belongs; a class at zero draws nothing at all. Outside the nine sculpted themes nothing changes: every rule is scoped to their ids and the square margin is switched on only where those themes pass the band width. MarketPulse Pro's name, every stored key and every compatibility identifier are unchanged.
+
+### 6.48
 
 6.48 adds the seven sculpted 3D dial themes Rajiv drew in his own sheet to MarketPulse Pro, plus two reverse-colour variants of them, and one big round dial that opens from the Home orbs, the allocation pills, a legend row and the Stocks, Mutual funds and FDs screens. Each theme takes its four printed colours exactly as they appear on his sheet; the page is the printed base, the raised plates are that base lifted by one fixed step, the dial is a carved face with a two-colour arc from accent to accent2, the metric rows sit in recessed grooves and the nav is a raised plate with the active tab pressed in. Under the dial, five raised orbs pick the class the dial reads - ALL, EQ, MF, FD, GLD - and the chosen one stays sunk in its well. Tapping it again, or the arrow on the dial, opens the big round dial: the slice's value, its share of the portfolio as the arc, its day change and the holdings behind it. The same view opens from an allocation pill, from a legend row and from the Stocks, Mutual funds and FDs screens, and outside these nine themes it draws the theme's own flat surface, so no carved chrome reaches the older themes. The two reverse variants turn the matte base light, keep the accent hue and re-tune it for contrast on a light ground, and reverse the groove shadows so the geometry still reads carved. The dial's numbers clear 4.5:1 on every one of the nine.
 

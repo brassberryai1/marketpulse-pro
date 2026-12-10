@@ -223,3 +223,124 @@ html[data-theme="kyotomatcha"] { --loss-lt: color-mix(in srgb, var(--loss) 44%, 
 .thp-olivecitron .thp-m { background: #2A2621; } .thp-olivecitron .h { background: #C9C555; height: 18px; } .thp-olivecitron .c { background: #6D6F66; border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0, 0, 0, .35); } .thp-olivecitron .l1, .thp-olivecitron .l2 { background: #E8E6DC; opacity: .6; border-radius: 6px; } .thp-olivecitron .s { background: linear-gradient(90deg, #C9C555, #E8E6DC); border-radius: 999px; }
 .thp-embersolarrev .thp-m { background: #E8E4DA; } .thp-embersolarrev .h { background: #8A5A00; height: 18px; } .thp-embersolarrev .c { background: #F7F3EA; border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0, 0, 0, .35); } .thp-embersolarrev .l1, .thp-embersolarrev .l2 { background: #B3261E; opacity: .6; border-radius: 6px; } .thp-embersolarrev .s { background: linear-gradient(90deg, #8A5A00, #B3261E); border-radius: 999px; }
 .thp-kyotomatcharev .thp-m { background: #EFEAE0; } .thp-kyotomatcharev .h { background: #3F5A3C; height: 18px; } .thp-kyotomatcharev .c { background: #FBF7EF; border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0, 0, 0, .35); } .thp-kyotomatcharev .l1, .thp-kyotomatcharev .l2 { background: #A02A22; opacity: .6; border-radius: 6px; } .thp-kyotomatcharev .s { background: linear-gradient(90deg, #3F5A3C, #A02A22); border-radius: 999px; }
+
+/* ================= 6.49: the ring, drawn the way his own sheet draws it =================
+   He looked at 6.48 and said the ring style is different: his is one FAT closed track of constant width, the value arc
+   lying on top of it at the same width with round ends and a gap where the bare track shows, a flat matte face and a soft
+   dark halo round the disc. Ours was a thin rim with a carved lip and square-cut ends. The drawing wins over the card text
+   that says "carved arc", so: no bevel, no highlight, no inner inset, one width, round caps. Nine ids only. */
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dring {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none;
+  transform: rotate(-90deg); overflow: visible; }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dring .dring-track {
+  fill: none; stroke: color-mix(in srgb, var(--card) 80%, var(--text) 20%); stroke-width: 14; }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dring .dring-arc {
+  fill: none; stroke: url(#dringG); stroke-width: 14; stroke-linecap: round; }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dring stop.s0 { stop-color: var(--accent); }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dring stop.s1 { stop-color: var(--accent2); }
+
+/* the home dial: flat matte face, a soft halo instead of the carved lip, and the old rim off */
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc {
+  background: var(--bg); box-shadow: 0 16px 30px rgba(0, 0, 0, .5), 0 0 34px rgba(0, 0, 0, .38); }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc::after {
+  content: none; display: none; background: none; }
+
+/* the sheet's big dial gets the same ring: the face steps in by the band width so the track is the ring and nothing else */
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dds-disc {
+  background: var(--bg); box-shadow: 0 16px 30px rgba(0, 0, 0, .5), 0 0 34px rgba(0, 0, 0, .38); }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dds-face {
+  inset: 14%; background: var(--bg); box-shadow: none; }
+
+/* the light reverses carry a warm shadow, not a black one, and the same flat face */
+html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc,
+html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dds-disc {
+  background: var(--bg); box-shadow: 0 16px 30px rgba(60, 54, 44, .22), 0 0 34px rgba(60, 54, 44, .16); }
+html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dds-face { inset: 14%; background: var(--bg); box-shadow: none; }
+
+/* ================= 6.49: the button shadows are too dark =================
+   "Button ke bhi shadow dark hai": every button carried the plate shadow - a 16px down offset at 55% black with a 30px
+   blur - so the nav tabs, the orbs and the + read as tight black crescents and the nav bar threw a heavy dark band along
+   its top edge. His reference has one wide, low-alpha halo with no hard edge. Plates and rows keep the plate shadow; only
+   these button surfaces change, and only on the nine ids. */
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) {
+  --soft-btn: 0 0 26px rgba(0, 0, 0, .22), 0 2px 12px rgba(0, 0, 0, .1); }
+html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) {
+  --soft-btn: 0 0 26px rgba(60, 54, 44, .18), 0 2px 12px rgba(60, 54, 44, .09); }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .bottom-nav {
+  box-shadow: var(--soft-btn); }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .bottom-nav button {
+  box-shadow: var(--soft-btn); }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .bottom-nav button > * {
+  box-shadow: none; }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .bottom-nav button.on {
+  box-shadow: var(--nf-in); }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dial-orb {
+  box-shadow: var(--soft-btn); }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dial-orb.on,
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dial-orb:active {
+  box-shadow: var(--nf-in); }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .fab {
+  box-shadow: var(--soft-btn); }
+
+/* 6.49: the ring is fat now, so the words have to live inside it. A percentage padding on the disc resolves against the
+   card, not the disc (15% of 362 = 54px a side), which squeezed the face to 91px and pushed the day line and the price out
+   under the band. The face is the disc's inner 72% (the ring's track is r 36-50 of 50), so the text column is 62% of the
+   disc and the disc itself carries no padding. */
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc {
+  padding: 0; grid-template-columns: minmax(0, 100%); justify-items: center; }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dd-nifty {
+  width: 62%; }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dn-pl {
+  max-width: 100%; }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dn-pl .nwv {
+  white-space: nowrap; }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dd-chart {
+  inset: 15% 19% auto 19%; height: 12%; clip-path: inset(0); }
+
+/* 6.49: the fat ring leaves a smaller face, so the type inside it steps down to fit and the day line sits above it */
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dn-price {
+  font-size: clamp(17px, 5.4vw, 22px); }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dn-lbl {
+  font-size: 9px; letter-spacing: 1px; }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dn-day,
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dn-chg {
+  font-size: 10px; }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dn-pl {
+  font-size: 9.5px; margin-top: 2px; }
+
+/* 6.49: the three allocation donuts get the dial's soft halo and the dial's band weight, so the cards sit together.
+   Asset allocation itself is drawn as the new ring (round caps, gaps, bare track where a segment is zero); owner and
+   sector keep their square segments because fifteen thin slices with round ends read as mush at 390. */
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .alloc-card canvas {
+  filter: drop-shadow(0 0 15px rgba(0, 0, 0, .34)); }
+html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .alloc-card canvas {
+  filter: drop-shadow(0 0 15px rgba(60, 54, 44, .22)); }

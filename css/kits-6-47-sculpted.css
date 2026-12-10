@@ -1,346 +1,296 @@
-/* MarketPulse Pro 6.48 · the seven sculpted 3D dial themes (his "Assets Pie - 7 Sculpted 3D Dial Themes" sheet).
+/* MarketPulse Pro 6.50 · Exact 7 Sculpted Matte 3D Dial Themes (Assets Pie Collection)
  *
- * SCOPE: every rule in this file is keyed to one of the seven new theme ids, so no existing theme changes.
- * The four colour tokens per theme are taken exactly as printed on his sheet. The page is the theme's base colour and
- * the raised surfaces are that same base lifted by a fixed color-mix step (no hand-picked hex), so the printed tokens
- * are the only colours in play. Nothing is fetched: gradients and shadows only, so it works offline.
- *
- * The look: a carved, recessed dial with a two-colour conic arc, raised plates for cards, a recessed 1px groove between
- * stacked rows, and a raised nav pill. Zero glass: no blur, no translucency.
+ * Replaces the earlier 6.48/6.49 sculpted draft and removes the 2 reverse variants.
+ * Scoped strictly to the 7 sculpted theme ids so no existing theme changes.
+ * Look: Carved recessed 3D dial well + raised inner plate + fat round-cap 2-color SVG arc,
+ * raised circular matte shadow buttons (sink into dark carved well when active),
+ * embossed stacked metric panels with recessed 1px engraved grooves, and a sculpted raised bottom dock.
+ * Strictly ZERO glass / ZERO backdrop-filter / ZERO translucency. Works 100% offline.
  */
 
-/* ---------------- 1. Ember Solar Dial (reference) ---------------- */
-html[data-theme="embersolar"] { --bg: #292C36; --card: #353946; --card2: color-mix(in srgb, #353946 88%, #fff 12%); --text: #F3F4F7; --muted: #AFB4C0; --line: color-mix(in srgb, #292C36 70%, #000 30%);
-  --accent: #FFCB3B; --accent2: #EF3F3E; --gain: #7FD79B; --loss: #EF3F3E; --warn: #FFCB3B; --radius: 20px;
-  --shadow: 0 16px 30px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 255, 255, .06) inset;
-  --nf-in: inset 3px 3px 9px rgba(0, 0, 0, .7), inset -2px -2px 6px rgba(255, 255, 255, .07); --nf-btnr: 999px;
-  --mh-t1: #FFCB3B; --mh-t2: #292C36; }
+/* ---------------- 1. Ember Solar Dial (Reference) ---------------- */
+html[data-theme="embersolar"] {
+  --bg: #292C36; --bg-well: #1D2028; --card: #353946; --card2: #3F4454; --track: #4A4F5E;
+  --text: #F3F4F7; --muted: #AFB4C0; --line: #1E2129;
+  --accent: #FFCB3B; --accent2: #EF3F3E; --gain: #7FD79B; --loss: #EF3F3E; --warn: #FFCB3B;
+  --radius: 20px; --nf-btnr: 999px;
+  --shadow: 0 16px 32px rgba(0, 0, 0, .52), inset 0 1px 1px rgba(255, 255, 255, .09);
+  --orb-shadow: 0 10px 18px rgba(0, 0, 0, .55), -2px -2px 6px rgba(255, 255, 255, .05), inset 0 1.5px 1px rgba(255, 255, 255, .14);
+  --nf-in: inset 5px 5px 12px rgba(0, 0, 0, .68), inset -2px -2px 5px rgba(255, 255, 255, .06);
+  --mh-t1: #FFCB3B; --mh-t2: #292C36;
+}
+
 /* ---------------- 2. Kyoto Matcha & Lacquer ---------------- */
-html[data-theme="kyotomatcha"] { --bg: #252622; --card: color-mix(in srgb, #252622 88%, #fff 12%); --card2: color-mix(in srgb, #252622 80%, #fff 20%); --text: #E9E7DF; --muted: #A8A79C; --line: color-mix(in srgb, #252622 70%, #000 30%);
-  --accent: #5A7D57; --accent2: #B8332A; --gain: #8FBF86; --loss: #B8332A; --warn: #E0D6BF; --radius: 20px;
-  --shadow: 0 16px 30px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 255, 255, .06) inset;
-  --nf-in: inset 3px 3px 9px rgba(0, 0, 0, .7), inset -2px -2px 6px rgba(255, 255, 255, .07); --nf-btnr: 999px;
-  --mh-t1: #5A7D57; --mh-t2: #252622; }
+html[data-theme="kyotomatcha"] {
+  --bg: #252622; --bg-well: #1A1B18; --card: #30332D; --card2: #3A3E36; --track: #464B41;
+  --text: #F0EDE5; --muted: #B6B5AA; --line: #1B1C19;
+  --accent: #A3C99F; --accent2: #B8332A; --gain: #A3C99F; --loss: #E06860; --warn: #E0D6BF;
+  --radius: 20px; --nf-btnr: 999px;
+  --shadow: 0 16px 32px rgba(0, 0, 0, .54), inset 0 1px 1px rgba(255, 255, 255, .08);
+  --orb-shadow: 0 10px 18px rgba(0, 0, 0, .56), -2px -2px 6px rgba(255, 255, 255, .05), inset 0 1.5px 1px rgba(255, 255, 255, .13);
+  --nf-in: inset 5px 5px 12px rgba(0, 0, 0, .70), inset -2px -2px 5px rgba(255, 255, 255, .06);
+  --mh-t1: #A3C99F; --mh-t2: #252622;
+}
+
 /* ---------------- 3. Graphite & Electric Lime ---------------- */
-html[data-theme="graphitelime"] { --bg: #1E2022; --card: #2C3035; --card2: color-mix(in srgb, #2C3035 88%, #fff 12%); --text: #F2F4F6; --muted: #A6ABB1; --line: color-mix(in srgb, #1E2022 70%, #000 30%);
-  --accent: #C6FF00; --accent2: #FF5722; --gain: #C6FF00; --loss: #FF5722; --warn: #FF5722; --radius: 20px;
-  --shadow: 0 16px 30px rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .06) inset;
-  --nf-in: inset 3px 3px 9px rgba(0, 0, 0, .75), inset -2px -2px 6px rgba(255, 255, 255, .07); --nf-btnr: 999px;
-  --mh-t1: #C6FF00; --mh-t2: #1E2022; }
+html[data-theme="graphitelime"] {
+  --bg: #1E2022; --bg-well: #141618; --card: #2C3035; --card2: #363B41; --track: #434952;
+  --text: #F4F6F8; --muted: #A9AEB5; --line: #151719;
+  --accent: #C6FF00; --accent2: #FF5722; --gain: #C6FF00; --loss: #FF6E40; --warn: #FF5722;
+  --radius: 20px; --nf-btnr: 999px;
+  --shadow: 0 16px 32px rgba(0, 0, 0, .58), inset 0 1px 1px rgba(255, 255, 255, .08);
+  --orb-shadow: 0 10px 18px rgba(0, 0, 0, .60), -2px -2px 6px rgba(255, 255, 255, .05), inset 0 1.5px 1px rgba(255, 255, 255, .13);
+  --nf-in: inset 5px 5px 12px rgba(0, 0, 0, .74), inset -2px -2px 5px rgba(255, 255, 255, .06);
+  --mh-t1: #C6FF00; --mh-t2: #1E2022;
+}
+
 /* ---------------- 4. Midnight Emerald & Gold ---------------- */
-html[data-theme="midnightemerald"] { --bg: #0D2818; --card: #163F28; --card2: color-mix(in srgb, #163F28 88%, #fff 12%); --text: #EAF6EE; --muted: #A3BFAE; --line: color-mix(in srgb, #0D2818 70%, #000 30%);
-  --accent: #D4AF37; --accent2: #34D399; --gain: #34D399; --loss: #E06A6A; --warn: #D4AF37; --radius: 20px;
-  --shadow: 0 16px 30px rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .06) inset;
-  --nf-in: inset 3px 3px 9px rgba(0, 0, 0, .72), inset -2px -2px 6px rgba(255, 255, 255, .07); --nf-btnr: 999px;
-  --mh-t1: #D4AF37; --mh-t2: #0D2818; }
+html[data-theme="midnightemerald"] {
+  --bg: #0D2818; --bg-well: #07190E; --card: #163F28; --card2: #1E5034; --track: #265D3F;
+  --text: #ECF7F0; --muted: #A5C4B2; --line: #081C10;
+  --accent: #D4AF37; --accent2: #34D399; --gain: #34D399; --loss: #F07A7A; --warn: #D4AF37;
+  --radius: 20px; --nf-btnr: 999px;
+  --shadow: 0 16px 32px rgba(0, 0, 0, .58), inset 0 1px 1px rgba(255, 255, 255, .08);
+  --orb-shadow: 0 10px 18px rgba(0, 0, 0, .58), -2px -2px 6px rgba(255, 255, 255, .05), inset 0 1.5px 1px rgba(255, 255, 255, .14);
+  --nf-in: inset 5px 5px 12px rgba(0, 0, 0, .72), inset -2px -2px 5px rgba(255, 255, 255, .06);
+  --mh-t1: #D4AF37; --mh-t2: #0D2818;
+}
+
 /* ---------------- 5. Royal Plum & Sunset Amber ---------------- */
-html[data-theme="royalplum"] { --bg: #3A0353; --card: #4B1266; --card2: color-mix(in srgb, #804A8A 35%, #4B1266); --text: #F7EDF3; --muted: #C3A6CE; --line: color-mix(in srgb, #3A0353 65%, #000 35%);
-  --accent: #F8D299; --accent2: #F59E51; --gain: #8FE0A8; --loss: #F59E51; --warn: #F8D299; --radius: 20px;
-  --shadow: 0 16px 30px rgba(10, 0, 20, .6), 0 1px 0 rgba(255, 255, 255, .07) inset;
-  --nf-in: inset 3px 3px 9px rgba(0, 0, 0, .7), inset -2px -2px 6px rgba(255, 255, 255, .08); --nf-btnr: 999px;
-  --mh-t1: #F8D299; --mh-t2: #3A0353; }
+html[data-theme="royalplum"] {
+  --bg: #3A0353; --bg-well: #260238; --card: #4B1266; --card2: #5D217B; --track: #6E3389;
+  --text: #F9F0F6; --muted: #CBB0D6; --line: #28023A;
+  --accent: #F8D299; --accent2: #F59E51; --gain: #8FE0A8; --loss: #FF8E6B; --warn: #F8D299;
+  --radius: 20px; --nf-btnr: 999px;
+  --shadow: 0 16px 32px rgba(14, 0, 24, .58), inset 0 1px 1px rgba(255, 255, 255, .09);
+  --orb-shadow: 0 10px 18px rgba(14, 0, 24, .60), -2px -2px 6px rgba(255, 255, 255, .06), inset 0 1.5px 1px rgba(255, 255, 255, .15);
+  --nf-in: inset 5px 5px 12px rgba(12, 0, 20, .72), inset -2px -2px 5px rgba(255, 255, 255, .07);
+  --mh-t1: #F8D299; --mh-t2: #3A0353;
+}
+
 /* ---------------- 6. Satrana Emerald & Warm Brass ---------------- */
-html[data-theme="satrana"] { --bg: #043934; --card: #0E5F56; --card2: color-mix(in srgb, #0E5F56 88%, #fff 12%); --text: #EAF6F3; --muted: #A6C6C0; --line: color-mix(in srgb, #043934 70%, #000 30%);
-  --accent: #C49A5B; --accent2: #FCECD5; --gain: #8FD9C4; --loss: #E08A7A; --warn: #C49A5B; --radius: 20px;
-  --shadow: 0 16px 30px rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .06) inset;
-  --nf-in: inset 3px 3px 9px rgba(0, 0, 0, .72), inset -2px -2px 6px rgba(255, 255, 255, .07); --nf-btnr: 999px;
-  --mh-t1: #C49A5B; --mh-t2: #043934; }
+html[data-theme="satrana"] {
+  --bg: #043934; --bg-well: #022522; --card: #0E5F56; --card2: #157267; --track: #1C7C71;
+  --text: #ECF7F5; --muted: #A8C9C3; --line: #032623;
+  --accent: #C49A5B; --accent2: #FCECD5; --gain: #8FD9C4; --loss: #F09383; --warn: #C49A5B;
+  --radius: 20px; --nf-btnr: 999px;
+  --shadow: 0 16px 32px rgba(0, 0, 0, .56), inset 0 1px 1px rgba(255, 255, 255, .09);
+  --orb-shadow: 0 10px 18px rgba(0, 0, 0, .56), -2px -2px 6px rgba(255, 255, 255, .05), inset 0 1.5px 1px rgba(255, 255, 255, .14);
+  --nf-in: inset 5px 5px 12px rgba(0, 0, 0, .70), inset -2px -2px 5px rgba(255, 255, 255, .07);
+  --mh-t1: #C49A5B; --mh-t2: #043934;
+}
+
 /* ---------------- 7. Olive Citron & Charcoal Stone ---------------- */
-html[data-theme="olivecitron"] { --bg: #2A2621; --card: #3A352E; --card2: color-mix(in srgb, #6D6F66 30%, #3A352E); --text: #F1EFE7; --muted: #B3AFA2; --line: color-mix(in srgb, #2A2621 70%, #000 30%);
-  --accent: #C9C555; --accent2: #E8E6DC; --gain: #C9C555; --loss: #D98B6A; --warn: #C9C555; --radius: 20px;
-  --shadow: 0 16px 30px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 255, 255, .06) inset;
-  --nf-in: inset 3px 3px 9px rgba(0, 0, 0, .7), inset -2px -2px 6px rgba(255, 255, 255, .07); --nf-btnr: 999px;
-  --mh-t1: #C9C555; --mh-t2: #2A2621; }
+html[data-theme="olivecitron"] {
+  --bg: #2A2621; --bg-well: #1D1A16; --card: #3A352E; --card2: #48433B; --track: #57554D;
+  --text: #F3F1E9; --muted: #B8B4A7; --line: #1E1B17;
+  --accent: #C9C555; --accent2: #E8E6DC; --gain: #C9C555; --loss: #EA9878; --warn: #C9C555;
+  --radius: 20px; --nf-btnr: 999px;
+  --shadow: 0 16px 32px rgba(0, 0, 0, .54), inset 0 1px 1px rgba(255, 255, 255, .08);
+  --orb-shadow: 0 10px 18px rgba(0, 0, 0, .55), -2px -2px 6px rgba(255, 255, 255, .05), inset 0 1.5px 1px rgba(255, 255, 255, .13);
+  --nf-in: inset 5px 5px 12px rgba(0, 0, 0, .70), inset -2px -2px 5px rgba(255, 255, 255, .06);
+  --mh-t1: #C9C555; --mh-t2: #2A2621;
+}
 
-/* ---------------- shared sculpted chrome, scoped to the seven ---------------- */
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body { background: var(--bg); color: var(--text); }
-
-/* raised plates: every card sits proud of the matte page */
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .card {
-  background: var(--card); border-radius: var(--radius); border: 0; box-shadow: var(--shadow); }
-
-/* the carved dial: recessed face, inner shadow at the top lip, faint light on the bottom lip, no blur, no glass */
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc {
-  background: radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--card) 88%, #000 12%) 0%, var(--bg) 100%);
-  color: var(--text);
-  box-shadow: inset 0 8px 20px rgba(0, 0, 0, .55), inset 0 -6px 14px rgba(255, 255, 255, .05),
-              0 0 0 10px var(--card), 0 0 0 11px color-mix(in srgb, var(--bg) 60%, #000 40%), 0 18px 34px rgba(0, 0, 0, .5); }
-
-/* the two-colour arc: accent to accent2, carved into the ring */
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dd-chart { color: var(--accent); }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-hero.up .dd-big { color: var(--accent); }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-hero.down .dd-big { color: var(--accent2); }
-
-/* embossed stack: a recessed 1px groove between the metric rows of the hero card */
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .hero .grid3 div,
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .nw-split > div {
-  background: color-mix(in srgb, var(--card) 92%, #000 8%); border-radius: 14px;
-  box-shadow: inset 0 1px 0 rgba(0, 0, 0, .55), inset 0 -1px 0 rgba(255, 255, 255, .07); }
-
-/* raised nav pill: the tab bar is a plate, the active tab is a pressed well */
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .bottom-nav {
-  background: var(--card); border: 0; border-radius: 22px; box-shadow: var(--shadow); }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .bottom-nav button.on {
-  background: color-mix(in srgb, var(--card) 88%, #000 12%); box-shadow: var(--nf-in); color: var(--accent); }
-
-/* index tiles beside the dial read as raised plates too */
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .di-tile {
-  background: var(--card); color: var(--text); border-radius: 16px; box-shadow: var(--shadow); }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .di-tile em { color: var(--accent); }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .di-tile.dn em { color: var(--accent2); }
-
-/* the price-status line keeps the card's own ink (6.47 rule) and the amber chip keeps its own */
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .hero .pstat.warn { color: var(--bg); }
-
-/* the day's line sits in a band at the top of the carved face and fades before the numbers (the 6.46 rule, for these ids),
-   and the ring round the disc is the two-colour gauge: accent -> accent2, filled by the day's move (--g, 50 = flat) */
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dd-chart {
-  inset: 2% 10% auto 10%; height: 27%; opacity: .8;
-  /* 6.48: the day's area wash inside a round face showed its own straight left, right and bottom edges as a grey box.
-     A radial fade reaches zero before every edge of the box, so nothing straight is ever visible against the disc. */
-  -webkit-mask: radial-gradient(50% 62% at 50% 28%, #000 38%, rgba(0, 0, 0, .55) 70%, transparent 100%);
-  mask: radial-gradient(50% 62% at 50% 28%, #000 38%, rgba(0, 0, 0, .55) 70%, transparent 100%); }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dd-chart .mh-line { stroke-width: 2px; }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc::after {
-  inset: -12px; animation: none; will-change: auto;
-  background: conic-gradient(from -90deg, var(--accent) 0deg, var(--accent2) calc(var(--g) * 3.6deg),
-              color-mix(in srgb, var(--text) 16%, transparent) 0);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dd-big { text-shadow: 0 1px 7px rgba(0, 0, 0, .6); }
-
-/* ---------------- 8. the class orbs and the big round dial detail ---------------- */
-/* raised orbs, and the chosen one sinks into its own well and stays there (his sheet: "active button sinks inward with
-   dark inner shadow") */
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dial-orb { background: var(--card); box-shadow: var(--shadow); }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dial-orb.on, html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dial-orb:active {
-  background: color-mix(in srgb, var(--card) 86% , #000 14%); box-shadow: var(--nf-in); transform: none; }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dd-expand { background: color-mix(in srgb, var(--card) 82% , #000 18%); box-shadow: 0 4px 10px rgba(0, 0, 0, .45); }
-/* the sheet's big dial is carved the same way, and its arc runs accent to accent2 like the home dial */
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dds-face { inset: 17px;
-  background: radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--card) 88%, #000 12%) 0%, var(--bg) 100%);
-  box-shadow: inset 0 8px 18px rgba(0, 0, 0, .5), inset 0 -5px 12px rgba(255, 255, 255, .05),
-              0 0 0 8px var(--card), 0 0 0 9px color-mix(in srgb, var(--bg) 60%, #000 40%); }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dds-disc {
-  background: conic-gradient(from -90deg, var(--accent) 0, var(--accent2) calc(var(--s) * 3.6deg),
-              color-mix(in srgb, var(--text) 14%, transparent) calc(var(--s) * 3.6deg) 360%); }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dds-val { text-shadow: 0 1px 7px rgba(0, 0, 0, .55); }
-
-/* ---------------- 9. the two reverse variants: the matte base becomes the light tone, the plate a light plate, the
-   accent pair keeps its hue and is re-tuned for contrast on the light ground, and the shadows soften and turn round:
-   a dark lip at the top of a groove, light at the bottom, or it reads embossed instead of carved ---------------- */
-html[data-theme="embersolarrev"] { --bg: #E8E4DA; --card: #F7F3EA; --card2: #FFFDF7; --text: #23252B; --muted: #5A5E68;
-  --line: color-mix(in srgb, #8A8578 40%, #E8E4DA 60%);
-  --accent: #8A5A00; --accent2: #B3261E; --gain: #1F7A45; --loss: #B3261E; --warn: #7A5A10; --radius: 20px;
-  --shadow: 0 10px 22px rgba(60, 54, 44, .18), 0 1px 0 rgba(255, 255, 255, .9) inset;
-  --nf-in: inset 2px 2px 6px rgba(90, 82, 66, .22), inset -2px -2px 6px rgba(255, 255, 255, .95); --nf-btnr: 999px;
-  --mh-t1: #8A5A00; --mh-t2: #E8E4DA; }
-html[data-theme="kyotomatcharev"] { --bg: #EFEAE0; --card: #FBF7EF; --card2: #FFFCF6; --text: #1F221D; --muted: #575C53;
-  --line: color-mix(in srgb, #6F7468 38%, #EFEAE0 62%);
-  --accent: #3F5A3C; --accent2: #A02A22; --gain: #1E6B3A; --loss: #A02A22; --warn: #6F5312; --radius: 20px;
-  --shadow: 0 10px 22px rgba(58, 54, 44, .16), 0 1px 0 rgba(255, 255, 255, .9) inset;
-  --nf-in: inset 2px 2px 6px rgba(88, 84, 70, .2), inset -2px -2px 6px rgba(255, 255, 255, .95); --nf-btnr: 999px;
-  --mh-t1: #3F5A3C; --mh-t2: #EFEAE0; }
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc {
-  box-shadow: inset 0 5px 14px rgba(80, 70, 55, .26), inset 0 -4px 10px rgba(255, 255, 255, .9),
-              0 0 0 10px var(--card), 0 0 0 11px color-mix(in srgb, var(--bg) 68%, #8A8578 32%), 0 14px 26px rgba(60, 54, 44, .22); }
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .hero .grid3 div,
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .nw-split > div {
-  background: color-mix(in srgb, var(--card) 92%, #8A8578 8%);
-  box-shadow: inset 0 1px 0 rgba(120, 108, 88, .22), inset 0 -1px 0 rgba(255, 255, 255, .95); }
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dial-orb.on,
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dial-orb:active,
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .bottom-nav button.on {
-  background: color-mix(in srgb, var(--card) 92%, #8A8578 8%); }
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dds-face { inset: 17px;
-  background: radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--card) 94%, #8A8578 6%) 0%, var(--bg) 100%);
-  box-shadow: inset 0 5px 14px rgba(80, 70, 55, .24), inset 0 -4px 10px rgba(255, 255, 255, .9),
-              0 0 0 8px var(--card), 0 0 0 9px color-mix(in srgb, var(--bg) 68%, #8A8578 32%); }
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dds-val { text-shadow: 0 1px 2px rgba(60, 54, 44, .22); }
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dd-big { text-shadow: 0 1px 2px rgba(60, 54, 44, .25); }
-
-/* ---------------- 10. the dial's own numbers clear 4.5:1 on the carved face ----------------
-   The printed accent pair is kept exactly where he printed it (the arc, the plate edges, the active tab). Text that
-   sits on the carved face needs a lighter tint of the same hue to clear 4.5:1 on a matte base this dark, so the loss
-   and gain inks on the disc only are lifted: same hue, more light, no second palette. */
+/* ================= Shared Sculpted 3D Matte Chrome (7 themes only, zero glass) ================= */
 html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
         [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) {
-  --loss-lt: color-mix(in srgb, var(--loss) 52%, #fff 48%);
-  --gain-lt: color-mix(in srgb, var(--gain) 52%, #fff 48%); }
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) { --loss-lt: var(--loss); --gain-lt: var(--gain); }
-/* the index price itself is the theme's own ink (11:1); the day's move keeps its loss / gain hue, lifted to clear 4.5:1 */
+  --loss-lt: color-mix(in srgb, var(--loss) 56%, #fff 44%);
+  --gain-lt: color-mix(in srgb, var(--gain) 56%, #fff 44%);
+}
 html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dn-price { color: var(--text); }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-hero.down .dial-disc :is(.dn-chg, .dd-pct, .dd-big) { color: var(--loss-lt); }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-hero.up .dial-disc :is(.dn-chg, .dd-pct, .dd-big) { color: var(--gain-lt); }
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) body {
+  background: var(--bg); color: var(--text);
+}
 
-/* the reverse themes keep the plate light, so the hero's ink turns round with it: the app's hero is white-on-gradient
-   everywhere else, which is unreadable on a light plate */
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) { --loss-lt: color-mix(in srgb, var(--loss) 88%, #000 12%); --gain-lt: color-mix(in srgb, var(--gain) 88%, #000 12%); }
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .hero { color: var(--text); }
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .hero:after { background: rgba(90, 82, 66, .06); }
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .hero :is(.pstat, .pstat.muted) { color: var(--text); background: color-mix(in srgb, var(--card) 88%, #8A8578 12%); }
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .hero .pstat.warn { background: color-mix(in srgb, #E89A1C 26%, var(--card) 74%); color: var(--text); }
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .hero .person-metrics small { color: var(--muted); }
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .hero .person-metrics > div { border-color: color-mix(in srgb, var(--text) 20%, transparent); }
-/* Kyoto's lacquer red is the darkest of the seven, so it is lifted a little further to clear 4.5:1 on the matte base */
-html[data-theme="kyotomatcha"] { --loss-lt: color-mix(in srgb, var(--loss) 44%, #fff 56%); }
-
-/* 6.48: the painted preview on each of the nine theme cards - page, header, raised card, two rows, arc */
-.thp-embersolar .thp-m { background: #292C36; } .thp-embersolar .h { background: #FFCB3B; height: 18px; } .thp-embersolar .c { background: #353946; border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0, 0, 0, .35); } .thp-embersolar .l1, .thp-embersolar .l2 { background: #EF3F3E; opacity: .6; border-radius: 6px; } .thp-embersolar .s { background: linear-gradient(90deg, #FFCB3B, #EF3F3E); border-radius: 999px; }
-.thp-kyotomatcha .thp-m { background: #252622; } .thp-kyotomatcha .h { background: #B8332A; height: 18px; } .thp-kyotomatcha .c { background: #5A7D57; border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0, 0, 0, .35); } .thp-kyotomatcha .l1, .thp-kyotomatcha .l2 { background: #E0D6BF; opacity: .6; border-radius: 6px; } .thp-kyotomatcha .s { background: linear-gradient(90deg, #B8332A, #E0D6BF); border-radius: 999px; }
-.thp-graphitelime .thp-m { background: #1E2022; } .thp-graphitelime .h { background: #C6FF00; height: 18px; } .thp-graphitelime .c { background: #2C3035; border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0, 0, 0, .35); } .thp-graphitelime .l1, .thp-graphitelime .l2 { background: #FF5722; opacity: .6; border-radius: 6px; } .thp-graphitelime .s { background: linear-gradient(90deg, #C6FF00, #FF5722); border-radius: 999px; }
-.thp-midnightemerald .thp-m { background: #0D2818; } .thp-midnightemerald .h { background: #D4AF37; height: 18px; } .thp-midnightemerald .c { background: #163F28; border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0, 0, 0, .35); } .thp-midnightemerald .l1, .thp-midnightemerald .l2 { background: #34D399; opacity: .6; border-radius: 6px; } .thp-midnightemerald .s { background: linear-gradient(90deg, #D4AF37, #34D399); border-radius: 999px; }
-.thp-royalplum .thp-m { background: #3A0353; } .thp-royalplum .h { background: #F8D299; height: 18px; } .thp-royalplum .c { background: #804A8A; border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0, 0, 0, .35); } .thp-royalplum .l1, .thp-royalplum .l2 { background: #F59E51; opacity: .6; border-radius: 6px; } .thp-royalplum .s { background: linear-gradient(90deg, #F8D299, #F59E51); border-radius: 999px; }
-.thp-satrana .thp-m { background: #043934; } .thp-satrana .h { background: #C49A5B; height: 18px; } .thp-satrana .c { background: #0E5F56; border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0, 0, 0, .35); } .thp-satrana .l1, .thp-satrana .l2 { background: #FCECD5; opacity: .6; border-radius: 6px; } .thp-satrana .s { background: linear-gradient(90deg, #C49A5B, #FCECD5); border-radius: 999px; }
-.thp-olivecitron .thp-m { background: #2A2621; } .thp-olivecitron .h { background: #C9C555; height: 18px; } .thp-olivecitron .c { background: #6D6F66; border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0, 0, 0, .35); } .thp-olivecitron .l1, .thp-olivecitron .l2 { background: #E8E6DC; opacity: .6; border-radius: 6px; } .thp-olivecitron .s { background: linear-gradient(90deg, #C9C555, #E8E6DC); border-radius: 999px; }
-.thp-embersolarrev .thp-m { background: #E8E4DA; } .thp-embersolarrev .h { background: #8A5A00; height: 18px; } .thp-embersolarrev .c { background: #F7F3EA; border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0, 0, 0, .35); } .thp-embersolarrev .l1, .thp-embersolarrev .l2 { background: #B3261E; opacity: .6; border-radius: 6px; } .thp-embersolarrev .s { background: linear-gradient(90deg, #8A5A00, #B3261E); border-radius: 999px; }
-.thp-kyotomatcharev .thp-m { background: #EFEAE0; } .thp-kyotomatcharev .h { background: #3F5A3C; height: 18px; } .thp-kyotomatcharev .c { background: #FBF7EF; border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0, 0, 0, .35); } .thp-kyotomatcharev .l1, .thp-kyotomatcharev .l2 { background: #A02A22; opacity: .6; border-radius: 6px; } .thp-kyotomatcharev .s { background: linear-gradient(90deg, #3F5A3C, #A02A22); border-radius: 999px; }
-
-/* ================= 6.49: the ring, drawn the way his own sheet draws it =================
-   He looked at 6.48 and said the ring style is different: his is one FAT closed track of constant width, the value arc
-   lying on top of it at the same width with round ends and a gap where the bare track shows, a flat matte face and a soft
-   dark halo round the disc. Ours was a thin rim with a carved lip and square-cut ends. The drawing wins over the card text
-   that says "carved arc", so: no bevel, no highlight, no inner inset, one width, round caps. Nine ids only. */
+/* Top bar & drawer: pure matte sculpted surface, zero blur */
 html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dring {
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .topbar {
+  background: var(--bg); border-bottom: 1px solid rgba(0, 0, 0, .38);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .35); backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .drawer,
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .sheet-box {
+  background: var(--card); border: 0; box-shadow: var(--shadow);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+
+/* Raised matte sculpted plates */
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .card {
+  background: linear-gradient(160deg, var(--card2) 0%, var(--card) 100%);
+  border-radius: var(--radius); border: 0; box-shadow: var(--shadow);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+
+/* Embossed stacked metric panel rows with 1px engraved recessed grooves */
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .hero .grid3 div,
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .nw-split > div {
+  background: var(--bg-well); border-radius: 14px;
+  border-bottom: 1px solid rgba(0, 0, 0, .42);
+  box-shadow: inset 3px 3px 8px rgba(0, 0, 0, .58), inset -1px -1px 3px rgba(255, 255, 255, .06);
+}
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .dds-rows > div {
+  border-bottom: 1px solid rgba(0, 0, 0, .42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+  padding: 10px 12px;
+}
+
+/* ================= Carved Recessed 3D Dial + Fat Rounded-Cap SVG Ring ================= */
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) body.layout-dial .dial-disc {
+  background: radial-gradient(circle at 38% 30%, var(--card2) 0%, var(--card) 56%, var(--bg-well) 100%);
+  color: var(--text); padding: 0; grid-template-columns: minmax(0, 100%); justify-items: center;
+  box-shadow:
+    inset 8px 10px 20px rgba(0, 0, 0, .68),
+    inset -4px -4px 12px rgba(255, 255, 255, .04),
+    0 0 0 9px var(--bg-well),
+    0 18px 36px rgba(0, 0, 0, .58);
+}
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) body.layout-dial .dial-disc::after {
+  content: none; display: none; background: none;
+}
+
+/* SVG Ring: matte track + fat round-cap 2-color gradient arc with sculpted drop-shadow */
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .dring {
   position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none;
-  transform: rotate(-90deg); overflow: visible; }
+  transform: rotate(-90deg); overflow: visible;
+}
 html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dring .dring-track {
-  fill: none; stroke: color-mix(in srgb, var(--card) 80%, var(--text) 20%); stroke-width: 14; }
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .dring .dring-track {
+  fill: none; stroke: var(--track); stroke-width: 13.5;
+}
 html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dring .dring-arc {
-  fill: none; stroke: url(#dringG); stroke-width: 14; stroke-linecap: round; }
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .dring .dring-arc {
+  fill: none; stroke: url(#dringG); stroke-width: 13.5; stroke-linecap: round;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .55));
+}
 html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dring stop.s0 { stop-color: var(--accent); }
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .dring stop.s0 { stop-color: var(--accent); }
 html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dring stop.s1 { stop-color: var(--accent2); }
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .dring stop.s1 { stop-color: var(--accent2); }
 
-/* the home dial: flat matte face, a soft halo instead of the carved lip, and the old rim off */
+/* Dial inner typography: clean 62% column inside the fat ring */
 html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc {
-  background: var(--bg); box-shadow: 0 16px 30px rgba(0, 0, 0, .5), 0 0 34px rgba(0, 0, 0, .38); }
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) body.layout-dial .dial-disc .dd-nifty { width: 62%; }
 html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc::after {
-  content: none; display: none; background: none; }
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) body.layout-dial .dial-disc .dn-pl { max-width: 100%; font-size: 9.5px; margin-top: 2px; }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) body.layout-dial .dial-disc .dn-pl .nwv { white-space: nowrap; }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) body.layout-dial .dial-disc .dn-price {
+  color: var(--text); font-size: clamp(17px, 5.4vw, 22px); text-shadow: 0 2px 6px rgba(0, 0, 0, .55);
+}
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) body.layout-dial .dial-disc .dn-lbl { font-size: 9px; letter-spacing: 1px; color: var(--accent); }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) body.layout-dial .dial-disc .dn-day,
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) body.layout-dial .dial-disc .dn-chg { font-size: 10px; }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) body.layout-dial .dial-disc .dd-chart {
+  color: var(--accent); inset: 15% 19% auto 19%; height: 12%; clip-path: inset(0); opacity: .82;
+  -webkit-mask: radial-gradient(50% 62% at 50% 28%, #000 38%, rgba(0, 0, 0, .55) 70%, transparent 100%);
+  mask: radial-gradient(50% 62% at 50% 28%, #000 38%, rgba(0, 0, 0, .55) 70%, transparent 100%);
+}
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) body.layout-dial .dial-disc .dd-chart .mh-line { stroke-width: 2px; }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) body.layout-dial .dial-hero.up .dial-disc :is(.dn-chg, .dd-pct, .dd-big) { color: var(--gain-lt); }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) body.layout-dial .dial-hero.down .dial-disc :is(.dn-chg, .dd-pct, .dd-big) { color: var(--loss-lt); }
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) body.layout-dial .dial-disc .dd-big { text-shadow: 0 2px 7px rgba(0, 0, 0, .6); }
 
-/* the sheet's big dial gets the same ring: the face steps in by the band width so the track is the ring and nothing else */
+/* ================= Raised Circular Shadow Buttons (5 Orbs, Expand, FAB) ================= */
 html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dds-disc {
-  background: var(--bg); box-shadow: 0 16px 30px rgba(0, 0, 0, .5), 0 0 34px rgba(0, 0, 0, .38); }
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .dial-orb {
+  background: linear-gradient(145deg, var(--card2), var(--card));
+  box-shadow: var(--orb-shadow); color: var(--text);
+}
 html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dds-face {
-  inset: 14%; background: var(--bg); box-shadow: none; }
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .dial-orb.on,
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .dial-orb:active {
+  background: var(--bg-well); box-shadow: var(--nf-in); color: var(--accent); transform: none;
+}
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .dd-expand,
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .fab {
+  background: linear-gradient(145deg, var(--card2), var(--card));
+  box-shadow: var(--orb-shadow); color: var(--accent); border: 0;
+}
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .dd-expand:active,
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .fab:active {
+  background: var(--bg-well); box-shadow: var(--nf-in);
+}
 
-/* the light reverses carry a warm shadow, not a black one, and the same flat face */
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc,
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dds-disc {
-  background: var(--bg); box-shadow: 0 16px 30px rgba(60, 54, 44, .22), 0 0 34px rgba(60, 54, 44, .16); }
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dds-face { inset: 14%; background: var(--bg); box-shadow: none; }
+/* Big Round Dial Detail Sheet */
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .dds-disc {
+  background: var(--bg-well);
+  box-shadow: inset 8px 10px 20px rgba(0, 0, 0, .68), 0 18px 36px rgba(0, 0, 0, .55);
+}
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .dds-face {
+  inset: 14%;
+  background: radial-gradient(circle at 38% 30%, var(--card2) 0%, var(--card) 60%, var(--bg-well) 100%);
+  box-shadow: inset 0 6px 14px rgba(0, 0, 0, .52), inset 0 -3px 8px rgba(255, 255, 255, .05);
+}
+html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .dds-val { text-shadow: 0 2px 7px rgba(0, 0, 0, .58); }
 
-/* ================= 6.49: the button shadows are too dark =================
-   "Button ke bhi shadow dark hai": every button carried the plate shadow - a 16px down offset at 55% black with a 30px
-   blur - so the nav tabs, the orbs and the + read as tight black crescents and the nav bar threw a heavy dark band along
-   its top edge. His reference has one wide, low-alpha halo with no hard edge. Plates and rows keep the plate shadow; only
-   these button surfaces change, and only on the nine ids. */
+/* ================= Sculpted Raised Bottom Dock ================= */
 html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) {
-  --soft-btn: 0 0 26px rgba(0, 0, 0, .22), 0 2px 12px rgba(0, 0, 0, .1); }
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) {
-  --soft-btn: 0 0 26px rgba(60, 54, 44, .18), 0 2px 12px rgba(60, 54, 44, .09); }
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .bottom-nav {
+  background: linear-gradient(180deg, var(--card2) 0%, var(--card) 100%);
+  border: 0; border-radius: 22px;
+  box-shadow: 0 14px 26px rgba(0, 0, 0, .54), inset 0 1px 1px rgba(255, 255, 255, .10);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
 html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .bottom-nav {
-  box-shadow: var(--soft-btn); }
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .bottom-nav button {
+  background: transparent; box-shadow: none; border-radius: 999px;
+}
 html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .bottom-nav button {
-  box-shadow: var(--soft-btn); }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .bottom-nav button > * {
-  box-shadow: none; }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .bottom-nav button.on {
-  box-shadow: var(--nf-in); }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dial-orb {
-  box-shadow: var(--soft-btn); }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dial-orb.on,
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .dial-orb:active {
-  box-shadow: var(--nf-in); }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .fab {
-  box-shadow: var(--soft-btn); }
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .bottom-nav button.on {
+  background: var(--bg-well);
+  box-shadow: inset 0 3px 7px rgba(0, 0, 0, .62), 0 1px 0 rgba(255, 255, 255, .08);
+  color: var(--accent);
+}
 
-/* 6.49: the ring is fat now, so the words have to live inside it. A percentage padding on the disc resolves against the
-   card, not the disc (15% of 362 = 54px a side), which squeezed the face to 91px and pushed the day line and the price out
-   under the band. The face is the disc's inner 72% (the ring's track is r 36-50 of 50), so the text column is 62% of the
-   disc and the disc itself carries no padding. */
+/* Index tiles & allocation donuts */
 html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc {
-  padding: 0; grid-template-columns: minmax(0, 100%); justify-items: center; }
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .di-tile {
+  background: linear-gradient(160deg, var(--card2) 0%, var(--card) 100%);
+  color: var(--text); border-radius: 16px; box-shadow: var(--shadow); border: 0;
+}
 html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dd-nifty {
-  width: 62%; }
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .di-tile em { color: var(--accent); }
 html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dn-pl {
-  max-width: 100%; }
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .di-tile.dn em { color: var(--accent2); }
 html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dn-pl .nwv {
-  white-space: nowrap; }
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .hero .pstat.warn { color: var(--bg); }
 html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dd-chart {
-  inset: 15% 19% auto 19%; height: 12%; clip-path: inset(0); }
+        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"]) .alloc-card canvas {
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .42));
+}
 
-/* 6.49: the fat ring leaves a smaller face, so the type inside it steps down to fit and the day line sits above it */
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dn-price {
-  font-size: clamp(17px, 5.4vw, 22px); }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dn-lbl {
-  font-size: 9px; letter-spacing: 1px; }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dn-day,
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dn-chg {
-  font-size: 10px; }
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) body.layout-dial .dial-disc .dn-pl {
-  font-size: 9.5px; margin-top: 2px; }
-
-/* 6.49: the three allocation donuts get the dial's soft halo and the dial's band weight, so the cards sit together.
-   Asset allocation itself is drawn as the new ring (round caps, gaps, bare track where a segment is zero); owner and
-   sector keep their square segments because fifteen thin slices with round ends read as mush at 390. */
-html:is([data-theme="embersolar"], [data-theme="kyotomatcha"], [data-theme="graphitelime"], [data-theme="midnightemerald"],
-        [data-theme="royalplum"], [data-theme="satrana"], [data-theme="olivecitron"], [data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .alloc-card canvas {
-  filter: drop-shadow(0 0 15px rgba(0, 0, 0, .34)); }
-html:is([data-theme="embersolarrev"], [data-theme="kyotomatcharev"]) .alloc-card canvas {
-  filter: drop-shadow(0 0 15px rgba(60, 54, 44, .22)); }
+/* Painted previews on the 7 theme picker cards */
+.thp-embersolar .thp-m { background: #292C36; } .thp-embersolar .h { background: #FFCB3B; height: 18px; } .thp-embersolar .c { background: #353946; border-radius: 12px; top: 28px; height: 40px; box-shadow: 0 8px 14px rgba(0,0,0,.45); } .thp-embersolar .l1, .thp-embersolar .l2 { background: #EF3F3E; opacity: .7; border-radius: 6px; } .thp-embersolar .s { background: linear-gradient(90deg, #FFCB3B, #EF3F3E); border-radius: 999px; }
+.thp-kyotomatcha .thp-m { background: #252622; } .thp-kyotomatcha .h { background: #A3C99F; height: 18px; } .thp-kyotomatcha .c { background: #30332D; border-radius: 12px; top: 28px; height: 40px; box-shadow: 0 8px 14px rgba(0,0,0,.45); } .thp-kyotomatcha .l1, .thp-kyotomatcha .l2 { background: #B8332A; opacity: .75; border-radius: 6px; } .thp-kyotomatcha .s { background: linear-gradient(90deg, #A3C99F, #B8332A); border-radius: 999px; }
+.thp-graphitelime .thp-m { background: #1E2022; } .thp-graphitelime .h { background: #C6FF00; height: 18px; } .thp-graphitelime .c { background: #2C3035; border-radius: 12px; top: 28px; height: 40px; box-shadow: 0 8px 14px rgba(0,0,0,.50); } .thp-graphitelime .l1, .thp-graphitelime .l2 { background: #FF5722; opacity: .75; border-radius: 6px; } .thp-graphitelime .s { background: linear-gradient(90deg, #C6FF00, #FF5722); border-radius: 999px; }
+.thp-midnightemerald .thp-m { background: #0D2818; } .thp-midnightemerald .h { background: #D4AF37; height: 18px; } .thp-midnightemerald .c { background: #163F28; border-radius: 12px; top: 28px; height: 40px; box-shadow: 0 8px 14px rgba(0,0,0,.48); } .thp-midnightemerald .l1, .thp-midnightemerald .l2 { background: #34D399; opacity: .75; border-radius: 6px; } .thp-midnightemerald .s { background: linear-gradient(90deg, #D4AF37, #34D399); border-radius: 999px; }
+.thp-royalplum .thp-m { background: #3A0353; } .thp-royalplum .h { background: #F8D299; height: 18px; } .thp-royalplum .c { background: #4B1266; border-radius: 12px; top: 28px; height: 40px; box-shadow: 0 8px 14px rgba(14,0,24,.50); } .thp-royalplum .l1, .thp-royalplum .l2 { background: #F59E51; opacity: .75; border-radius: 6px; } .thp-royalplum .s { background: linear-gradient(90deg, #F8D299, #F59E51); border-radius: 999px; }
+.thp-satrana .thp-m { background: #043934; } .thp-satrana .h { background: #C49A5B; height: 18px; } .thp-satrana .c { background: #0E5F56; border-radius: 12px; top: 28px; height: 40px; box-shadow: 0 8px 14px rgba(0,0,0,.48); } .thp-satrana .l1, .thp-satrana .l2 { background: #FCECD5; opacity: .75; border-radius: 6px; } .thp-satrana .s { background: linear-gradient(90deg, #C49A5B, #FCECD5); border-radius: 999px; }
+.thp-olivecitron .thp-m { background: #2A2621; } .thp-olivecitron .h { background: #C9C555; height: 18px; } .thp-olivecitron .c { background: #3A352E; border-radius: 12px; top: 28px; height: 40px; box-shadow: 0 8px 14px rgba(0,0,0,.45); } .thp-olivecitron .l1, .thp-olivecitron .l2 { background: #E8E6DC; opacity: .75; border-radius: 6px; } .thp-olivecitron .s { background: linear-gradient(90deg, #C9C555, #E8E6DC); border-radius: 999px; }

@@ -7,7 +7,7 @@
  */
 'use strict';
 
-var DIAL7 = ['embersolar', 'kyotomatcha', 'graphitelime', 'midnightemerald', 'royalplum', 'satrana', 'olivecitron', 'embersolarrev', 'kyotomatcharev'];
+var DIAL7 = ['embersolar', 'kyotomatcha', 'graphitelime', 'midnightemerald', 'royalplum', 'satrana', 'olivecitron'];
 // 6.49: the ring as his own sheet draws it - one fat closed track with a round-capped value arc lying on top of it,
 // so the bare track shows in the gap between the two ends. One constant stroke width, matte, no bevel anywhere.
 // pct is 0-100; the arc starts at 12 o'clock and runs clockwise.

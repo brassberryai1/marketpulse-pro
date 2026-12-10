@@ -162,8 +162,6 @@ var THEMES = [
   ['royalplum', 'Royal Plum & Sunset Amber', true, '#3A0353', ['#3A0353', '#F8D299', '#F59E51']],
   ['satrana', 'Satrana Emerald & Brass', true, '#043934', ['#043934', '#C49A5B', '#FCECD5']],
   ['olivecitron', 'Olive Citron & Charcoal Stone', true, '#2A2621', ['#2A2621', '#C9C555', '#E8E6DC']],
-  ['embersolarrev', 'Ember Solar Dial · Reverse', false, '#E8E4DA', ['#E8E4DA', '#8A5A00', '#B3261E']],
-  ['kyotomatcharev', 'Kyoto Matcha · Reverse', false, '#EFEAE0', ['#EFEAE0', '#3F5A3C', '#A02A22']],
 ];
 var FX3D = ['neon3d', 'dialglow', 'lav3d'];
 function themeInfo(id) { return THEMES.filter(t => { return t[0] === id; })[0] || THEMES[0]; }
@@ -200,9 +198,9 @@ function setHomeLayout(v, root) {
 function bindHomeLayout(root) { $$('[data-hl]', root).forEach(b => { b.onclick = () => { setHomeLayout(b.getAttribute('data-hl'), root); }; }); }
 
 // 6.02: a theme can bring its own layout (the five dial-type themes use the Dial layout). A layout the user picked in Settings always wins.
-var THEME_REPLACED = { mocha: 'onyxgold', gadget: 'slatenavy', dracula: 'dusksunset', sand: 'harborbeige', violet: 'prismdark', sunset: 'meadowcoral' }; // 6.10: a saved old id moves to its replacement
-var THEME_LAYOUT = { embersolarrev: 'dial', kyotomatcharev: 'dial', embersolar: 'dial', kyotomatcha: 'dial', graphitelime: 'dial', midnightemerald: 'dial', royalplum: 'dial', satrana: 'dial', olivecitron: 'dial', cyberglass: 'hero', onyxgold: 'hero', slatenavy: 'hero', dusksunset: 'hero', harborbeige: 'hero', prismdark: 'hero', meadowcoral: 'hero', icedial: 'dial', sandring: 'dial', mintarc: 'dial', lavpill: 'dial', graphiteknob: 'dial', railday: 'hero', emberglass: 'hero', greenglass: 'hero', amber3d: 'hero', neoblocks: 'hero', icesquircle: 'hero', silveredge: 'strip', midnightdial: 'dial', rosedial: 'dial', emeralddial: 'dial' };
-var THEME_MENU = { embersolarrev: 'tabs', kyotomatcharev: 'tabs', embersolar: 'tabs', kyotomatcha: 'tabs', graphitelime: 'tabs', midnightemerald: 'tabs', royalplum: 'tabs', satrana: 'tabs', olivecitron: 'tabs', cyberglass: 'side', onyxgold: 'tabs', dusksunset: 'tabs', prismdark: 'tabs', slatenavy: 'tabs', harborbeige: 'tabs', meadowcoral: 'tabs', lavpill: 'tabs', amber3d: 'tabs', neoblocks: 'tabs', silveredge: 'side', icesquircle: 'tabs', railday: 'rail', emberglass: 'side', greenglass: 'side' };
+var THEME_REPLACED = { mocha: 'onyxgold', gadget: 'slatenavy', dracula: 'dusksunset', sand: 'harborbeige', violet: 'prismdark', sunset: 'meadowcoral', embersolarrev: 'embersolar', kyotomatcharev: 'kyotomatcha' }; // 6.10: a saved old id moves to its replacement
+var THEME_LAYOUT = { embersolar: 'dial', kyotomatcha: 'dial', graphitelime: 'dial', midnightemerald: 'dial', royalplum: 'dial', satrana: 'dial', olivecitron: 'dial', cyberglass: 'hero', onyxgold: 'hero', slatenavy: 'hero', dusksunset: 'hero', harborbeige: 'hero', prismdark: 'hero', meadowcoral: 'hero', icedial: 'dial', sandring: 'dial', mintarc: 'dial', lavpill: 'dial', graphiteknob: 'dial', railday: 'hero', emberglass: 'hero', greenglass: 'hero', amber3d: 'hero', neoblocks: 'hero', icesquircle: 'hero', silveredge: 'strip', midnightdial: 'dial', rosedial: 'dial', emeralddial: 'dial' };
+var THEME_MENU = { embersolar: 'tabs', kyotomatcha: 'tabs', graphitelime: 'tabs', midnightemerald: 'tabs', royalplum: 'tabs', satrana: 'tabs', olivecitron: 'tabs', cyberglass: 'side', onyxgold: 'tabs', dusksunset: 'tabs', prismdark: 'tabs', slatenavy: 'tabs', harborbeige: 'tabs', meadowcoral: 'tabs', lavpill: 'tabs', amber3d: 'tabs', neoblocks: 'tabs', silveredge: 'side', icesquircle: 'tabs', railday: 'rail', emberglass: 'side', greenglass: 'side' };
 function layoutName() { const st = S && S.settings; return layoutInfo((st && st.layout) || (st && THEME_LAYOUT[st.theme]) || '')[0]; }
 function isGridLayout() { return layoutName() === 'grid'; }
 // 2.13.0: eight styles like the reference sheet (grid menu, side menu, tab bar, FAB menu, bottom sheet,

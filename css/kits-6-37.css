@@ -1,0 +1,143 @@
+/* MarketPulse Pro 6.37 · Easier menu hierarchy & smarter, sharper theme polish across all themes. */
+
+/* 1. Tabular numerals on financial metrics so prices, P&L and percentages align cleanly */
+.kpi b, .kpi strong, .pstat b, .stats b, .card.hero b, .card.hero strong,
+td.num, .nav-price, .sa-price, .mv-pct, .mv-px {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2. Cleaner, easier-to-scan drawer & sidebar menu */
+.drawer .drawer-search input {
+  border-radius: 12px;
+  min-height: 40px;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.drawer .drawer-search input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+#tabbar {
+  gap: 3px;
+}
+#tabbar button {
+  position: relative;
+  border-radius: 12px;
+  padding: 9px 11px;
+  font-weight: 560;
+  transition: background .15s ease, color .15s ease, transform .12s ease;
+}
+#tabbar button:hover {
+  background: color-mix(in srgb, var(--accent) 8%, var(--card2));
+}
+#tabbar button.active,
+#tabbar button[aria-current="page"] {
+  background: color-mix(in srgb, var(--accent) 13%, var(--card2));
+  color: var(--accent);
+  font-weight: 700;
+}
+#tabbar button.active::before,
+#tabbar button[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 99px;
+  background: var(--accent);
+}
+
+/* Clearer parent -> child indentation and vertical guide */
+#tabbar button.nav-sub {
+  margin-left: 16px;
+  padding-left: 14px;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 24%, var(--line));
+  border-radius: 0 11px 11px 0;
+  font-size: .91em;
+}
+#tabbar button.nav-sub.active,
+#tabbar button.nav-sub[aria-current="page"] {
+  border-left-color: var(--accent);
+}
+#tabbar button.nav-sub.active::before,
+#tabbar button.nav-sub[aria-current="page"]::before {
+  display: none;
+}
+
+/* Clearer expand/collapse indicator with sub-item count pill */
+#tabbar button .nav-chev {
+  width: auto;
+  min-width: 32px;
+  height: 26px;
+  padding: 0 8px;
+  gap: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--card2));
+  color: var(--accent) !important;
+  font-size: 11px !important;
+  font-weight: 700;
+  line-height: 1;
+}
+#tabbar button .nav-chev::before {
+  content: attr(data-n);
+  width: auto;
+  height: auto;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  animation: none !important;
+  font-size: 11px;
+  font-weight: 700;
+  color: inherit;
+}
+#tabbar button .nav-chev::after {
+  content: "›";
+  position: static;
+  width: auto;
+  height: auto;
+  background: transparent !important;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(0deg);
+  transition: transform .18s ease;
+}
+#tabbar button .nav-chev[data-open="1"] {
+  background: var(--accent);
+  color: #fff !important;
+}
+#tabbar button .nav-chev[data-open="1"]::after {
+  transform: rotate(90deg);
+}
+
+/* 3. Smart, modern polish for cards, bottom nav, chips and buttons */
+.card, .kpi {
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.topbar {
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+}
+.bottom-nav {
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+}
+.bottom-nav button.active {
+  color: var(--accent);
+  font-weight: 700;
+}
+.chip, .seg button, .btn {
+  transition: background .15s ease, border-color .15s ease, transform .12s ease, box-shadow .15s ease;
+}
+.btn:focus-visible, .chip:focus-visible, #tabbar button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tabbar button, #tabbar button .nav-chev::after, .card, .kpi, .chip, .seg button, .btn {
+    transition: none !important;
+  }
+}

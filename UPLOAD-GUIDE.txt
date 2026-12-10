@@ -1,0 +1,9 @@
+MarketPulse Pro 6.40 | deployment notes
+
+This is the app Rajiv sent as 6.37, with the display renamed to MarketPulse Pro; 6.40 adds the drawer label fix, removes the star from the side-panel tab and stops the dial ring spinning. It does not merge another build.
+
+Before moving: keep an encrypted backup and verify the old site still opens it. Keep the old repo and URL intact until the new site has been verified. Do not delete site data.
+
+Publish the contents of this directory at the root of the approved repository's publishing branch. Keep .nojekyll, index.html, sw.js, version.json and manifest.webmanifest at the root. The app expects the css, data, icons, img, js and lib folders beside them. Source docs, tests, and build tools are optional for Pages. The relay runs on Cloudflare Workers, not Pages; do not redeploy it as part of a display rename.
+
+For marketpulse-pro, check that version.json contains "version": "6.40". On the new URL, verify Home, Settings > About, the saved portfolio and lock, and the installed app's link. The old shortcut may still open the old site; install the new site's shortcut separately. Keep the original until the new one is verified. Verify Google sign-in, Drive sync and market data if they are in use. A different hostname is a new browser origin and will not share local storage with the old app. Never commit backups, private photos or any credential.

@@ -1,0 +1,319 @@
+/* MarketPulse Pro 6.02 · Layout "Dial": big round day P&L centrepiece (js/app/home.js dialHeroHtml), round rail and round bottom buttons.
+ * The centrepiece takes the shape of the theme: Ice Dial = dark disc, Sand Ring = ring, Mint Arc = half arc, Lavender Pill = clock + wide pill,
+ * Graphite Knob = silver knob. Any other theme gets the disc. Gain = green, loss = red. Not shown in other layouts. */
+.dial-hero { display: none; }
+body.layout-dial .dial-hero { display: grid; place-items: center; padding: 6px 0 4px; --dc: var(--gain); }
+body.layout-dial .dial-hero.mk-dn { --dc: var(--loss); }
+body.layout-dial .mkt-hero { display: none; }
+body.layout-dial .hero .hero-gauge { display: none !important; }
+body.layout-dial .dial-disc { position: relative; width: min(270px, 100%); aspect-ratio: 1; border-radius: 50%; display: grid; place-content: center; text-align: center; gap: 2px;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--text) 78%, #223) 0%, color-mix(in srgb, var(--text) 96%, #000) 100%); color: #fff;
+  box-shadow: 0 0 0 10px var(--card), 0 0 0 11px var(--line), var(--shadow); }
+body.layout-dial .dd-clock { display: none; }
+body.layout-dial .dd-txt { display: grid; gap: 2px; }
+body.layout-dial .dd-lbl, body.layout-dial .dd-nw { opacity: .8; font-size: 13px; }
+body.layout-dial .dd-big { font-size: clamp(30px, 10vw, 44px); font-weight: 800; color: var(--dc); line-height: 1.1; }
+body.layout-dial .dial-hero.up .dd-big { color: color-mix(in srgb, var(--gain) 70%, #fff); }
+body.layout-dial .dial-hero.down .dd-big { color: color-mix(in srgb, var(--loss) 70%, #fff); }
+body.layout-dial .dd-pct { font-weight: 700; opacity: .9; }
+/* ring / knob: progress ring around a light face */
+html[data-theme="sandring"] body.layout-dial .dial-disc, html[data-theme="graphiteknob"] body.layout-dial .dial-disc { color: var(--text);
+  background: radial-gradient(circle, var(--card) 0 58%, transparent 59%), conic-gradient(from 0deg, var(--dc) calc(var(--g) * 1%), color-mix(in srgb, var(--text) 14%, var(--card)) 0);
+  box-shadow: var(--shadow); }
+html[data-theme="sandring"] body.layout-dial .dd-big, html[data-theme="graphiteknob"] body.layout-dial .dd-big,
+html[data-theme="sandring"] body.layout-dial .dial-hero .dd-big, html[data-theme="graphiteknob"] body.layout-dial .dial-hero .dd-big { color: var(--dc); font-size: clamp(26px, 8.5vw, 36px); }
+html[data-theme="graphiteknob"] body.layout-dial .dial-disc { background: radial-gradient(circle, var(--card) 0 58%, transparent 59%), conic-gradient(from 0deg, #8d939c calc(var(--g) * 1%), #c9ccd2 0); border: 10px solid #e4e6ea; box-shadow: var(--shadow), inset 0 0 0 2px #fff; }
+/* mint arc: half circle */
+html[data-theme="mintarc"] body.layout-dial .dial-disc { width: min(300px, 100%); aspect-ratio: 2 / 1.05; border-radius: 0; background: none; box-shadow: none; color: var(--text); align-content: end; padding-bottom: 6px; }
+html[data-theme="mintarc"] body.layout-dial .dial-disc:before { content: ''; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 2 / 1; border-radius: 999px 999px 0 0;
+  background: conic-gradient(from 270deg at 50% 100%, var(--dc) calc(var(--g) * .5%), color-mix(in srgb, var(--text) 12%, var(--card)) 0 50%, transparent 0);
+  -webkit-mask: radial-gradient(circle at 50% 100%, transparent 0 62%, #000 63%); mask: radial-gradient(circle at 50% 100%, transparent 0 62%, #000 63%); }
+html[data-theme="mintarc"] body.layout-dial .dd-txt { position: relative; }
+html[data-theme="mintarc"] body.layout-dial .dial-hero .dd-big { color: var(--dc); }
+/* lavender pill: wide pill with clock disc */
+html[data-theme="lavpill"] body.layout-dial .dial-disc { width: 100%; aspect-ratio: auto; border-radius: 999px; grid-auto-flow: column; justify-content: start; align-items: center; gap: 18px; padding: 16px 22px; text-align: left; color: var(--text);
+  background: var(--card); box-shadow: var(--shadow); }
+html[data-theme="lavpill"] body.layout-dial .dd-clock { display: grid; place-content: center; width: 92px; height: 92px; border-radius: 50%; text-align: center; background: var(--card2); box-shadow: inset 4px 4px 10px rgba(80,60,140,.18), inset -4px -4px 10px rgba(255,255,255,.7); }
+html[data-theme="lavpill"] body.layout-dial .dd-clock b { font-size: 20px; }
+html[data-theme="lavpill"] body.layout-dial .dd-clock small { opacity: .7; }
+html[data-theme="lavpill"] body.layout-dial .dial-hero .dd-big { color: var(--dc); font-size: clamp(26px, 8vw, 34px); }
+html[data-theme="lavpill"] body.layout-dial .dd-nw { display: none; }
+/* round left rail */
+body.layout-dial .nav-rail { background: transparent; border-right: 0; align-items: center; gap: 12px; padding-top: 14px; width: 68px; }
+body.layout-dial .nav-rail button { width: 48px; height: 48px; min-height: 48px; padding: 0; border-radius: 50%; justify-content: center; background: var(--card); box-shadow: var(--shadow); color: var(--muted); }
+body.layout-dial .nav-rail button span { display: none; }
+body.layout-dial .nav-rail button.on { color: var(--accent); box-shadow: var(--nf-in, inset 2px 2px 6px rgba(0,0,0,.2)); background: var(--card2, var(--card)); }
+body.layout-dial.nav-style-rail .main { margin-left: 68px; }
+/* round bottom buttons (rail themes) / pill tabs (Lavender Pill uses the bottom tab bar) */
+body.layout-dial .bottom-nav { background: transparent; border: 0; box-shadow: none; gap: 10px; justify-content: center; }
+body.layout-dial .bottom-nav button { border-radius: 999px; background: var(--card); box-shadow: var(--shadow); max-width: 96px; padding: 10px 6px; }
+body.layout-dial .bottom-nav button.on { background: var(--card2, var(--card)); box-shadow: var(--nf-in, inset 2px 2px 6px rgba(0,0,0,.2)); color: var(--accent); }
+body.layout-dial .nav-fab, body.layout-dial .hamburger { border-radius: 50%; }
+body.layout-dial.nav-style-tabs .main { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+
+/* ---- Layout "P&L card" (6.02): big Today P&L card on top; used by Rail Day, Ember Glass, Green Steps, Amber 3D, Neo Blocks, Ice Squircle ---- */
+body.layout-hero .dial-hero { display: block; padding: 4px 0 2px; --dc: var(--gain); }
+body.layout-hero .dial-hero.down { --dc: var(--loss); }
+body.layout-hero .mkt-hero { display: none; }
+body.layout-hero .hero .hero-gauge { display: none !important; }
+body.layout-hero .dial-disc { display: grid; gap: 4px; padding: 20px 20px 18px; border-radius: var(--radius, 22px); background: var(--card); color: var(--text); box-shadow: var(--shadow); text-align: left; }
+body.layout-hero .dd-clock { display: none; }
+body.layout-hero .dd-txt { display: grid; gap: 4px; }
+body.layout-hero .dd-lbl { font-size: 14px; opacity: .8; }
+body.layout-hero .dd-big { font-size: clamp(34px, 11vw, 48px); font-weight: 800; line-height: 1.05; color: var(--dc); }
+body.layout-hero .dd-pct { font-weight: 700; color: var(--dc); }
+body.layout-hero .dd-nw { opacity: .75; font-size: 13px; }
+/* rail (Rail Day): dark column of rounded squares, amber active */
+html[data-theme="railday"] body.layout-hero .nav-rail { background: linear-gradient(180deg, #151b2c, #0a0e19); border-right: 0; width: 76px; align-items: center; gap: 14px; padding-top: 16px; }
+html[data-theme="railday"] body.layout-hero .nav-rail button { width: 52px; height: 52px; min-height: 52px; padding: 0; border-radius: 16px; background: #222a40; color: #9aa6c4; justify-content: center; box-shadow: none; }
+html[data-theme="railday"] body.layout-hero .nav-rail button span { display: none; }
+html[data-theme="railday"] body.layout-hero .nav-rail button.on { background: #fbbf24; color: #1a1405; box-shadow: none; }
+body.layout-hero.nav-style-rail .main { margin-left: 76px; }
+html[data-theme="railday"] body.layout-hero .dial-disc { background: linear-gradient(160deg, #111729, #090c16); color: #e8ecf8; border-radius: 26px; min-height: 150px; }
+html[data-theme="railday"] body.layout-hero .dd-big { color: #4ade80; }
+html[data-theme="railday"] body.layout-hero .dial-hero.down .dd-big, html[data-theme="railday"] body.layout-hero .dial-hero.down .dd-pct { color: #f87171; }
+html[data-theme="railday"] body.layout-hero .dial-hero.up .dd-pct { color: #4ade80; }
+/* Ember Glass: frosted panel over the fire */
+html[data-theme="emberglass"] body.layout-hero .dial-disc { background: linear-gradient(145deg, rgba(255,255,255,.22), rgba(255,255,255,.08)); border: 1px solid rgba(255,255,255,.35); color: #fff; border-radius: 28px; }
+html.no-blur[data-theme="emberglass"] body.layout-hero .dial-disc { background: rgba(60,22,14,.82); }
+html:not(.no-blur)[data-theme="emberglass"] body.layout-hero .dial-disc { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+html[data-theme="emberglass"] body.layout-hero .dd-big { color: #b6f5cc; }
+html[data-theme="emberglass"] body.layout-hero .dial-hero.down .dd-big, html[data-theme="emberglass"] body.layout-hero .dial-hero.down .dd-pct { color: #ffb3b3; }
+html[data-theme="emberglass"] body.layout-hero .dial-hero.up .dd-pct { color: #b6f5cc; }
+/* Green Steps: numbered glow card */
+html[data-theme="greenglass"] body.layout-hero .dial-disc { background: linear-gradient(160deg, rgba(20,60,40,.7), rgba(5,20,12,.85)); border: 1px solid #1f8f55; box-shadow: 0 0 22px rgba(34,197,94,.22); color: #eafff2; border-radius: 22px; }
+html[data-theme="greenglass"] body.layout-hero .dd-big { color: #4ade80; }
+html[data-theme="greenglass"] body.layout-hero .dial-hero.down .dd-big, html[data-theme="greenglass"] body.layout-hero .dial-hero.down .dd-pct { color: #fb7185; }
+html[data-theme="greenglass"] body.layout-hero .dial-hero.up .dd-pct { color: #4ade80; }
+/* Amber 3D and Neo Blocks: solid colour hero card, dark text; the sign carries gain / loss */
+html[data-theme="amber3d"] body.layout-hero .dial-disc { background: linear-gradient(160deg, #fcd34d, #f59e0b 60%, #d97706); color: #1f1400; border-radius: 30px; box-shadow: 0 14px 30px rgba(245,158,11,.35), inset 0 2px 0 rgba(255,255,255,.55); }
+html[data-theme="neoblocks"] body.layout-hero .dial-disc { background: linear-gradient(160deg, #ffb347, #ff7a18); color: #1d0e00; border-radius: 22px; box-shadow: 0 14px 28px rgba(255,122,24,.3); }
+html[data-theme="amber3d"] body.layout-hero .dd-big, html[data-theme="neoblocks"] body.layout-hero .dd-big { color: #14090a; }
+html[data-theme="amber3d"] body.layout-hero .dial-hero.up .dd-pct, html[data-theme="neoblocks"] body.layout-hero .dial-hero.up .dd-pct { color: #064e2b; }
+html[data-theme="amber3d"] body.layout-hero .dial-hero.down .dd-pct, html[data-theme="neoblocks"] body.layout-hero .dial-hero.down .dd-pct { color: #7f1010; }
+/* Ice Squircle: soft light squircle card */
+html[data-theme="icesquircle"] body.layout-hero .dial-disc { border-radius: 36px; background: var(--card); box-shadow: var(--shadow); }
+/* bottom bar for the hero themes: pill (Amber 3D, Neo Blocks), rounded pills (Ice Squircle) */
+body.layout-hero.nav-style-tabs .bottom-nav { background: transparent; border: 0; box-shadow: none; gap: 8px; justify-content: center; }
+body.layout-hero.nav-style-tabs .bottom-nav button { border-radius: 999px; background: var(--card); box-shadow: var(--shadow); max-width: 96px; padding: 10px 6px; }
+body.layout-hero.nav-style-tabs .bottom-nav button.on { background: var(--accent); color: #fff; }
+html[data-theme="amber3d"] body.layout-hero.nav-style-tabs .bottom-nav button.on { color: #1f1400; }
+body.layout-hero.nav-style-tabs .main { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+
+/* index tiles (Sensex / Nifty) next to the P&L card: Amber 3D chips, Neo Blocks colour tiles, Ice Squircle arches */
+.dial-idx { display: none; }
+.dd-date { display: none; }
+html[data-theme="amber3d"] body.layout-hero .dial-idx, html[data-theme="neoblocks"] body.layout-hero .dial-idx, html[data-theme="icesquircle"] body.layout-hero .dial-idx { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.di-tile { display: grid; gap: 2px; padding: 14px 14px 12px; border-radius: 22px; background: var(--card); box-shadow: var(--shadow); color: var(--text); }
+.di-tile small { font-weight: 700; opacity: .75; font-size: 11px; letter-spacing: .5px; }
+.di-tile b { font-size: 24px; font-weight: 800; }
+.di-tile em { font-style: normal; font-weight: 700; font-size: 12px; color: var(--gain); }
+.di-tile.dn em { color: var(--loss); }
+html[data-theme="neoblocks"] .di-tile:nth-child(1) { background: linear-gradient(150deg, #2dd4bf, #0d9488); color: #02201d; }
+html[data-theme="neoblocks"] .di-tile:nth-child(2) { background: linear-gradient(150deg, #a855f7, #6d28d9); color: #fff; }
+html[data-theme="neoblocks"] .di-tile em { color: inherit; }
+html[data-theme="amber3d"] .di-tile { background: #1b1b1f; color: #f4f4f5; border-radius: 999px; padding: 10px 16px; grid-auto-flow: column; justify-content: space-between; align-items: center; box-shadow: none; }
+html[data-theme="amber3d"] .di-tile em { display: none; }
+html[data-theme="amber3d"] .di-tile b { font-size: 14px; }
+/* 6.16: Ice Squircle index tiles become round, dark, ringed boxes (Rajiv's ask: round shape, ring on the outside, dark fill inside). Gain green / loss red inside. */
+html[data-theme="icesquircle"] body.layout-hero .dial-idx { margin-top: 16px; }
+html[data-theme="icesquircle"] .di-tile { border-radius: 50%; aspect-ratio: 1 / 1; text-align: center; place-content: center; gap: 3px; padding: 16px 12px; margin: 8px 10px;
+  background: radial-gradient(circle at 50% 30%, #2a4258 0%, #0e1a26 100%); color: #fff;
+  box-shadow: 0 0 0 8px var(--card), 0 0 0 10px var(--line), var(--shadow); }
+html[data-theme="icesquircle"] .di-tile small { opacity: .75; }
+html[data-theme="icesquircle"] .di-tile b { font-size: 21px; }
+html[data-theme="icesquircle"] .di-tile em { color: #7ee2a8; }
+html[data-theme="icesquircle"] .di-tile.dn em { color: #ff9d9d; }
+html[data-theme="icesquircle"] body.layout-hero .dial-idx .di-tile:first-child, html[data-theme="icesquircle"] .di-tile:first-child { border-radius: 50%; }
+html[data-theme="icesquircle"] .di-tile:last-child { border-radius: 50%; }
+
+/* ---- Layout "Silver strip" (6.02): Silver Edge. Brushed silver card with ruled rows: date, time, P&L, indices ---- */
+body.layout-strip .dial-hero { display: block; padding: 4px 0 8px; --dc: #0f7a3a; }
+body.layout-strip .dial-hero.down { --dc: #b3261e; }
+body.layout-strip .mkt-hero { display: none; }
+body.layout-strip .hero .hero-gauge { display: none !important; }
+body.layout-strip .dial-disc { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 0; background: repeating-linear-gradient(90deg, #d7d9dc 0 3px, #cfd1d5 3px 6px); color: #20242a; border-radius: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.5); overflow: hidden; text-align: left; }
+body.layout-strip .dd-clock { display: grid; padding: 12px 16px; border-bottom: 1px solid rgba(0,0,0,.25); }
+body.layout-strip .dd-clock b { font-size: 30px; font-weight: 300; letter-spacing: 1px; }
+body.layout-strip .dd-clock small { opacity: .7; }
+body.layout-strip .dd-date { display: grid; padding: 12px 16px; border-bottom: 1px solid rgba(0,0,0,.25); border-left: 1px solid rgba(0,0,0,.25); order: 2; }
+body.layout-strip .dd-date b { font-size: 30px; font-weight: 300; }
+body.layout-strip .dd-date small { opacity: .75; }
+body.layout-strip .dd-txt { grid-column: 1 / -1; order: 3; display: grid; padding: 10px 16px; gap: 2px; border-bottom: 1px solid rgba(0,0,0,.25); }
+body.layout-strip .dd-lbl { font-size: 12px; opacity: .75; }
+body.layout-strip .dd-big { font-size: 28px; font-weight: 700; color: var(--dc); }
+body.layout-strip .dd-pct { color: var(--dc); font-weight: 700; }
+body.layout-strip .dd-nw { opacity: .7; font-size: 12px; }
+body.layout-strip .dial-idx { display: grid; grid-template-columns: 1fr 1fr; margin-top: 0; background: repeating-linear-gradient(90deg, #d7d9dc 0 3px, #cfd1d5 3px 6px); border-radius: 0 0 4px 4px; }
+body.layout-strip .di-tile { border-radius: 0; background: transparent; box-shadow: none; color: #20242a; padding: 10px 16px; }
+body.layout-strip .di-tile:first-child { border-right: 1px solid rgba(0,0,0,.25); }
+body.layout-strip .di-tile em { color: #0f7a3a; }
+body.layout-strip .di-tile.dn em { color: #b3261e; }
+
+/* ---- 6.03: Dial layout shows NIFTY 50 with the last-session trend chart behind it; green up, red down ---- */
+.dd-nifty, .dd-chart { display: none; }
+body.layout-dial .dd-txt { display: none; }
+body.layout-dial .dd-nifty { display: grid; gap: 2px; position: relative; z-index: 1; justify-items: center; }
+body.layout-dial .dd-chart { display: block; position: absolute; inset: 0; z-index: 0; pointer-events: none; clip-path: circle(50%); color: var(--dc); opacity: .9; }
+body.layout-dial .dd-chart .mh-chart { position: absolute; inset: 0; width: 100%; height: 100%; animation: none; color: var(--dc); }
+body.layout-dial .dd-chart .mh-line { stroke: var(--dc); stroke-width: 5; fill: none; vector-effect: non-scaling-stroke; stroke-width: 2.5px; }
+body.layout-dial .dd-chart .mh-prev { stroke: currentColor; stroke-opacity: .35; stroke-dasharray: 6 6; vector-effect: non-scaling-stroke; }
+body.layout-dial .dn-lbl { font-size: 13px; letter-spacing: 1.5px; font-weight: 700; opacity: .85; }
+body.layout-dial .dn-price { font-size: clamp(30px, 10vw, 42px); font-weight: 800; line-height: 1.1; color: color-mix(in srgb, var(--dc) 72%, #fff); }
+body.layout-dial .dn-chg { font-weight: 700; color: color-mix(in srgb, var(--dc) 72%, #fff); }
+body.layout-dial .dn-pl { opacity: .8; font-size: 12px; margin-top: 4px; }
+/* dark disc (Ice Dial): chart in the lower half of the disc, tinted by the market direction */
+html:not([data-theme]) body.layout-dial .dial-hero.mk-up .dial-disc, html[data-theme="icedial"] body.layout-dial .dial-hero.mk-up .dial-disc { box-shadow: 0 0 0 10px var(--card), 0 0 0 11px color-mix(in srgb, var(--gain) 45%, var(--line)), var(--shadow); }
+html:not([data-theme]) body.layout-dial .dial-hero.mk-dn .dial-disc, html[data-theme="icedial"] body.layout-dial .dial-hero.mk-dn .dial-disc { box-shadow: 0 0 0 10px var(--card), 0 0 0 11px color-mix(in srgb, var(--loss) 45%, var(--line)), var(--shadow); }
+/* ring / knob: light face, chart inside the face */
+html[data-theme="sandring"] body.layout-dial .dd-chart, html[data-theme="graphiteknob"] body.layout-dial .dd-chart { inset: 21%; }
+html[data-theme="sandring"] body.layout-dial .dn-price, html[data-theme="graphiteknob"] body.layout-dial .dn-price,
+html[data-theme="sandring"] body.layout-dial .dn-chg, html[data-theme="graphiteknob"] body.layout-dial .dn-chg,
+html[data-theme="mintarc"] body.layout-dial .dn-price, html[data-theme="mintarc"] body.layout-dial .dn-chg,
+html[data-theme="lavpill"] body.layout-dial .dn-price, html[data-theme="lavpill"] body.layout-dial .dn-chg { color: var(--dc); }
+html[data-theme="sandring"] body.layout-dial .dn-price, html[data-theme="graphiteknob"] body.layout-dial .dn-price { font-size: clamp(24px, 8vw, 32px); }
+html[data-theme="sandring"] body.layout-dial .dd-chart .mh-area, html[data-theme="graphiteknob"] body.layout-dial .dd-chart .mh-area { opacity: .55; }
+/* mint arc: chart sits under the figures, inside the arc */
+html[data-theme="mintarc"] body.layout-dial .dd-chart { clip-path: none; inset: auto 14% 0 14%; height: 58%; opacity: .55; }
+html[data-theme="mintarc"] body.layout-dial .dd-nifty { position: relative; }
+/* lavender pill: chart behind the whole pill, faint */
+html[data-theme="lavpill"] body.layout-dial .dd-chart { clip-path: none; border-radius: 999px; overflow: hidden; opacity: .4; }
+html[data-theme="lavpill"] body.layout-dial .dd-nifty { justify-items: start; text-align: left; position: relative; z-index: 1; }
+html[data-theme="lavpill"] body.layout-dial .dd-clock { position: relative; z-index: 1; }
+
+/* readability: fainter chart on light faces, no P&L line inside the small ring / knob faces (the P&L card below carries it) */
+html[data-theme="sandring"] body.layout-dial .dd-chart, html[data-theme="graphiteknob"] body.layout-dial .dd-chart { opacity: .4; }
+html[data-theme="sandring"] body.layout-dial .dn-pl, html[data-theme="graphiteknob"] body.layout-dial .dn-pl { display: none; }
+html[data-theme="mintarc"] body.layout-dial .dd-chart { opacity: .4; }
+html[data-theme="mintarc"] body.layout-dial .dn-price { font-size: clamp(26px, 8.5vw, 34px); }
+html[data-theme="lavpill"] body.layout-dial .dial-disc { overflow: hidden; }
+html[data-theme="lavpill"] body.layout-dial .dn-price { font-size: clamp(22px, 7vw, 30px); }
+html[data-theme="lavpill"] body.layout-dial .dd-chart { opacity: .3; }
+html[data-theme="lavpill"] body.layout-dial .dn-pl { font-size: 11px; }
+
+/* 6.03 compact: the Nifty dial is smaller so the cards below show on the first screen */
+body.layout-dial .dial-hero { padding: 2px 0; }
+body.layout-dial .dial-disc { width: min(200px, 62vw); gap: 0; }
+body.layout-dial .dn-lbl { font-size: 11px; }
+body.layout-dial .dn-price { font-size: clamp(21px, 6.4vw, 26px); }
+body.layout-dial .dn-chg { font-size: 12px; }
+body.layout-dial .dn-pl { font-size: 10px; margin-top: 2px; max-width: 80%; text-align: center; }
+html[data-theme="sandring"] body.layout-dial .dn-price, html[data-theme="graphiteknob"] body.layout-dial .dn-price { font-size: clamp(19px, 5.8vw, 23px); }
+html[data-theme="sandring"] body.layout-dial .dial-disc, html[data-theme="graphiteknob"] body.layout-dial .dial-disc { width: min(190px, 60vw); }
+html[data-theme="mintarc"] body.layout-dial .dial-disc { width: min(240px, 100%); }
+html[data-theme="mintarc"] body.layout-dial .dn-price { font-size: clamp(22px, 6.8vw, 28px); }
+html[data-theme="lavpill"] body.layout-dial .dial-disc { width: 100%; padding: 10px 16px; gap: 12px; }
+html[data-theme="lavpill"] body.layout-dial .dd-clock { width: 66px; height: 66px; }
+html[data-theme="lavpill"] body.layout-dial .dd-clock b { font-size: 15px; }
+html[data-theme="lavpill"] body.layout-dial .dn-price { font-size: clamp(20px, 6vw, 25px); }
+html[data-theme="lavpill"] body.layout-dial .dn-pl { text-align: left; max-width: none; font-size: 10px; }
+
+/* 6.03 animated ring, changed in 6.40: the ring used to travel round the dial every 6 s, forever. Rajiv asked for something calmer, so it now
+ * glows softly in place and nothing rotates. Only opacity changes, the browser pauses it when the page is hidden, and it is switched off for
+ * reduced motion and low-end phones (html.no-blur). The inner fill is unchanged. */
+@property --sw { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes ddGlow { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+body.layout-dial .dial-disc::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; z-index: 2; animation: ddGlow 7s ease-in-out infinite; will-change: opacity;
+  background: conic-gradient(from 0deg, var(--dc) 0deg, color-mix(in srgb, var(--dc) 35%, #fff) 70deg, var(--dc) 140deg, var(--dc) 360deg); }
+/* Ice Dial: ring just outside the dark disc */
+html[data-theme="icedial"] body.layout-dial .dial-disc::after { inset: -12px; -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); }
+/* Sand Ring / Graphite Knob: the ring band itself (outer 42% of the radius) */
+html[data-theme="sandring"] body.layout-dial .dial-disc::after, html[data-theme="graphiteknob"] body.layout-dial .dial-disc::after { inset: 0; opacity: .5; mix-blend-mode: soft-light; -webkit-mask: radial-gradient(farthest-side, transparent 58%, #000 59%); mask: radial-gradient(farthest-side, transparent 58%, #000 59%); }
+html[data-theme="graphiteknob"] body.layout-dial .dial-disc { background: radial-gradient(circle, var(--card) 0 58%, transparent 59%), conic-gradient(from 0deg, var(--dc) calc(var(--g) * 1%), #c9ccd2 0); }
+/* Mint Arc: highlight sweeps along the arc */
+html[data-theme="mintarc"] body.layout-dial .dial-disc::after { inset: 0 0 auto 0; aspect-ratio: 2 / 1; border-radius: 999px 999px 0 0; animation: ddGlow 7s ease-in-out infinite; will-change: opacity;
+  background: conic-gradient(from 270deg at 50% 100%, transparent calc(var(--sw) * .5 - 14deg), color-mix(in srgb, var(--dc) 30%, #fff) calc(var(--sw) * .5), transparent calc(var(--sw) * .5 + 6deg), transparent 180deg, transparent 360deg);
+  -webkit-mask: radial-gradient(circle at 50% 100%, transparent 0 62%, #000 63%); mask: radial-gradient(circle at 50% 100%, transparent 0 62%, #000 63%); opacity: .8; }
+/* Lavender Pill: ring around the clock circle */
+html[data-theme="lavpill"] body.layout-dial .dd-clock { position: relative; }
+html[data-theme="lavpill"] body.layout-dial .dial-disc::after { display: none; }
+html[data-theme="lavpill"] body.layout-dial .dd-clock::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; z-index: 2; pointer-events: none; animation: ddGlow 7s ease-in-out infinite; will-change: opacity;
+  background: conic-gradient(from 0deg, var(--dc) 0deg, color-mix(in srgb, var(--dc) 35%, #fff) 70deg, var(--dc) 140deg, var(--dc) 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); }
+@media (prefers-reduced-motion: reduce) { body.layout-dial .dial-disc::after, body.layout-dial .dd-clock::after { animation: none !important; } }
+html.no-blur body.layout-dial .dial-disc::after, html.no-blur body.layout-dial .dd-clock::after { animation: none !important; }
+
+/* 6.04: session label under NIFTY 50 (Live 11:42 IST / Last session Tue 8 Dec) so the chart's day is visible */
+.dn-day { display: none; }
+body.layout-dial .dn-day { display: block; font-size: 9.5px; opacity: .75; letter-spacing: .3px; margin-bottom: 1px; }
+html[data-theme="sandring"] body.layout-dial .dn-day, html[data-theme="graphiteknob"] body.layout-dial .dn-day { font-size: 8.5px; }
+
+/* ---- 6.06 back arrow: inner pages of the looks that hide the menu button (rail, rudder, tabs, fab, overflow) get a back arrow in the header ---- */
+.tb-back { display: none; }
+body:not(.on-home).nav-style-rail .tb-back, body:not(.on-home).nav-style-rudder .tb-back, body:not(.on-home).nav-style-tabs .tb-back,
+body:not(.on-home).nav-style-fab .tb-back, body:not(.on-home).nav-style-overflow .tb-back { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; margin-right: 2px; color: var(--text); }
+
+/* 6.20 fix: on a phone the side-panel pull tab was a 6 px hairline flush against the right edge (theme kit CSS),
+   which read as a clipped card floating at the edge. Make it a real handle with a gap from the edge, so the whole
+   shape is inside the viewport and it is obvious it is a control. The rail itself is unchanged. */
+@media (max-width: 999px) {
+  html body .side-panel { padding-right: 7px; }
+  /* 6.29: this used to be the pill handle (14x76, fully rounded). The control is now the breathing star, so the
+     numbers here only keep a gap from the edge; the star's box is pinned in the block at the end of this file. */
+  html body .side-panel .sp-tab { width: 22px; height: 22px; border-radius: 0; box-shadow: none; }
+  html body .side-panel .sp-tab::after { left: -34px; } /* keep a 48 px touch target */
+}
+
+/* 6.29: one place that pins the side-panel control in every theme. The kits below/above used to reshape the old
+   pill handle (14x76, 7x78, 6x64, gradients, glow, spHandleGlow) - none of that applies to the star, which is drawn
+   by .sp-tab::before in app.css. Size, shape, background and animation of the button itself are settled here. */
+html body .side-panel .sp-tab {
+  width: 22px !important; height: 22px !important; min-width: 22px !important; min-height: 22px !important;
+  border: 0 !important; border-radius: 0 !important; padding: 0 !important;
+  background: none !important; box-shadow: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  animation: none !important; opacity: .42 !important; transition: opacity .3s ease, transform .3s cubic-bezier(.34, 1.56, .64, 1) !important;
+}
+html body .side-panel .sp-tab::after { content: ''; position: absolute; inset: -12px !important; } /* 46 px finger target */
+html body .side-panel .sp-tab span { display: none !important; }
+html body.sp-open .side-panel .sp-tab { opacity: .82 !important; }
+html body .side-panel .sp-tab:active { transform: scale(.94); }
+html body.sp-scrolling .side-panel .sp-tab { opacity: .1 !important; }
+@media (prefers-reduced-motion: reduce) { html body .side-panel .sp-tab { transition: none !important; } }
+
+/* 6.21 fix: the app's own pictures could be saved to the phone's gallery by pressing and holding them, which is how
+   copies of the logo, the app icon and the opening cover ended up there. Every picture in the app is decoration, so
+   none of them takes a touch any more: the press goes to the page and no "Download image" menu appears. Anything the
+   app really saves goes through a labelled button (save / सहेजें), never through a press on a picture. */
+img { -webkit-touch-callout: none; -webkit-user-drag: none; -webkit-user-select: none; user-select: none; pointer-events: none; }
+
+/* 6.39: narrow phones. The app allows a name up to 30 characters, and the default name is now
+   "MarketPulse Pro", which was being cut to "MarketPulse ..." in the top bar. One line still, a
+   little smaller, so the whole name shows on a 369 px phone. Desktop sizes are unchanged. */
+@media (max-width: 400px) {
+  .topbar .tb-title { font-size: 15px; letter-spacing: -.3px; }
+}
+
+
+/* ---- 6.40 (Rajiv's request, 10 Dec): drawer labels fit on a phone, the star is gone, the ring stops spinning ---- */
+
+/* 1. Drawer rows at phone width. The label sat between the icon, a count, the chevron and the pin, so the row ran
+      out of width and "My Portfolio" wrapped to two lines while "Analytics" broke mid-word. The label now takes
+      whatever is left on one line, and the small trailing controls keep a fixed, small size instead of growing. */
+@media (max-width: 480px) {
+  #drawer button[data-tab], #drawer .nav-route-sheet, #drawer .nav-route-group { gap: 9px; }
+  #drawer button[data-tab] > svg, #drawer .nav-route-group > svg { flex: 0 0 20px; width: 20px; height: 20px; }
+  #drawer button[data-tab] > span:not(.pin-btn), #drawer .nav-route-group > span { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
+  #drawer .pin-btn { flex: 0 0 20px; width: 20px; min-width: 20px; margin-left: 0; padding: 0; font-size: 12px; line-height: 1; text-align: center; }
+  #drawer .nav-chev, #drawer .cz-chev { flex: 0 0 22px; width: 22px; min-width: 22px; height: 22px; }
+  #drawer .nrg-cnt, #drawer .ds-cnt { flex: 0 0 auto; }
+  #drawer .drawer-rp-h { gap: 8px; }
+  #drawer .drawer-rp-h .grow { min-width: 0; }
+  #drawer .drawer-rp-h small { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 360px) { #drawer .drawer-rp-h small { font-size: 10px; letter-spacing: -.1px; } }
+
+/* 2. The star is gone. The side-panel opener is a plain thin edge handle: nothing drawn on it, nothing breathing.
+      The tap target (the ::after from app.css) is untouched, so it is as easy to hit as before. */
+html body .side-panel .sp-tab::before { content: none !important; }
+html body .side-panel .sp-tab {
+  width: 5px !important; height: 56px !important; min-width: 5px !important; min-height: 56px !important;
+  border-radius: 3px !important; background: color-mix(in srgb, var(--muted) 45%, transparent) !important;
+  box-shadow: none !important; animation: none !important; opacity: .5 !important;
+}
+html body.sp-open .side-panel .sp-tab { opacity: .85 !important; }
+html body.sp-scrolling .side-panel .sp-tab { opacity: .12 !important; }
+
+/* 3. The dial ring no longer spins: the 6.03 ring block above now uses ddGlow (a soft brighten and dim in place) instead of
+      ddSpin / ddSweep, for the dial ring, the Lavender Pill clock ring and the Mint Arc highlight. Nothing rotates any more, and
+      reduced motion plus low-end phones still switch it off. */

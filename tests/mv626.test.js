@@ -279,16 +279,16 @@ check('the 6.25 scroll fix is untouched by this build', function () {
 
 check('version 6.30 everywhere, with this build in the notes', function () {
   var v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '6.44');
-  assert.strictEqual(v.history[0].version, '6.44');
+  assert.strictEqual(v.version, '6.45');
+  assert.strictEqual(v.history[0].version, '6.45');
   assert.ok(v.notes.join(' ').indexOf('every minute while the market is open') > 0, 'the notes say what changed');
   assert.ok(v.notes.join(' ').indexOf('Live feed test') > 0, 'and mention the feed test');
-  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '6.44'") > 0);
-  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.44'") > 0);
-  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.44') === 0);
+  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '6.45'") > 0);
+  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.45'") > 0);
+  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.45') === 0);
   assert.ok(rd('README.md').indexOf('## New in 6.30') > 0);
   var g = rd('UPLOAD-GUIDE.txt');
-  assert.ok(g.indexOf('MarketPulse Pro 6.44') === 0 && g.indexOf('marketpulse-pro') > 0 && g.indexOf('"version": "6.44"') > 0);
+  assert.ok(g.indexOf('MarketPulse Pro 6.45') === 0 && g.indexOf('marketpulse-pro') > 0 && g.indexOf('"version": "6.45"') > 0);
 });
 
 if (fails) { console.log('\n' + fails + ' check(s) failed'); process.exit(1); }

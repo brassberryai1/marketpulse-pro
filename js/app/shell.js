@@ -149,7 +149,11 @@ var THEMES = [
   ['maroonglass', 'Maroon Glass (dark)', true, '#0d0507', ['#0d0507', '#ff3b52', '#a3142b']],
   ['bronzepaper', 'Bronze Paper (light)', false, '#f6efe2', ['#f6efe2', '#a8722d', '#c99a5b']],
   ['navyteal', 'Navy Teal (dark)', true, '#0a1626', ['#0a1626', '#14b8c4', '#3b82f6']],
-  ['tangerine', 'Tangerine (light)', false, '#fdf8f2', ['#fdf8f2', '#ea580c', '#fb923c']]
+  ['tangerine', 'Tangerine (light)', false, '#fdf8f2', ['#fdf8f2', '#ea580c', '#fb923c']],
+  // 6.45: three round-gauge themes in the Ice Dial family, each on the Dial layout (css/kits-6-45.css)
+  ['midnightdial', 'Midnight Dial (dark)', true, '#0b1020', ['#0b1020', '#5b8cff', '#22d3ee']],
+  ['rosedial', 'Rose Dial (light)', false, '#f7e9ec', ['#f7e9ec', '#b0245e', '#e06a8b']],
+  ['emeralddial', 'Emerald Dial (dark)', true, '#06130f', ['#06130f', '#34d399', '#7dd3fc']]
 ];
 var FX3D = ['neon3d', 'dialglow', 'lav3d'];
 function themeInfo(id) { return THEMES.filter(t => { return t[0] === id; })[0] || THEMES[0]; }
@@ -158,9 +162,36 @@ function themeInfo(id) { return THEMES.filter(t => { return t[0] === id; })[0] |
 // grid: big tile dashboard with quick tiles; primary navigation is selected separately below
 var LAYOUTS = [['classic', 'Classic', 'Full-size cards and comfortable spacing'], ['compact', 'Compact', 'Dense lists, smaller cards and text: more on one screen'], ['grid', 'Cards / grid', 'Big tile dashboard with quick-access tiles'], ['dial', 'Dial', 'Big round day P&L dial on top, round side rail and round buttons'], ['hero', 'P&L card', 'Big Today P&L card on top, themed rail or bottom bar'], ['strip', 'Silver strip', 'Brushed silver strip with date, time, P&L and indices']];
 function layoutInfo(v) { return LAYOUTS.filter(l => { return l[0] === v; })[0] || LAYOUTS[0]; }
+
+// ---------------- 6.45: Home layout, chosen separately from the colour theme ----------------
+// The shape of the top of Home is its own setting. A colour theme still brings its own layout (THEME_LAYOUT above) until
+// one is picked here; after that the choice is stored in settings.layout and no theme can move it. The three shapes:
+// Dial = the big round day P&L / NIFTY 50 gauge, Card = the big Today P&L card, Grid = tiles and cards in a grid.
+var HOME_LAYOUTS = [['dial', 'Dial', 'Round day P&L gauge on top'], ['hero', 'Card', 'Big Today P&L card on top'], ['grid', 'Grid', 'Tiles and cards in a grid']];
+function homeLayoutNow() { const n = layoutName(); return HOME_LAYOUTS.filter(l => { return l[0] === n; })[0] ? n : ''; }
+function homeLayoutRowHtml() {
+  const cur = homeLayoutNow();
+  const row = `<div class="home-layout-row">${HOME_LAYOUTS.map(l => {
+    return '<button type="button" class="opt-card home-layout-opt' + (cur === l[0] ? ' on' : '') + '" data-hl="' + l[0] + '" aria-pressed="' + (cur === l[0]) + '"><span class="lo-prev lo-' + l[0] + '"><i></i><i></i><i></i><i></i></span><b>' + esc(l[1]) + '</b><small>' + esc(l[2]) + '</small></button>';
+  }).join('')}</div>`;
+  return row + (cur ? '' : `<div class="hint" style="margin:6px 0 0">Home is on the <b>${esc(layoutInfo(layoutName())[1])}</b> layout now. Pick Dial, Card or Grid to change it.</div>`);
+}
+function setHomeLayout(v, root) {
+  if (!HOME_LAYOUTS.some(l => { return l[0] === v; })) return;
+  S.settings.layout = v; saveUi(); applyLayout();
+  if (v === 'dial' || v === 'hero' || v === 'strip') { try { applyMenuLayout(); } catch (e) { } }
+  if (root) {
+    $$('[data-hl]', root).forEach(b => { const on = b.getAttribute('data-hl') === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    $$('[data-tp="layout"]', root).forEach(b => { const on = b.getAttribute('data-v') === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    const hint = $('.home-layout-row', root); if (hint && hint.parentElement) { const h = hint.parentElement.querySelector('.hint'); if (h) h.remove(); }
+  }
+  toast('Home layout: ' + layoutInfo(v)[1]);
+}
+function bindHomeLayout(root) { $$('[data-hl]', root).forEach(b => { b.onclick = () => { setHomeLayout(b.getAttribute('data-hl'), root); }; }); }
+
 // 6.02: a theme can bring its own layout (the five dial-type themes use the Dial layout). A layout the user picked in Settings always wins.
 var THEME_REPLACED = { mocha: 'onyxgold', gadget: 'slatenavy', dracula: 'dusksunset', sand: 'harborbeige', violet: 'prismdark', sunset: 'meadowcoral' }; // 6.10: a saved old id moves to its replacement
-var THEME_LAYOUT = { cyberglass: 'hero', onyxgold: 'hero', slatenavy: 'hero', dusksunset: 'hero', harborbeige: 'hero', prismdark: 'hero', meadowcoral: 'hero', icedial: 'dial', sandring: 'dial', mintarc: 'dial', lavpill: 'dial', graphiteknob: 'dial', railday: 'hero', emberglass: 'hero', greenglass: 'hero', amber3d: 'hero', neoblocks: 'hero', icesquircle: 'hero', silveredge: 'strip' };
+var THEME_LAYOUT = { cyberglass: 'hero', onyxgold: 'hero', slatenavy: 'hero', dusksunset: 'hero', harborbeige: 'hero', prismdark: 'hero', meadowcoral: 'hero', icedial: 'dial', sandring: 'dial', mintarc: 'dial', lavpill: 'dial', graphiteknob: 'dial', railday: 'hero', emberglass: 'hero', greenglass: 'hero', amber3d: 'hero', neoblocks: 'hero', icesquircle: 'hero', silveredge: 'strip', midnightdial: 'dial', rosedial: 'dial', emeralddial: 'dial' };
 var THEME_MENU = { cyberglass: 'side', onyxgold: 'tabs', dusksunset: 'tabs', prismdark: 'tabs', slatenavy: 'tabs', harborbeige: 'tabs', meadowcoral: 'tabs', lavpill: 'tabs', amber3d: 'tabs', neoblocks: 'tabs', silveredge: 'side', icesquircle: 'tabs', railday: 'rail', emberglass: 'side', greenglass: 'side' };
 function layoutName() { const st = S && S.settings; return layoutInfo((st && st.layout) || (st && THEME_LAYOUT[st.theme]) || '')[0]; }
 function isGridLayout() { return layoutName() === 'grid'; }

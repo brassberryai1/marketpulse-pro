@@ -31,7 +31,11 @@ var THEME_KITS = [['auto', 'Default', 'Classic look, light or dark with your pho
   ['maroonglass', 'Maroon Glass (dark)', 'Near-black page, deep red glass cards, one glowing red ring'],
   ['bronzepaper', 'Bronze Paper (light)', 'Cream paper, bronze charts and serif headings: a printed report'],
   ['navyteal', 'Navy Teal (dark)', 'Navy cards with a teal edge light, cyan charts'],
-  ['tangerine', 'Tangerine (light)', 'White cards on warm grey, one orange hero, thin orange rings']];
+  ['tangerine', 'Tangerine (light)', 'White cards on warm grey, one orange hero, thin orange rings'],
+  // 6.45: the round-gauge family grows by three, all on the Dial layout
+  ['midnightdial', 'Midnight Dial (dark)', 'Near-black navy page, blue ring, deep navy gauge with big green / red numbers'],
+  ['rosedial', 'Rose Dial (light)', 'Blush page, deep rose gauge with cream numbers, soft neumorphic cards'],
+  ['emeralddial', 'Emerald Dial (dark)', 'Deep green page, mint ring, forest gauge with big green / red numbers']];
 function themesPickerHtml() {
   const cur = S.settings.theme || 'auto';
   const grid = list => {
@@ -45,7 +49,7 @@ function themesPickerHtml() {
   const listed = THEME_KITS.filter(k => { return THEME_HIDDEN.indexOf(k[0]) < 0 || k[0] === cur; });
   const nw = listed.filter(k => { return NEW_THEMES.indexOf(k[0]) >= 0; });
   const old = listed.filter(k => { return NEW_THEMES.indexOf(k[0]) < 0; });
-  return blockHtml('newthemes', '✨ New themes', grid(nw), nw.length + ' themes added in 6.24, from your five reference images') + blockHtml('oldthemes', 'Older themes', grid(old), old.length + ' themes, Default first');
+  return blockHtml('newthemes', '✨ New themes', grid(nw), nw.length + ' new colour themes: Cyber Glass and the three round gauges') + blockHtml('oldthemes', 'Older themes', grid(old), old.length + ' themes, Default first');
 }
 function themeSummary() {
   const T = window.ThemeOpts;
@@ -57,7 +61,7 @@ function themeSummary() {
 // Sections: colour theme kits + all colour themes, grid / layout, navigation (phone + laptop sidebar), font,
 // background pattern, card style + corners, data style. Each tap changes one setting, applies it through CSS
 // attributes / classes and marks the choice in place: no whole-screen re-render and no Drive upload per tap.
-var TP_SECS = [['3d', '3D'], ['colour', 'Colour'], ['layout', 'Grid / layout'], ['nav', 'Navigation'], ['font', 'Font'], ['pattern', 'Pattern'], ['style', 'Style']];
+var TP_SECS = [['home', 'Home layout'], ['3d', '3D'], ['colour', 'Colour'], ['layout', 'All layouts'], ['nav', 'Navigation'], ['font', 'Font'], ['pattern', 'Pattern'], ['style', 'Style']];
 function tpOpt(key, v, cur, inner, extra) {
   const on = (cur || '') === (v || '');
   return `<button type="button" class="tp-opt${(extra ? ` ${extra}` : '')}${(on ? ' on' : '')}" data-tp="${key}" data-v="${esc(v)}" aria-pressed="${on}">${inner}</button>`;
@@ -72,6 +76,8 @@ function themesPageHtml() {
   let x = '';
   x += `<div class="card"><div class="th-now"><span class="th-sw" style="background:linear-gradient(135deg,${sw[1]},${sw[2]})"></span><div class="grow"><small class="muted">Theme now</small><div style="font-weight:800;font-size:17px" id="tpNow">${esc(cur === 'auto' ? 'Default' : ti[1])}</div></div><button type="button" class="btn sm ghost" id="tpReset">Reset extras</button></div><p class="hint" style="margin-bottom:0">Everything about the look is here: colour theme, grid / layout, navigation menu, font, background pattern and card style. Tap to apply; it is saved on this device. <b>New in 2.13.0:</b> laptop sidebar, 8 navigation styles, 13 fonts, patterns, card styles and the Harbor theme is back.</p></div>`;
   x += `<div class="tp-jump" role="navigation" aria-label="Theme sections">${TP_SECS.map(s => { return `<button type="button" data-tpjump="${s[0]}">${esc(s[1])}</button>`; }).join('')}</div>`;
+  // 6.45: the shape of the top of Home is a setting of its own, first on this page so it is easy to find
+  x += `<div class="card tp-sec" id="tp-home"><h3>🏠 Home layout <small>the top of Home: colour theme and layout are separate</small></h3>${homeLayoutRowHtml()}</div>`;
   // 4.15: 3D style switch
   if (T) {
     const on3 = T.appearance(st).ui3d === 'on';
@@ -84,7 +90,7 @@ function themesPageHtml() {
   return `<button type="button" data-v="${t[0]}" class="theme-opt${(cur === t[0] ? ' on' : '')}"><span class="th-prev" style="background:${w[0]}"><i style="background:linear-gradient(135deg,${w[1]},${w[2]})"></i></span><span>${esc(t[1])}</span></button>`;
 }).join('')}</div>`, THEMES.length + ' colour themes, just the colours')}<div class="hint">“Classic” follows your phone’s light or dark appearance.</div></div>`;
   // grid / layout
-  x += `<div class="card tp-sec" id="tp-layout"><h3>▦ Grid / layout <small>how screens are arranged</small></h3><div class="layout-pick">${LAYOUTS.map(l => {
+  x += `<div class="card tp-sec" id="tp-layout"><h3>▦ All layouts <small>every layout, including the three on Home</small></h3><div class="layout-pick">${LAYOUTS.map(l => {
   return '<button type="button" data-tp="layout" data-v="' + l[0] + '" class="opt-card layout-opt' + (layoutName() === l[0] ? ' on' : '') + '" aria-pressed="' + (layoutName() === l[0]) + '"><span class="lo-prev lo-' + l[0] + '"><i></i><i></i><i></i><i></i></span><b>' + esc(l[1]) + '</b><small>' + esc(l[2]) + '</small></button>';
 }).join('')}</div></div>`;
   // navigation
@@ -153,6 +159,7 @@ function menuIconColorPickerHtml() {
 function renderThemesTab(el) {
   el.innerHTML = themesPageHtml();
   bindThemesPicker(el);
+  bindHomeLayout(el);
   $$('#thAll [data-v]', el).forEach(b => { b.onclick = () => { setThemeChoice(b.getAttribute('data-v'), el); }; });
   $$('[data-tpjump]', el).forEach(b => { b.onclick = () => { const t = $(`#tp-${b.getAttribute('data-tpjump')}`, el); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
   $$('[data-tp]', el).forEach(b => {

@@ -263,6 +263,10 @@ html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auror
 
 /* ---- section order on Home, following the reference: hero, the 2x2 tinted tiles, the donut, then the bars ---- */
 html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) .dgrid > * { order: 10; }
+/* 6.45: the app-name banner ("Assets Pie" / "Portfolio tracker" with the dial) is the first block on Home, above the
+   net-worth card and everything else. It used to fall through to order 10 with the unnamed cards, which put it near the
+   bottom of Home in the Classic, Compact and Grid layouts - the one he photographed. */
+html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) .dgrid > .mkt-hero { order: 0; }
 html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) .dgrid > .dial-hero { order: 1; }
 html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) .dgrid > .card.hero { order: 2; }
 html:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) .dgrid > .kpis { order: 3; }

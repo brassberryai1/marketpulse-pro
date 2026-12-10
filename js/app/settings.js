@@ -46,7 +46,9 @@ function renderSettings(el) {
     const pd = SET_DEST[r[0]];
     return `<button type="button" class="menu-row" data-set="${r[0]}"><span class="mr-ic">${r[1]}</span><span class="grow"><b>${esc(r[2])}</b><small>${esc(r[3])}</small></span>${(pd ? pinHtml(pd) : '')}<span class="muted">›</span></button>`;
   };
-  let x = SET_GROUPS.map(g => {
+  // 6.45: Home layout first on this screen - the shape of the top of Home, one tap away
+  let x = `<div class="card set-blk"><h3 style="margin:0 0 6px">🏠 Home layout <small>what sits at the top of Home</small></h3>${homeLayoutRowHtml()}</div>`;
+  x += SET_GROUPS.map(g => {
     const rs = rows.filter(r => { return g[2].indexOf(r[0]) >= 0; });
     return `<div class="card set-blk">${blockHtml(`set-${g[0]}`, esc(g[1]), `<div class="menu-list">${rs.map(rowHtml1).join('')}</div>`, esc(rs.map(r => { return r[2].replace(/ \(NEW\)$/, ''); }).join(' · ')))}</div>`;
   }).join('');
@@ -54,6 +56,7 @@ function renderSettings(el) {
   x += '<div class="card hint">🔒 All portfolio data, profiles and documents are stored only in this browser on this device. Nothing is uploaded unless you turn on an account with Google Drive sync or Dropbox backup (both encrypted on this device first, into your own private app folder). API keys are encrypted here and sent only to the provider / relay you set for them.</div>';
   el.innerHTML = x;
   bindPins(el);
+  bindHomeLayout(el);
   bindDebtSettings(el);
   $$('[data-set]', el).forEach(b => {
     b.onclick = () => {

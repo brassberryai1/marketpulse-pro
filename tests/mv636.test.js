@@ -123,16 +123,16 @@ check('lock.js and account.js wire throttle into PIN, passphrase and account log
 // ---- 4. Version 6.36 synchronized ---------------------------------------------------------------------
 check('version 6.36 everywhere, with security fixes in the notes', function () {
   const v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '6.44');
-  assert.strictEqual(v.history[0].version, '6.44');
+  assert.strictEqual(v.version, '6.45');
+  assert.strictEqual(v.history[0].version, '6.45');
   assert.ok(/Content-Security-Policy/.test(v.notes.join(' ')), 'note mentions CSP');
   assert.ok(/sandbox/.test(v.notes.join(' ')), 'note mentions iframe sandbox');
   assert.ok(/cool-down/.test(v.notes.join(' ')), 'note mentions attempt cool-down');
-  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '6.44'") > 0);
-  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.44'") > 0);
-  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.44') === 0);
+  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '6.45'") > 0);
+  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.45'") > 0);
+  assert.ok(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.45') === 0);
   const g = rd('UPLOAD-GUIDE.txt');
-  assert.ok(g.indexOf('MarketPulse Pro 6.44') === 0 && g.indexOf('marketpulse-pro') > 0 && g.indexOf('"version": "6.44"') > 0);
+  assert.ok(g.indexOf('MarketPulse Pro 6.45') === 0 && g.indexOf('marketpulse-pro') > 0 && g.indexOf('"version": "6.45"') > 0);
 });
 
 console.log(bad ? ('\n' + bad + ' of ' + n + ' 6.36 checks FAILED') : ('\nall ' + n + ' 6.36 checks passed'));

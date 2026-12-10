@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.44
+# MarketPulse Pro (web app) v6.45
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,15 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.45
+- **The app-name banner is the first block on Home** (`css/glass-6-42.css`, `css/kits-6-45.css`): in the Cyber Glass family the Home grid gave every block `order: 10` and only the named cards a lower number, so the banner with the app name and the dial fell through to 10 and landed below the reminders card, near the bottom of Home. It has its own order now, above the net-worth card and the KPI tiles, in every glass theme, and a guard in `kits-6-45.css` keeps it first in every other theme. Checked across all 72 listed themes and all six layouts at 390 and 1280 px: 432 checks at each width, the banner (or, where the layout hides it, the P&L hero) is the first content block in every one.
+- **Home layout is its own setting** (`js/app/shell.js`, `js/app/settings.js`, `js/app/themes.js`): the top of Home has three shapes and he picks one. **Dial** is the big round day P&L / NIFTY 50 gauge, **Card** is the big Today P&L card, **Grid** is tiles and cards in a grid. The switch is the first thing on Settings and the first thing on the Theme page - three taps, saved on the device, and a colour theme cannot move it once it is picked. A theme that brings its own layout still does until one is chosen here.
+- **Three round-gauge themes** (`css/kits-6-45.css`): **Midnight Dial** (dark, near-black navy page, blue ring, deep navy gauge), **Rose Dial** (light, blush page, deep rose gauge with cream numbers) and **Emerald Dial** (dark, deep green page, mint ring, forest gauge). Each one opens Home on the Dial layout, so the round gauge is a family of looks rather than one.
+- **Cyber Glass is still the default theme and Card is still the default layout**, so an update changes nothing for anyone who has not touched the switch.
+- **The offline precache list was incomplete** (`sw.js`): `kits-6-42`, `fix-6-42`, `glass-6-42`, `touch-6-44` and the new `kits-6-45` were missing from `SHELL`, so a first offline open after an update could miss those sheets. All five are listed now.
+- **The hero card is the first block on Home** in every theme and every layout, above the reminders card and everything else. Checked at 390 (drawer) and 1280 (side rail) across all themes and all three Home layouts.
+- Tests: `tests/mv645.test.js` (the three themes, their palettes and previews, the layout switch in both places, the precache list, the version sync).
 
 ## New in 6.44
 - **Cyber Glass** (`css/glass-6-42.css`): a glass surface treatment over the existing layout - a three-stop ground, cyan and magenta light behind the content, glass cards with a lit 1px edge, tinted KPI tiles, accent pills and the tri-colour wash in the hero. Home, holdings, the drawer, the sheets and the forms. Same sections, same numbers, same order of information.

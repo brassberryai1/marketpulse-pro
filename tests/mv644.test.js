@@ -1,9 +1,9 @@
-/* node tests/mv644.test.js - 6.44: taps answer on a phone.
+/* node tests/mv644.test.js - 6.45: taps answer on a phone.
  *  1. every control that has to answer a tap declares touch-action: manipulation
  *  2. the top bar, view bar, drawer rows and tab bar do not start a text selection
  *  3. the sheet is linked last, so nothing older wins over it
  *  4. pinch zoom is not taken away
- * plus the 6.44 version sync. */
+ * plus the 6.45 version sync. */
 'use strict';
 var fs = require('fs'), path = require('path');
 var root = path.join(__dirname, '..');
@@ -32,7 +32,8 @@ check('2. a tap cannot start a selection on the chrome', function () {
 
 check('3. the sheet is linked last', function () {
   var order = (html.match(/href="(css\/[^"]+)"/g) || []).map(function (h) { return h.replace(/^href="/, '').replace(/"$/, ''); });
-  assert(order[order.length - 1] === 'css/touch-6-44.css', 'touch-6-44.css is the last stylesheet, found ' + order[order.length - 1]);
+  assert(order[order.length - 1] === 'css/kits-6-45.css', 'kits-6-45.css is the last stylesheet, found ' + order[order.length - 1]);
+  assert(order.indexOf('css/touch-6-44.css') > order.indexOf('css/glass-6-42.css'), 'touch-6-44.css still comes after the glass sheet');
 });
 
 check('4. pinch zoom is still allowed', function () {
@@ -42,18 +43,18 @@ check('4. pinch zoom is still allowed', function () {
 
 check('5. version sync', function () {
   var v = JSON.parse(rd('version.json'));
-  assert(v.version === '6.44', 'version.json');
-  assert(v.history[0].version === '6.44', 'history carries it first');
-  assert(v.history[1].version === '6.43', 'and 6.43 stays behind it');
-  assert(/touch/.test(v.notes[0]), 'the note says what changed');
-  assert(rd('js/app.js').indexOf("var APP_VERSION = '6.44'") > 0, 'APP_VERSION');
-  assert(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.44'") > 0, 'sw.js VERSION');
-  assert(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.44') === 0, 'README title');
-  assert(rd('README.md').indexOf('## New in 6.44') > 0, 'README release notes');
+  assert(v.version === '6.45', 'version.json');
+  assert(v.history[0].version === '6.45', 'history carries it first');
+  assert(v.history[1].version === '6.44', 'and 6.44 stays behind it');
+  assert(/Home layout/.test(v.notes[0]), 'the note says what changed');
+  assert(rd('js/app.js').indexOf("var APP_VERSION = '6.45'") > 0, 'APP_VERSION');
+  assert(rd('sw.js').indexOf("var VERSION = 'b2-web-v6.45'") > 0, 'sw.js VERSION');
+  assert(rd('README.md').indexOf('# MarketPulse Pro (web app) v6.45') === 0, 'README title');
+  assert(rd('README.md').indexOf('## New in 6.45') > 0, 'README release notes');
   var g = rd('UPLOAD-GUIDE.txt');
-  assert(g.indexOf('MarketPulse Pro 6.44') === 0, 'UPLOAD-GUIDE header');
-  assert(g.indexOf('"version": "6.44"') > 0, 'UPLOAD-GUIDE version line');
+  assert(g.indexOf('MarketPulse Pro 6.45') === 0, 'UPLOAD-GUIDE header');
+  assert(g.indexOf('"version": "6.45"') > 0, 'UPLOAD-GUIDE version line');
 });
 
 if (fails) { console.log('\n' + fails + ' check(s) failed'); process.exit(1); }
-console.log('\nall 6.44 checks passed');
+console.log('\nall 6.45 checks passed');

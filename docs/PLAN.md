@@ -3,6 +3,7 @@
 ## Recent releases
 | Version | Highlights |
 |---|---|
+| **6.45** | The app-name banner ("Assets Pie" with the dial) is the first block on Home again: the Cyber Glass family gave every block `order: 10` and left the banner there, so it sat below the reminders card near the bottom of Home. Home layout is a setting of its own - Dial (round day P&L / NIFTY 50 gauge), Card (big Today P&L card) or Grid (tiles) - first on Settings and on the Theme page, saved on the device, not moveable by a colour theme. Three round-gauge themes join the Ice Dial family: Midnight Dial, Rose Dial, Emerald Dial. Cyber Glass stays the default theme, Card the default layout. The sw.js precache list gains the five sheets it was missing (kits-6-42, fix-6-42, glass-6-42, touch-6-44, kits-6-45). No identifier changed. |
 | **6.44** | Touch: the menu, Compact/Detail, drawer rows and tab bar declare touch-action: manipulation and stop starting a text selection, so a tap answers on a phone the way it answers to a mouse. Pinch zoom kept. No layout, colour or data change; no identifier changed. |
 | **6.40** | Drawer labels fit at phone width; the side-panel star is replaced by a plain handle; the dial ring glows instead of spinning. No identifier changed. |
 | **6.39** | Display rename to MarketPulse Pro in the new `marketpulse-pro` repository; every saved-data, encryption and sync identifier unchanged; personal test fixtures replaced with made-up ones. |

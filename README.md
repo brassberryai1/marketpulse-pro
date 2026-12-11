@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.72
+# MarketPulse Pro (web app) v6.73
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.73
+
+6.73 fixes the scan that did nothing. **The policy** (`index.html`): since 6.36 the Content-Security-Policy carried `script-src 'self' https://accounts.google.com` with no `'wasm-unsafe-eval'`, and Chrome refuses to compile WebAssembly under that. Tesseract is WebAssembly, so its worker never started and `createWorker()` never settled: no progress, no error, no sheet - on the FD receipt scan and the PAN / Aadhaar scan alike. The policy now allows WebAssembly and still forbids `'unsafe-eval'` and `'unsafe-inline'`. **A timeout** (`ocrTimeout()` in `js/app/fdscan.js`): a worker that has not started in 20 s, or recognition that stops responding, now fails with a sentence instead of hanging, and the worker is dropped so the next scan starts a fresh one. **Plain words** (`ocrErrText()`): a blocked engine, a stall and a failed download each say what happened, in both scan paths. **A cache that cannot fail a request** (`sw.js`): the engine cache is read, never written, on a request, and a cache error falls through to the network. Tests: `tests/mv673.test.js`.
 
 ## New in 6.72
 

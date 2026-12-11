@@ -197,7 +197,8 @@ function scanIdCard(pid, file, retry) {
     // 6.70: a scan that could not run says so on screen, in a sheet he can read and act on, instead of a toast
     // that disappears while the photo is still on screen
     openSheet('Scanner', body => {
-      body.innerHTML = '<div class="card warn-t" role="alert"><b>The scanner could not read this card</b><div class="hint">' + esc(String((e && e.message) || e || 'unknown error')) + '. Nothing has been filled in and nothing has been saved.</div></div>'
+      const why = (typeof ocrErrText === 'function') ? ocrErrText(e) : String((e && e.message) || e || 'unknown error');
+      body.innerHTML = '<div class="card warn-t" role="alert"><b>The scanner could not read this card</b><div class="hint">' + esc(why) + '. Nothing has been filled in and nothing has been saved.</div></div>'
         + '<div class="hint mt">A sharper photo in good light, with the card flat and both sides in frame, reads best. The scanner needs the internet the first time it runs on a device; after that it works offline.</div>'
         + '<div class="row gap mt"><button class="btn grow" type="button" id="scRetry">Try another photo</button><button class="btn ghost grow" type="button" id="scDoc">Only save the card</button></div>';
       const rb = $('#scRetry', body); if (rb) rb.onclick = () => { closeTop(); setTimeout(() => { if (retry) retry(); }, 220); };

@@ -73,8 +73,30 @@ function imageToCanvas(file, maxW) {
     img.src = url;
   });
 }
+// 6.73: a scan that never settles used to leave the screen doing nothing at all - no progress, no sheet, no message.
+// The worker is a WebAssembly program, and until 6.73 the app's own Content-Security-Policy blocked WebAssembly, so the
+// worker never started and its promise never settled. The policy is fixed; this timeout is the belt to that braces, so
+// any future stall ends in a sheet instead of silence.
+function ocrTimeout(p, ms, msg) {
+  return new Promise(function (res, rej) {
+    const t = setTimeout(function () { const e = new Error(msg); e.kind = 'timeout'; rej(e); }, ms);
+    p.then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); });
+  });
+}
+function ocrErrText(e) {
+  const m = String((e && e.message) || e || '');
+  if (/WebAssembly|CompileError|wasm/i.test(m)) return 'The scanner engine could not start in this browser: WebAssembly was blocked';
+  if (/Could not load the scanner|script load failed/i.test(m)) return 'The scanner could not be downloaded. Check the connection and try again';
+  if (/did not start/i.test(m)) return 'The scanner did not start within 20 seconds';
+  if (/stopped responding/i.test(m)) return 'The scanner stopped responding';
+  return m || 'unknown error';
+}
 function ocrCanvas(c, onProg) {
-  return getOcrWorker().then(w => { ocrProg = onProg; return w.recognize(c); }).then(r => { ocrProg = null; return (r && r.data && r.data.text) || ''; });
+  return ocrTimeout(getOcrWorker(), 20000, 'The scanner did not start').then(w => {
+    ocrProg = onProg;
+    return ocrTimeout(w.recognize(c), 120000, 'The scanner stopped responding');
+  }).then(r => { ocrProg = null; return (r && r.data && r.data.text) || ''; })
+    .catch(e => { ocrProg = null; ocrWorker = null; throw e; });
 }
 function pdfToCanvases(file, maxPages, scale) { return need('pdfjs').then(() => { return pdfToCanvases0(file, maxPages, scale); }); } function pdfToCanvases0(file, maxPages, scale) {
   const lib = window.pdfjsLib; if (!lib) return Promise.reject(new Error('PDF reader not loaded'));
@@ -277,7 +299,7 @@ function bindFdScan(body, h, st) {
       // 2.8.2: the holder name on the receipt picks the person (fuzzy, OCR slips tolerated); unsure -> ask
       if (r.holder) { setV('f_holder', r.holder); if (st.matchHolder) st.matchHolder(r.holder, true); }
       drawDocs();
-    }).catch(e => { out.textContent = `⚠️ ${e.message} · the file will still be saved with the FD.`; drawDocs(); });
+    }).catch(e => { out.textContent = `⚠️ ${(typeof ocrErrText === 'function' ? ocrErrText(e) : e.message)} · the file will still be saved with the FD.`; drawDocs(); });
   }
   function drawDocs() {
     const box = $('#fd_docs', body); if (!box) return;

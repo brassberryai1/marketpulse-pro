@@ -373,3 +373,6 @@ body.layout-led.on-home .tb-titles { display: none; }
   body.layout-led .led-pill { min-width: 78px; }
   body.layout-led .led-pill .led-knob { width: 24px; height: 24px; }
 }
+
+/* 6.57: no floating + on Home in this layout (it sat on top of the Portfolio Breakdown rows). Every other screen and every other layout keeps it. */
+body.layout-led.on-home .gfab { display: none !important; }

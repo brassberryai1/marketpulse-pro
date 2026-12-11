@@ -88,10 +88,11 @@
  * 4.04: import fix only (js/app/import.js).
  * 4.03: Delete all data moved into Privacy, backup & restore (no new files). */
 var VERSION = 'b2-web-v6.76';
-VERSION += '-fix1'; // 2026-12-11 hotfix: sign-in keep-device option; new cache name so phones fetch the changed file
+VERSION += '-fix2'; // faster open: big on-demand libs no longer precached (cached on first use)
+// earlier: -fix1 // 2026-12-11 hotfix: sign-in keep-device option; new cache name so phones fetch the changed file
 var SHELL = [
   './', 'index.html', 'manifest.webmanifest',
-  'css/app.css', 'css/themes2.css', 'css/kits-2-18.css', 'css/kits-3-15.css', 'css/kits-3-16.css', 'css/kits-4-02.css', 'css/ui3d.css', 'css/softglass.css', 'css/kits-4-21.css', 'css/kits-6-01.css', 'css/kits-6-10.css', 'css/kits-6-24.css', 'css/layout-dial.css', 'css/kits-6-37.css', 'css/kits-6-42.css', 'css/fix-6-42.css', 'css/glass-6-42.css', 'css/touch-6-44.css', 'css/kits-6-45.css', 'css/kits-6-47-sculpted.css', 'css/dial-detail-6-48.css', 'js/app/alerts.js', 'js/health.js', 'js/app/plus.js', 'js/v5.js', 'js/app/v5.js', 'js/app/cover.js', 'img/cover-thumb-orig.webp', 'img/cover-thumb-v1.webp', 'img/cover-thumb-v2.webp', 'img/cover-thumb-r1.webp', 'img/cover-thumb-m1.webp', 'img/cover-thumb-m2.webp', 'img/cover-thumb-m3.webp', 'img/bg-thumb-1.webp', 'img/bg-thumb-2.webp', 'img/bg-thumb-3.webp', 'js/market.js', 'js/commodities.js', 'js/mflist.js', 'data/mf-schemes.json', 'data/mf-cats.json', 'js/barstore.js', 'js/mfrating.js', 'js/scans.js', 'js/app/scans.js',
+  'css/app.css', 'css/themes2.css', 'css/kits-2-18.css', 'css/kits-3-15.css', 'css/kits-3-16.css', 'css/kits-4-02.css', 'css/ui3d.css', 'css/softglass.css', 'css/kits-4-21.css', 'css/kits-6-01.css', 'css/kits-6-10.css', 'css/kits-6-24.css', 'css/layout-dial.css', 'css/kits-6-37.css', 'css/kits-6-42.css', 'css/fix-6-42.css', 'css/glass-6-42.css', 'css/touch-6-44.css', 'css/kits-6-45.css', 'css/kits-6-47-sculpted.css', 'css/dial-detail-6-48.css', 'js/app/alerts.js', 'js/health.js', 'js/app/plus.js', 'js/v5.js', 'js/app/v5.js', 'js/app/cover.js', 'img/cover-thumb-orig.webp', 'img/cover-thumb-v1.webp', 'img/cover-thumb-v2.webp', 'img/cover-thumb-r1.webp', 'img/cover-thumb-m1.webp', 'img/cover-thumb-m2.webp', 'img/cover-thumb-m3.webp', 'img/bg-thumb-1.webp', 'img/bg-thumb-2.webp', 'img/bg-thumb-3.webp', 'js/market.js', 'js/commodities.js', 'js/mflist.js', 'data/mf-cats.json', 'js/barstore.js', 'js/mfrating.js', 'js/scans.js', 'js/app/scans.js',
   'js/boot-pre.js', 'js/boot-cover.js', 'js/config.js', 'js/holidays.js', 'js/mfcodes.js', 'js/isinmap.js', 'js/recordcheck.js', 'js/bsemap.js', 'js/stocklist.js', 'data/stock-list.json', 'js/core.js', 'js/vault.js', 'js/secure.js', 'js/account.js', 'js/gdrive.js', 'js/sectors.js', 'js/analytics.js', 'js/pdfdocs.js', 'js/net.js', 'js/livedata.js', 'js/charts.js', 'js/fdparse.js', 'js/fdocr.js', 'js/fdgroup.js', 'js/gsearch.js', 'js/stockanalysis.js', 'js/signals.js', 'js/themeopts.js', 'js/herochart.js', 'js/datacheck.js', 'js/foldtree.js', 'js/appname.js', 'js/app.js',
   // 3.13: start-up part of the app (index.html), then the parts js/app/lazy.js loads on first use
   'js/app/lazy.js', 'js/app/symalias.js', 'js/app/prices.js', 'js/app/upstox.js', 'js/app/shell.js', 'js/app/common.js', 'js/app/sheets.js', 'js/app/holdings.js', 'js/app/home.js', 'js/app/dial.js', 'js/app/folders.js', 'js/app/recordfix.js', 'js/app/lock.js', 'js/app/reminders.js', 'js/app/nav.js', 'js/app/account.js', 'js/app/mfcodes.js', 'js/app/boot.js',
@@ -104,9 +105,7 @@ var SHELL = [
   'css/fonts/mukta-latin-400.woff2', 'css/fonts/mukta-latin-600.woff2', 'css/fonts/mukta-latin-700.woff2',
   'css/fonts/mukta-devanagari-400.woff2', 'css/fonts/mukta-devanagari-600.woff2', 'css/fonts/mukta-devanagari-700.woff2',
   'css/fonts/notosansdevanagari-latin-var.woff2', 'css/fonts/notosansdevanagari-devanagari-var.woff2',
-  'css/fonts/rajdhani-latin-500.woff2', 'css/fonts/rajdhani-latin-600.woff2', 'css/fonts/jost-latin-var.woff2',
-  'lib/xlsx.full.min.js', 'lib/pdf.min.js', 'lib/pdf.worker.min.js',
-  'lib/jspdf.umd.min.js', 'lib/jspdf.plugin.autotable.min.js', 'lib/pdf-fonts.js',
+  'css/fonts/rajdhani-latin-500.woff2', 'css/fonts/rajdhani-latin-600.woff2', 'css/fonts/jost-latin-var.woff2', 'lib/jspdf.plugin.autotable.min.js', 'lib/pdf-fonts.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png',
   'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'img/market-hero.svg', 'img/cover-bull-bear-2.webp', 'img/cover-bull-bear-wide.webp'
 ];

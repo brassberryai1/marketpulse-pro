@@ -701,13 +701,6 @@ body.layout-led .led-pal:active { transform: translateY(1px); }
 /* ================= 6.64: the seven sculpted 3D dials behind one Theme Plus entry =================
    Same shape as the hardware entries: one tile in the Theme Plus grid, opening a chooser of seven.
    The tile shows a dial arc rather than an LED slit, so it does not read as another hardware kit. */
-.thp-grid.thp-grid-sc { grid-template-columns: 1fr; margin-top: 10px; }
-.sc-ring {
-  width: 18px; height: 18px; border-radius: 50%; display: inline-block; flex: 0 0 auto;
-  background: conic-gradient(var(--sc, #7B7E85) 0 78%, rgba(255, 255, 255, .16) 78% 100%);
-  box-shadow: 0 0 8px var(--sc, #7B7E85), inset 0 0 0 3px rgba(0, 0, 0, .5);
-}
-.hwp-cap i.sc-ring { width: 22px; height: 22px; box-shadow: 0 0 8px var(--sc, #7B7E85), inset 0 0 0 4px rgba(0, 0, 0, .5); }
 
 /* ================= 6.65: the breakdown lists every class, and each row opens that class =================
    The panel's breakdown is the whole portfolio, so a class filter on the dial no longer shrinks it to one row,
@@ -732,3 +725,31 @@ body.layout-led .led-row.in-view .led-dot { box-shadow: 0 0 10px var(--led-glow)
 .ledcls-rows b small { display: block; font-size: 11.5px; font-weight: 800; margin-top: 1px; }
 .ledcls-rows b small.up { color: var(--gain); }
 .ledcls-rows b small.dn { color: var(--loss); }
+
+/* ================= 6.66: the sculpted dials get their own Theme Plus group =================
+   Same treatment as the hardware pair: one tile with a colour slit, the seven choices inside the sheet, numbered
+   and each with its own colour dot. Nothing here changes any of the seven themes' own styling. */
+.hwp-cap i.sc-dot {
+  flex: 0 0 auto; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--sc, #7B7E85);
+  box-shadow: 0 0 8px var(--sc, #7B7E85), inset 0 0 0 2px rgba(0, 0, 0, .35);
+}
+
+/* ================= 6.66: one colour sheet for both groups =================
+   His reference row: a small colour dot, the name in bold, and what tapping does on the same line. No pill, no card,
+   no shadow, no numbering - the rows sit straight on the sheet background and are separated by space. */
+.pal-rows { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+.pal-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 13px 2px;
+  border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+}
+.pal-row:active { opacity: .72; }
+.pal-dot {
+  flex: 0 0 auto; width: 11px; height: 11px; border-radius: 50%;
+  background: var(--pal, #7B7E85);
+  box-shadow: 0 0 7px var(--pal, transparent);
+}
+.pal-row b { font-size: 14px; font-weight: 800; }
+.pal-row small { font-size: 11.5px; font-weight: 700; opacity: .55; margin-left: 4px; }
+.pal-row.on small { opacity: 1; color: var(--pal, var(--accent)); }

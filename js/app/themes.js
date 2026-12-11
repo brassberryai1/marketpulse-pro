@@ -72,7 +72,7 @@ function themesPickerHtml() {
   // 6.60: the ten hardware tiles fold into two Theme Plus entries; each one opens the five colours from his source
   // 6.64: the seven sculpted 3D dials fold into a third entry the same way, with a chooser of seven
   const rest = nw.filter(k => { return !/^hw/.test(k[0]) && !isScTheme(k[0]); });
-  return blockHtml('themplus', '✦ Theme Plus', hwPlusHtml(cur) + scPlusHtml(cur), 'Two hardware layouts, five colours each, and the seven sculpted 3D dials. Tap one to choose its colour.') +
+  return blockHtml('themplus', '✦ Theme Plus', hwPlusGroupHtml(cur), 'Two hardware layouts, five colours each, and the seven sculpted 3D dials. Tap one to choose its colour.') +
     (rest.length ? blockHtml('newthemes', '✨ New themes', grid(rest), rest.length + ' themes from the last rounds') : '') +
     blockHtml('oldthemes', 'Older themes', grid(old), old.length + ' themes, Default first');
 }
@@ -91,14 +91,24 @@ function hwPlusHtml(cur) {
   };
   return '<div class="thp-grid thp-grid-hw">' + entry('led', 'Hardware LED') + entry('mixed', 'Hardware Mixed') + '</div>';
 }
+// 6.66: one grid for the three Theme Plus entries, so the dials group looks and behaves like the hardware pair
+function hwPlusGroupHtml(cur) {
+  return hwPlusHtml(cur).replace('</div>', '') + scPlusHtml(cur) + '</div>';
+}
+// 6.66: one row style for both colour sheets - dot, name, and what tapping does - so the dials sheet and the
+// hardware sheet are the same sheet with different lists.
+function palRowsHtml(list, cur, attr) {
+  return '<div class="pal-rows">' + list.map(p => {
+    const on = (cur === p[0]);
+    return '<button type="button" class="pal-row' + (on ? ' on' : '') + '" data-' + attr + '="' + p[0] + '" style="--pal:' + p[2] + '" aria-pressed="' + on + '">' +
+      '<i class="pal-dot" aria-hidden="true"></i><b>' + esc(p[1]) + '</b><small>' + (on ? 'In use' : 'Tap to use') + '</small></button>';
+  }).join('') + '</div>';
+}
 function openHwPaletteSheet(kind, root) {
   const label = kind === 'mixed' ? 'Hardware Mixed' : 'Hardware LED';
   openSheet('Colour for ' + label, body => {
-    body.innerHTML = '<p class="hint">Same layout, five colours. The one in use is marked.</p><div class="hwp-grid">' + HW_PALETTES.map(p => {
-      const id = p[0] + (kind === 'mixed' ? 'mixed' : '');
-      const on = (S.settings.theme || '') === id;
-      return '<button type="button" class="hwp-cap' + (on ? ' on' : '') + '" data-hwpal="' + id + '" style="--hwled:' + p[2] + '" aria-pressed="' + on + '"><i class="hwp-slit"></i><b>' + esc(p[1]) + '</b><small>' + (on ? 'In use' : 'Tap to use') + '</small></button>';
-    }).join('') + '</div>';
+    const list = HW_PALETTES.map(p => { return [p[0] + (kind === 'mixed' ? 'mixed' : ''), p[1], p[2]]; });
+    body.innerHTML = '<p class="hint">Same layout, five colours. The one in use is marked.</p>' + palRowsHtml(list, S.settings.theme || '', 'hwpal');
     $$('[data-hwpal]', body).forEach(b => {
       b.onclick = () => { setThemeChoice(b.getAttribute('data-hwpal'), root || document); try { closeTop(); } catch (e) { } };
     });
@@ -106,21 +116,19 @@ function openHwPaletteSheet(kind, root) {
 }
 // ================= 6.64: Theme Plus = the seven sculpted 3D dials behind one entry =================
 // Same treatment as the hardware pair: one tile, one chooser, and the seven ids underneath untouched.
-var SC_PALETTES = [['embersolar', 'Ember Solar Dial', '#FFCB3B'], ['kyotomatcha', 'Kyoto Matcha & Lacquer', '#5A7D57'], ['graphitelime', 'Graphite Lime Dial', '#C6FF00'], ['midnightemerald', 'Midnight Emerald Dial', '#D4AF37'], ['royalplum', 'Royal Plum Dial', '#F8D299'], ['satrana', 'Satrana Emerald & Brass', '#C49A5B'], ['olivecitron', 'Olive Citron & Charcoal Stone', '#C9C555']];
+var SC_PALETTES = [['embersolar', 'Ember Solar', '#FFCB3B'], ['kyotomatcha', 'Kyoto Matcha', '#A3C99F'], ['graphitelime', 'Graphite Lime', '#C6FF00'], ['midnightemerald', 'Midnight Emerald', '#D4AF37'], ['royalplum', 'Royal Plum', '#F8D299'], ['satrana', 'Satrana Emerald', '#C49A5B'], ['olivecitron', 'Olive Citron', '#C9C555']];
 function scPaletteOf(id) { return SC_PALETTES.filter(p => { return p[0] === id; })[0] || null; }
 function isScTheme(id) { return !!scPaletteOf(id || ''); }
+// 6.66: the sculpted dials get their own group, built the same way as the hardware one: one tile, the choice inside
 function scPlusHtml(cur) {
   const pal = scPaletteOf(cur);
-  return '<div class="thp-grid thp-grid-hw thp-grid-sc"><button type="button" class="thp thp-hw thp-sc' + (pal ? ' on' : '') + '" data-tpsc="sculpted" aria-pressed="' + !!pal + '">' +
-    '<span class="sc-ring" style="--sc:' + (pal ? pal[2] : '#7B7E85') + '"></span>' +
-    '<b>Sculpted 3D Dial' + (pal ? ' \u2713' : '') + '</b><small>' + (pal ? esc(pal[1]) : 'Seven colours to choose from') + '</small></button></div>';
+  return '<button type="button" class="thp thp-hw' + (pal ? ' on' : '') + '" data-tpsc="sculpted" aria-pressed="' + !!pal + '">' +
+    '<span class="hw-slit" style="--hwled:' + (pal ? pal[2] : '#7B7E85') + '"></span>' +
+    '<b>Sculpted 3D Dial' + (pal ? ' \u2713' : '') + '</b><small>' + (pal ? esc(pal[1]) : 'Seven colours to choose from') + '</small></button>';
 }
 function openScPaletteSheet(root) {
   openSheet('Colour for Sculpted 3D Dial', body => {
-    body.innerHTML = '<p class="hint">Same layout, seven sculpted dials. The one in use is marked.</p><div class="hwp-grid">' + SC_PALETTES.map(p => {
-      const on = (S.settings.theme || '') === p[0];
-      return '<button type="button" class="hwp-cap' + (on ? ' on' : '') + '" data-scpal="' + p[0] + '" style="--sc:' + p[2] + '" aria-pressed="' + on + '"><i class="sc-ring"></i><b>' + esc(p[1]) + '</b><small>' + (on ? 'In use' : 'Tap to use') + '</small></button>';
-    }).join('') + '</div>';
+    body.innerHTML = '<p class="hint">Same layout, seven colours. The one in use is marked.</p>' + palRowsHtml(SC_PALETTES, S.settings.theme || '', 'scpal');
     $$('[data-scpal]', body).forEach(b => {
       b.onclick = () => { setThemeChoice(b.getAttribute('data-scpal'), root || document); try { closeTop(); } catch (e) { } };
     });
@@ -218,7 +226,7 @@ function setThemeChoice(v, root) {
     const swEl = $('.th-sw', root);if (swEl) swEl.style.background = `linear-gradient(135deg,${ti[4][1]},${ti[4][2]})`;
     // 6.64: the Theme Plus entries carry the colour in use, so they have to follow the choice too, not just the tiles
     const plusBox = $('[data-blk="themplus"] .blk-b', root);
-    if (plusBox && typeof hwPlusHtml === 'function') { plusBox.innerHTML = hwPlusHtml(v) + scPlusHtml(v); bindThemesPicker(plusBox); }
+    if (plusBox && typeof hwPlusHtml === 'function') { plusBox.innerHTML = hwPlusGroupHtml(v); bindThemesPicker(plusBox); }
   }
   toast((v === 'auto' ? 'Default' : themeInfo(v)[1]) + ' theme');
 }
@@ -226,6 +234,7 @@ function bindThemesPicker(root) {
   $$('[data-thk]', root).forEach(b => { b.onclick = () => { setThemeChoice(b.getAttribute('data-thk'), root); }; });
   $$('[data-tphw]', root).forEach(b => { b.onclick = () => openHwPaletteSheet(b.getAttribute('data-tphw'), root); });
   $$('[data-tpsc]', root).forEach(b => { b.onclick = () => openScPaletteSheet(root); });
+  $$('[data-scpal]', root).forEach(b => { b.onclick = () => setThemeChoice(b.getAttribute('data-scpal'), root); });
 }
 function menuColorPickerHtml() {
   const cur = menuColorMode();

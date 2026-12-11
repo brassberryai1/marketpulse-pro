@@ -8,11 +8,14 @@
  * Strictly ZERO glass / ZERO backdrop-filter / ZERO translucency. Works 100% offline.
  */
 
+/* 6.66: the seven palettes were already this canvas's; the only values that differed were three loss colours,
+   now taken from the canvas so every theme matches its own source exactly. */
+
 /* ---------------- 1. Ember Solar Dial (Reference) ---------------- */
 html[data-theme="embersolar"] {
   --bg: #292C36; --bg-well: #1D2028; --card: #353946; --card2: #3F4454; --track: #4A4F5E;
   --text: #F3F4F7; --muted: #AFB4C0; --line: #1E2129;
-  --accent: #FFCB3B; --accent2: #EF3F3E; --gain: #7FD79B; --loss: #EF3F3E; --warn: #FFCB3B;
+  --accent: #FFCB3B; --accent2: #EF3F3E; --gain: #7FD79B; --loss: #FF7A79; --warn: #FFCB3B;
   --radius: 20px; --nf-btnr: 999px;
   --shadow: 0 16px 32px rgba(0, 0, 0, .52), inset 0 1px 1px rgba(255, 255, 255, .09);
   --orb-shadow: 0 10px 18px rgba(0, 0, 0, .55), -2px -2px 6px rgba(255, 255, 255, .05), inset 0 1.5px 1px rgba(255, 255, 255, .14);
@@ -24,7 +27,7 @@ html[data-theme="embersolar"] {
 html[data-theme="kyotomatcha"] {
   --bg: #252622; --bg-well: #1A1B18; --card: #30332D; --card2: #3A3E36; --track: #464B41;
   --text: #F0EDE5; --muted: #B6B5AA; --line: #1B1C19;
-  --accent: #A3C99F; --accent2: #B8332A; --gain: #A3C99F; --loss: #E06860; --warn: #E0D6BF;
+  --accent: #A3C99F; --accent2: #B8332A; --gain: #A3C99F; --loss: #EB7D76; --warn: #E0D6BF;
   --radius: 20px; --nf-btnr: 999px;
   --shadow: 0 16px 32px rgba(0, 0, 0, .54), inset 0 1px 1px rgba(255, 255, 255, .08);
   --orb-shadow: 0 10px 18px rgba(0, 0, 0, .56), -2px -2px 6px rgba(255, 255, 255, .05), inset 0 1.5px 1px rgba(255, 255, 255, .13);
@@ -36,7 +39,7 @@ html[data-theme="kyotomatcha"] {
 html[data-theme="graphitelime"] {
   --bg: #1E2022; --bg-well: #141618; --card: #2C3035; --card2: #363B41; --track: #434952;
   --text: #F4F6F8; --muted: #A9AEB5; --line: #151719;
-  --accent: #C6FF00; --accent2: #FF5722; --gain: #C6FF00; --loss: #FF6E40; --warn: #FF5722;
+  --accent: #C6FF00; --accent2: #FF5722; --gain: #C6FF00; --loss: #FF784E; --warn: #FF5722;
   --radius: 20px; --nf-btnr: 999px;
   --shadow: 0 16px 32px rgba(0, 0, 0, .58), inset 0 1px 1px rgba(255, 255, 255, .08);
   --orb-shadow: 0 10px 18px rgba(0, 0, 0, .60), -2px -2px 6px rgba(255, 255, 255, .05), inset 0 1.5px 1px rgba(255, 255, 255, .13);

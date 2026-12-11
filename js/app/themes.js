@@ -36,6 +36,12 @@ var THEME_KITS = [['auto', 'Default', 'Classic look, light or dark with your pho
   ['midnightdial', 'Midnight Dial (dark)', 'Near-black navy page, blue ring, deep navy gauge with big green / red numbers'],
   ['rosedial', 'Rose Dial (light)', 'Blush page, deep rose gauge with cream numbers, soft neumorphic cards'],
   ['emeralddial', 'Emerald Dial (dark)', 'Deep green page, mint ring, forest gauge with big green / red numbers'],
+  // 6.54: the five Hardware Matte LED kits join the picker (6.51 styled them, but THEME_KITS never listed them)
+  ['hwgunmetal', 'Gunmetal Amber LED', 'Hardware matte: anodized gunmetal chassis, carved wells, amber LED slits'],
+  ['hwcarboncyan', 'Carbon Cyan LED', 'Hardware matte: carbon chassis, deep recessed wells, cyan LED slits'],
+  ['hwtitanium', 'Titanium Emerald LED', 'Hardware matte: titanium chassis, machined caps, emerald LED slits'],
+  ['hwobsidian', 'Obsidian Crimson LED', 'Hardware matte: obsidian chassis, carved sockets, crimson LED slits'],
+  ['hwbronze', 'Bronze Warm Gold LED', 'Hardware matte: bronze chassis, warm machined caps, gold LED slits'],
   // 6.48: the seven sculpted 3D dials from his own sheet, and the two reverse-colour variants of them
   ['embersolar', 'Ember Solar Dial', 'Sculpted 3D dial: matte charcoal base, raised plates, gold-to-red carved arc'],
   ['kyotomatcha', 'Kyoto Matcha & Lacquer', 'Sculpted 3D dial: deep matcha base, sage-to-lacquer arc, cream ink'],

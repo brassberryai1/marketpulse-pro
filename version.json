@@ -1,11 +1,18 @@
 {
-  "version": "6.53",
+  "version": "6.54",
   "notes": [
+    "6.54 lists the five Hardware Matte LED themes in the theme picker: the New group now shows all twelve cards its caption names, and Gunmetal Amber LED, Carbon Cyan LED, Titanium Emerald LED, Obsidian Crimson LED and Bronze Warm Gold LED can be selected again.",
     "6.53 fixes Reports under the Viewing filter: the Top gainers card now names the scope (mutual fund gainers when funds are selected, and one \"nothing to rank here\" card with a Show all assets button for FDs, SGBs and Bonds instead of a stocks message), and the status line counts stocks, funds and folders from the rows in view, with the count noun following the view (1 FD, 2 FDs, 1 bond, 1 SGB) and singular/plural wording throughout.",
-    "6.52 speeds up price refresh and fixes Reports under Mutual funds filter: tighter 14s/10s timeouts, higher safe concurrency, instant Upstox render, no 0/N stuck progress bar or retry storm on unpriced symbols, parallel MF SIP/NAV fetches, and Mutual Fund Top Gainers / Losers & Biggest Holdings in Reports.",
-    "6.51 adds 5 Hardware Matte + Glowing LED Slit themes (Gunmetal Amber LED, Carbon Cyan LED, Titanium Emerald LED, Obsidian Crimson LED, Bronze Warm Gold LED) featuring anodized matte chassis, deep carved recessed button sockets, raised machined caps, glowing LED indicator slits on active tabs/orbs/toggles, and a carved rotary dial knob \u2014 strictly zero glass."
+    "6.52 speeds up price refresh and fixes Reports under Mutual funds filter: tighter 14s/10s timeouts, higher safe concurrency, instant Upstox render, no 0/N stuck progress bar or retry storm on unpriced symbols, parallel MF SIP/NAV fetches, and Mutual Fund Top Gainers / Losers & Biggest Holdings in Reports."
   ],
   "history": [
+    {
+      "version": "6.54",
+      "date": "2026-12-11",
+      "notes": [
+        "6.54 lists the five Hardware Matte LED themes in the theme picker: the New group now shows all twelve cards its caption names, and Gunmetal Amber LED, Carbon Cyan LED, Titanium Emerald LED, Obsidian Crimson LED and Bronze Warm Gold LED can be selected again."
+      ]
+    },
     {
       "version": "6.53",
       "date": "2026-12-11",

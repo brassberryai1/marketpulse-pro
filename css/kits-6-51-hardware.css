@@ -450,3 +450,170 @@ body.layout-led .led-row:first-child { border-top: 0; padding-top: 11px; }
 body.layout-led .led-dot { width: 9px; height: 9px; box-shadow: 0 0 8px var(--led-glow), 0 0 14px var(--led-halo); }
 body.layout-led .led-row-mid b { font-size: 13.5px; }
 body.layout-led .led-row-val b { font-size: 13.5px; }
+
+/* ================= 6.59: the Assets Pie source applied to the LED panel (his Canvas file) =================
+   Chassis radial gradient + 3px grain, deep carved dial well with one arc and a machined cap inside,
+   two rocker toggles with the LED slit in the thumb, class buttons in sockets, recessed slider, metric stack.
+   Zero glass: no blur, no translucency anywhere. */
+body.layout-led .led-panel {
+  position: relative; border-radius: 22px; border: 0;
+  background: radial-gradient(circle at 50% 0%, var(--chassis-hi) 0%, var(--chassis, var(--card)) 48%, var(--chassis-lo) 100%);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, .62), inset 0 1.5px 1px rgba(255, 255, 255, .14);
+}
+body.layout-led .led-panel::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0; opacity: .055;
+  background-image: radial-gradient(rgba(255, 255, 255, .8) .5px, transparent .5px); background-size: 3px 3px;
+}
+body.layout-led .led-panel > * { position: relative; z-index: 1; }
+body.layout-led .led-name { font-size: 16px; font-weight: 900; letter-spacing: .01em; }
+body.layout-led .led-sub { font-size: 10.5px; font-weight: 700; opacity: .8; }
+body.layout-led .led-refresh {
+  width: 38px; height: 38px; border-radius: 50%; border: 0; color: var(--text); font-size: 13px; font-weight: 900;
+  background: linear-gradient(180deg, var(--cap-top) 0%, var(--cap-bot) 100%);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, .7), inset 0 1px 1px rgba(255, 255, 255, .22), 0 0 0 3px var(--well);
+}
+
+/* the two rocker toggles */
+body.layout-led .led-ctl { width: 100%; gap: 5px; }
+body.layout-led .led-lbl { font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; opacity: .75; }
+body.layout-led .led-state { font-size: 9.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; opacity: .7; }
+body.layout-led .led-pill {
+  position: relative; display: flex; align-items: center; justify-content: space-between;
+  width: 100%; min-width: 0; height: 50px; padding: 5px; border: 0; border-radius: 999px;
+  background: linear-gradient(180deg, var(--well) 0%, var(--well-mid) 100%);
+  box-shadow: inset 0 4px 10px rgba(0, 0, 0, .88), 0 1px 0 rgba(255, 255, 255, .13);
+}
+body.layout-led .led-pill .led-on, body.layout-led .led-pill .led-off {
+  font-size: 11.5px; font-weight: 900; letter-spacing: .06em; padding: 0 11px; z-index: 1;
+}
+body.layout-led .led-pill.on .led-on { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+body.layout-led .led-pill.on .led-off { color: transparent; }
+body.layout-led .led-pill:not(.on) .led-on { color: transparent; }
+body.layout-led .led-pill:not(.on) .led-off { color: var(--muted); }
+body.layout-led .led-pill .led-knob {
+  position: absolute; top: 5px; left: 5px; width: calc(54% - 5px); height: 40px; border-radius: 999px;
+  display: grid; place-items: center; z-index: 2;
+  background: linear-gradient(180deg, var(--cap-top) 0%, var(--cap-bot) 100%);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .78), inset 0 1.5px 1px rgba(255, 255, 255, .22);
+  transition: left .22s cubic-bezier(.22, 1, .36, 1);
+}
+body.layout-led .led-pill.on .led-knob { left: 46%; }
+body.layout-led .led-pill .led-slit {
+  width: 14px; height: 4px; border-radius: 999px; background: var(--led-off);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, .55);
+}
+body.layout-led .led-pill .led-slit.lit { background: var(--led); box-shadow: 0 0 7px var(--led-glow), 0 0 15px var(--led-halo); }
+
+/* the dial: deep carved well, one arc, machined cap inside */
+body.layout-led .led-dial {
+  width: 170px; max-width: 100%; border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, var(--well-mid) 0%, var(--well) 100%);
+  box-shadow: inset 0 8px 18px rgba(0, 0, 0, .92), 0 1.5px 0 rgba(255, 255, 255, .14);
+}
+body.layout-led .led-dial .dring { inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); }
+body.layout-led .led-dial .dring .dring-track { display: none; }
+body.layout-led .led-dial .dring .dring-arc {
+  stroke-width: 3.5; filter: drop-shadow(0 0 5px var(--led-glow));
+  transition: stroke-dasharray .4s cubic-bezier(.22, 1, .36, 1);
+}
+body.layout-led .led-face {
+  width: 132px; height: 132px; border-radius: 50%; padding: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: linear-gradient(180deg, var(--cap-top) 0%, var(--cap-bot) 100%);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, .85), inset 0 1.5px 1.5px rgba(255, 255, 255, .24);
+}
+body.layout-led .led-face-lbl { font-size: 9px; font-weight: 900; letter-spacing: .12em; color: var(--muted); text-shadow: 0 1px 0 rgba(255, 255, 255, .18); opacity: 1; }
+body.layout-led .led-face-val { font-size: 20px; font-weight: 900; line-height: 1.1; color: var(--text); text-shadow: 0 2px 5px rgba(0, 0, 0, .6); }
+body.layout-led .led-face-pct { font-size: 10px; font-weight: 800; }
+body.layout-led .led-dash { width: 18px; height: 4.5px; margin-top: 6px; }
+
+/* class buttons in their sockets, label only, lit slit when active */
+body.layout-led .led-orbs .dial-orbs { gap: 8px; }
+body.layout-led .led-orbs .dial-orb {
+  width: auto; height: auto; min-height: 52px; padding: 8px 4px 10px; border: 4px solid transparent; border-radius: 16px;
+  background: linear-gradient(180deg, var(--cap-top) 0%, var(--cap-bot) 100%) padding-box, var(--well) border-box;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, .72), inset 0 1px 1px rgba(255, 255, 255, .22);
+  color: var(--muted);
+}
+body.layout-led .led-orbs .dial-orb b { display: none; }
+body.layout-led .led-orbs .dial-orb small { font-size: 10.5px; font-weight: 900; letter-spacing: .06em; }
+body.layout-led .led-orbs .dial-orb.on {
+  background: linear-gradient(180deg, var(--well-mid) 0%, var(--cap-bot) 100%) padding-box, var(--well) border-box;
+  color: #fff; box-shadow: inset 0 3px 7px rgba(0, 0, 0, .85);
+}
+body.layout-led .led-orbs .dial-orb::after { bottom: 7px; width: 14px; height: 4px; }
+
+/* recessed slider */
+body.layout-led .led-return {
+  border-radius: 18px; padding: 12px 14px;
+  background: linear-gradient(180deg, var(--chassis-hi) 0%, var(--chassis-lo) 100%);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, .55), inset 0 1px 1px rgba(255, 255, 255, .14);
+}
+body.layout-led .led-return-head { font-size: 10.5px; font-weight: 800; color: var(--muted); }
+body.layout-led .led-return-head .led-lbl { font-size: 10.5px; letter-spacing: 0; text-transform: none; opacity: 1; color: var(--muted); }
+body.layout-led .led-return-val { font-size: 11.5px; font-weight: 800; }
+body.layout-led .led-return-val b { color: var(--text); }
+body.layout-led .led-slider { height: 34px; }
+body.layout-led .led-track { height: 11px; background: var(--well); box-shadow: inset 0 3px 6px rgba(0, 0, 0, .92), 0 1px 0 rgba(255, 255, 255, .12); }
+body.layout-led .led-fill { top: 1px; bottom: 1px; height: auto; background: linear-gradient(180deg, #FFF 0%, #CFCFD6 100%); box-shadow: 0 0 8px rgba(255, 255, 255, .28); }
+body.layout-led .led-rng { left: calc(10% - 16px); width: calc(80% + 32px); height: 34px; }
+body.layout-led .led-rng::-webkit-slider-runnable-track { height: 34px; }
+body.layout-led .led-rng::-webkit-slider-thumb {
+  width: 32px; height: 32px; margin-top: 1px;
+  background: linear-gradient(180deg, var(--cap-top) 0%, var(--cap-bot) 100%);
+  border: 0; box-shadow: 0 5px 10px rgba(0, 0, 0, .78), inset 0 1.5px 1px rgba(255, 255, 255, .24);
+}
+body.layout-led .led-rng::-moz-range-track { height: 34px; }
+body.layout-led .led-rng::-moz-range-thumb {
+  width: 32px; height: 32px;
+  background: linear-gradient(180deg, var(--cap-top) 0%, var(--cap-bot) 100%);
+  border: 0; box-shadow: 0 5px 10px rgba(0, 0, 0, .78), inset 0 1.5px 1px rgba(255, 255, 255, .24);
+}
+body.layout-led .led-stops { font-size: 10px; font-weight: 800; color: var(--muted); }
+
+/* metric stack */
+body.layout-led .led-break {
+  border-radius: 18px; padding: 12px;
+  background: linear-gradient(180deg, var(--chassis-hi) 0%, var(--chassis-lo) 100%);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, .58), inset 0 1px 1px rgba(255, 255, 255, .13);
+}
+body.layout-led .led-break-head .led-lbl, body.layout-led .led-break-head .led-live {
+  font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); opacity: 1;
+}
+body.layout-led .led-rows { border-radius: 14px; background: var(--well); box-shadow: inset 0 4px 10px rgba(0, 0, 0, .88), 0 1px 0 rgba(255, 255, 255, .1); }
+body.layout-led .led-row { padding: 10px 12px; border-top: 1px solid rgba(0, 0, 0, .55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
+body.layout-led .led-row:first-child { border-top: 0; padding-top: 10px; }
+body.layout-led .led-dot { width: 7px; height: 7px; box-shadow: 0 0 6px var(--led-glow); }
+body.layout-led .led-row-mid b { font-size: 12.5px; font-weight: 800; }
+body.layout-led .led-row-mid small { font-size: 10px; }
+body.layout-led .led-row-val b { font-size: 13px; font-weight: 900; }
+body.layout-led .led-row-val small { font-size: 10.5px; font-weight: 800; }
+body.layout-led .led-note { font-size: 10px; }
+
+/* 6.59b: his handle glyphs (moon left, sun right), a tighter arc glow, and a cleaner well rim */
+body.layout-led .led-rng-a::-webkit-slider-thumb {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.6 3.4a8.6 8.6 0 1 0 5 13.8A9.6 9.6 0 0 1 15.6 3.4z' fill='%23C9C4BC'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, var(--cap-top) 0%, var(--cap-bot) 100%);
+  background-size: 13px 13px, 100% 100%; background-position: center, center; background-repeat: no-repeat, no-repeat;
+}
+body.layout-led .led-rng-b::-webkit-slider-thumb {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='4.1' fill='%23C9C4BC'/%3E%3Cg stroke='%23C9C4BC' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M12 2.7v3M12 18.3v3M2.7 12h3M18.3 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg, var(--cap-top) 0%, var(--cap-bot) 100%);
+  background-size: 13px 13px, 100% 100%; background-position: center, center; background-repeat: no-repeat, no-repeat;
+}
+body.layout-led .led-rng-a::-moz-range-thumb {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.6 3.4a8.6 8.6 0 1 0 5 13.8A9.6 9.6 0 0 1 15.6 3.4z' fill='%23C9C4BC'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, var(--cap-top) 0%, var(--cap-bot) 100%);
+  background-size: 13px 13px, 100% 100%; background-position: center, center; background-repeat: no-repeat, no-repeat;
+}
+body.layout-led .led-rng-b::-moz-range-thumb {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='4.1' fill='%23C9C4BC'/%3E%3Cg stroke='%23C9C4BC' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M12 2.7v3M12 18.3v3M2.7 12h3M18.3 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg, var(--cap-top) 0%, var(--cap-bot) 100%);
+  background-size: 13px 13px, 100% 100%; background-position: center, center; background-repeat: no-repeat, no-repeat;
+}
+body.layout-led .led-dial .dring .dring-arc { filter: drop-shadow(0 0 3px var(--led-glow)); }
+body.layout-led .led-dial {
+  box-shadow: inset 0 5px 12px rgba(0, 0, 0, .72), 0 1px 0 rgba(255, 255, 255, .10);
+}
+/* 6.59c: the 40-degree bare gap sits centred on twelve, so the sweep starts 20 degrees past the top */
+body.layout-led .led-dial .dring { transform: rotate(-70deg); }

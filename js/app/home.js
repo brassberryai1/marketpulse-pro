@@ -1337,7 +1337,7 @@ function ledPanelHtml(t) {
   ledT = t;
   const up = (+t.dayChange || 0) >= 0;
   const pctv = +t.dayChangePct || 0;
-  const g = Math.max(4, Math.min(100, Math.round(50 + pctv * 50 / 3)));
+  const g = ledSharePct(t);
   const th = (typeof themeInfo === 'function') ? themeInfo((S.settings && S.settings.theme) || '') : ['', ''];
   const live = !!(S.settings && S.settings.autoRefresh);
   const open = C.isMarketOpen();
@@ -1353,10 +1353,10 @@ function ledPanelHtml(t) {
     '<div class="led-head"><div class="led-titles"><b class="led-name">' + esc(APP_NAME || 'MarketPulse Pro') + '</b>' + (sub ? '<small class="led-sub">' + esc(sub) + '</small>' : '') + '</div>' +
     '<button type="button" class="led-refresh" data-led="refresh" aria-label="Refresh prices" title="Refresh prices">\u21BB</button></div>' +
     '<div class="led-top"><div class="led-ctrls">' +
-    '<div class="led-ctl"><small class="led-lbl">Live Feed</small><button type="button" class="led-pill' + (live ? ' on' : '') + '" data-led="live" role="switch" aria-checked="' + live + '" aria-label="Live feed"><i class="led-knob" aria-hidden="true"></i><b class="led-word">' + (live ? 'ON' : 'OFF') + '</b></button><small class="led-state' + (live ? (open ? ' live' : '') : ' paused') + '">' + esc(state + ' \u00B7 ' + stateSub) + '</small></div>' +
-    '<div class="led-ctl"><small class="led-lbl">Hide \u20B9</small><button type="button" class="led-pill' + (hide ? ' on' : '') + '" data-led="hide" role="switch" aria-checked="' + hide + '" aria-label="Hide amounts"><i class="led-knob" aria-hidden="true"></i><b class="led-word">' + (hide ? 'ON' : 'OFF') + '</b></button><small class="led-state">' + (hide ? 'amounts blurred' : 'amounts shown') + '</small></div>' +
+    '<div class="led-ctl"><small class="led-lbl">Live Feed</small><button type="button" class="led-pill' + (live ? ' on' : '') + '" data-led="live" role="switch" aria-checked="' + live + '" aria-label="Live feed"><span class="led-on">ON</span><span class="led-off">OFF</span><i class="led-knob" aria-hidden="true"><i class="led-slit' + (live ? ' lit' : '') + '"></i></i></button><small class="led-state' + (live ? (open ? ' live' : '') : ' paused') + '">' + esc(state + ' \u00B7 ' + stateSub) + '</small></div>' +
+    '<div class="led-ctl"><small class="led-lbl">Hide \u20B9</small><button type="button" class="led-pill' + (hide ? ' on' : '') + '" data-led="hide" role="switch" aria-checked="' + hide + '" aria-label="Hide amounts"><span class="led-on">ON</span><span class="led-off">OFF</span><i class="led-knob" aria-hidden="true"><i class="led-slit' + (hide ? ' lit' : '') + '"></i></i></button><small class="led-state">' + (hide ? 'amounts blurred' : 'amounts shown') + '</small></div>' +
     '</div>' +
-    '<div class="led-dial" role="button" tabindex="0" aria-label="Open the big dial" style="--g:' + g + '">' + (typeof dialRingSvg === 'function' ? dialRingSvg(g) : '') +
+    '<div class="led-dial" role="button" tabindex="0" aria-label="Open the big dial" style="--g:' + g + '">' + ledRingSvg(g) +
     '<span class="led-face"><small class="led-face-lbl">' + esc(scopeLbl) + '</small><b class="led-face-val" data-amt>' + C.fmtShort(t.value) + '</b><span class="led-face-pct ' + (up ? 'up' : 'dn') + '" data-amt>' + (up ? '\u25B2' : '\u25BC') + ' ' + C.fmtPct(t.dayChangePct) + '</span><i class="led-dash" aria-hidden="true"></i></span></div></div>' +
     '<div class="led-orbs">' + (typeof dialOrbsHtml === 'function' ? dialOrbsHtml() : '') + '</div>' +
     '<div class="led-return"><div class="led-return-head"><small class="led-lbl">Return Window</small><span class="led-return-val"><b id="ledRetLbl">' + esc(ledWinLabel()) + '</b> \u00B7 <b id="ledRetVal" class="' + (isFinite(W.pct) ? cls(W.pct) : 'muted') + '" data-amt>' + (isFinite(W.pct) ? C.fmtPct(W.pct) : '\u2014') + '</b></span></div>' +
@@ -1368,6 +1368,27 @@ function ledPanelHtml(t) {
     '<p class="hint led-note" id="ledRetNote">' + esc(ledNote(W)) + '</p></div>' +
     '<div class="led-break"><div class="led-break-head"><small class="led-lbl">Portfolio Breakdown</small><small class="led-live">' + ((live ? (open ? 'LIVE' : 'CLOSED') : 'PAUSED') + ' \u00B7 ' + ledCountTotal(t.rows) + (ledCountTotal(t.rows) === 1 ? ' ITEM' : ' ITEMS')) + '</small></div><div class="led-rows" id="ledRows">' + ledBreakRowsHtml(W) + '</div></div>' +
     '</div>';
+}
+// 6.59: the ring is the class in view as a share of the whole portfolio, the way his sheet draws it (ALL = full ring)
+// 6.59: his dial ring sits on the well's rim at r=46 of 100; the shared builder uses 43, so the panel draws its own
+function ledRingSvg(pct) {
+  const g = Math.max(0, Math.min(100, Number(pct) || 0));
+  // 6.59: the visible sweep is a fixed 320 degrees, like a watch ring, so a full class still leaves the bare gap at the top
+  const SWEEP = 320;
+  const R = 46, C = 2 * Math.PI * R, dash = (g / 100) * (SWEEP / 360) * C;
+  const a1 = (g / 100) * (SWEEP * Math.PI / 180);
+  const x1 = (50 + 50 * Math.cos(0)).toFixed(2), y1 = (50 + 50 * Math.sin(0)).toFixed(2);
+  const x2 = (50 + 50 * Math.cos(a1)).toFixed(2), y2 = (50 + 50 * Math.sin(a1)).toFixed(2);
+  return '<svg class="dring" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs>' +
+    '<linearGradient id="dringG" gradientUnits="userSpaceOnUse" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '">' +
+    '<stop class="s0" offset="0"/><stop class="s1" offset="1"/></linearGradient></defs>' +
+    '<circle class="dring-arc" cx="50" cy="50" r="' + R + '" stroke-dasharray="' + dash.toFixed(2) + ' ' + (C - dash).toFixed(2) + '"/></svg>';
+}
+function ledSharePct(t) {
+  if (!clsFilter || !clsApplies()) return 100;
+  const tot = +((summarizeForRender(scopeOpts('')) || {}).value) || 0;
+  if (!(tot > 0)) return 100;
+  return Math.max(0, Math.min(100, (+t.value || 0) / tot * 100));
 }
 function ledCountTotal(rows) {
   const v = {};
@@ -1409,7 +1430,7 @@ function bindLedPanel(root) {
     const on = !!S.settings.hideAmt;
     hide.classList.toggle('on', on);
     hide.setAttribute('aria-checked', String(on));
-    const w = hide.querySelector('.led-word'); if (w) w.textContent = on ? 'ON' : 'OFF';
+    const sl = hide.querySelector('.led-slit'); if (sl) sl.classList.toggle('lit', on);
     const st = hide.parentElement && hide.parentElement.querySelector('.led-state'); if (st) st.textContent = on ? 'amounts blurred' : 'amounts shown';
     toast(on ? 'Amounts hidden' : 'Amounts shown');
   };

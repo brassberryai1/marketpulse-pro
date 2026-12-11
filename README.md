@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.73
+# MarketPulse Pro (web app) v6.74
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.74
+
+6.74 gives the Return Window the full ladder: 1D, 1W, 1M, 3M, 6M, 1Y, 3Y, ALL. **The stops** (`LED_STOPS`, `LED_DAYS`, `LED_LAST` in `js/app/home.js`): it was five - 1D, 1W, 1Y, 3Y, ALL - so a month or a quarter could not be asked for. Both handles now move over eight stops, the default is still 1Y to today, and `LED_LAST` replaces every hard-coded `4` so the day window and the all-time window are still recognised as the app's own figures. **The series** (`ledPriceAt`): 1W and 1M read daily closes, 3M and beyond read the weekly series, and the daily fetch in `ledHistory()` went from `1mo` to `3mo` so a 1M window is served from inside the series instead of from its first point. **The slider** (`js/app/home.js`, `css/kits-6-51-hardware.css`): the label row is eight columns, and the track, the fill and both range inputs were re-cut from 10%-90% to 6.25%-93.75% - half a column - so a handle lands dead on the label it names at all eight stops instead of drifting off it. Labels are 10px; eight fit one line at 390 and still at 320, no scroll. Tests: `tests/mv674.test.js`.
 
 ## New in 6.73
 

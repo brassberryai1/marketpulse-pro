@@ -1100,12 +1100,15 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && $(
 // window's number. The coverage line says how much of the value the figure covers.
 var LED_PALETTES = [['hwgunmetal', 'Gunmetal Amber', '#FFE600'], ['hwcarboncyan', 'Carbon Cyan', '#00E5FF'], ['hwtitanium', 'Titanium Emerald', '#2BFF88'], ['hwobsidian', 'Obsidian Crimson', '#FF3B5C'], ['hwbronze', 'Bronze Warm Gold', '#FFB830']];
 function ledPaletteId(base) { return base + (/mixed$/.test(String((S.settings && S.settings.theme) || '')) ? 'mixed' : ''); }
-var LED_STOPS = [['1d', '1D', '1 Day'], ['1w', '1W', '1 Week'], ['1y', '1Y', '1 Year'], ['3y', '3Y', '3 Years'], ['all', 'ALL', 'All time']];
-var LED_DAYS = [1, 7, 365, 1095, 0];
+// 6.74: the full ladder he asked for - 1D, 1W, 1M, 3M, 6M, 1Y, 3Y, ALL. Index 0 is a day ago (the previous close, the
+// app's own day figure) and the last index is today for the newer handle and what he paid for the older one.
+var LED_STOPS = [['1d', '1D', '1 Day'], ['1w', '1W', '1 Week'], ['1m', '1M', '1 Month'], ['3m', '3M', '3 Months'], ['6m', '6M', '6 Months'], ['1y', '1Y', '1 Year'], ['3y', '3Y', '3 Years'], ['all', 'ALL', 'All time']];
+var LED_DAYS = [1, 7, 30, 91, 182, 365, 1095, 0];
+var LED_LAST = LED_STOPS.length - 1;
 var LED_CLS = [['stock', 'Equity Stocks', 'stock', 'stocks'], ['mf', 'Mutual Funds', 'fund', 'funds'], ['fd', 'Fixed Deposits', 'FD', 'FDs'], ['sgb', 'Sovereign Gold Bonds', 'SGB', 'SGBs'], ['bond', 'Bonds', 'bond', 'bonds'], ['other', 'Other Assets', 'asset', 'assets']];
-var ledFrom = 2; // the older end of the window (tick 0-4, 4 = what he paid)
-var ledTo = 0;   // the newer end of the window (tick 0-4, 0 = today)
-function ledToIdx() { return ledTo === 0 ? 4 : ledTo; }
+var ledFrom = 5; // the older end of the window (tick 0..LED_LAST, LED_LAST = what he paid); 5 = one year, as before
+var ledTo = 0;   // the newer end of the window (tick 0..LED_LAST, 0 = today)
+function ledToIdx() { return ledTo === 0 ? LED_LAST : ledTo; }
 var ledT = null;
 var LED_H = { job: null, triedAt: 0 };
 function ledHistCache() { const c = CACHE.ledH; return (c && c.d && Date.now() - (+c.ts || 0) < 24 * 3600 * 1000) ? c : null; }
@@ -1167,7 +1170,7 @@ function ledHistory(force) {
   };
   LED_H.job = Promise.resolve()
     .then(() => pool(batches, 2, b => spark(b, '5y', '1wk', d)))
-    .then(() => pool(batches, 2, b => spark(b, '1mo', '1d', dd)))
+    .then(() => pool(batches, 2, b => spark(b, '3mo', '1d', dd)))   // 6.74: a month is now a stop, so the daily series must reach past 30 days
     .then(() => pool(codes.slice(0, 15), 2, code => httpGet('https://api.mfapi.in/mf/' + encodeURIComponent(code)).then(txt => {
       const s = ledParseNav(txt);
       if (s) { nav[code] = s; got.n++; }
@@ -1197,18 +1200,19 @@ function ledAt(s, ms) {
   }
   return best;
 }
-// the price of one unit / gram at stop 0..4; 0 = previous close (the app's own day figure), 4 = today's live price
+// the price of one unit / gram at a stop; 0 = previous close (the app's own day figure), LED_LAST = today's live price
 function ledPriceAt(r, stop) {
   const now = Date.now();
   if (r.type === 'stock') {
     const ys = C.yahooSymbol(r.h.symbol, r.h.exchange);
     if (stop === 0) { const q = (CACHE.quotes || {})[ys]; return q && +q.prevClose > 0 ? +q.prevClose : NaN; }
-    if (stop === 4) return (r.m && r.m.hasPrice) ? +r.m.price : NaN;
-    return ledAt(stop === 1 ? ledDaily(ys) : ledSeries(ys), now - LED_DAYS[stop] * 86400000);
+    if (stop === LED_LAST) return (r.m && r.m.hasPrice) ? +r.m.price : NaN;
+    // 6.74: a month back is inside the month of daily closes; three months and beyond come from the weekly series
+    return ledAt(stop === 1 || stop === 2 ? ledDaily(ys) : ledSeries(ys), now - LED_DAYS[stop] * 86400000);
   }
   if (r.type === 'mf') {
     if (stop === 0) { const n = (CACHE.navs || {})[r.h.schemeCode]; return n && +n.prevNav > 0 ? +n.prevNav : NaN; }
-    if (stop === 4) return (r.m && r.m.hasPrice) ? +r.m.price : NaN;
+    if (stop === LED_LAST) return (r.m && r.m.hasPrice) ? +r.m.price : NaN;
     return ledAt(ledNavS(r.h.schemeCode), now - LED_DAYS[stop] * 86400000);
   }
   return NaN;
@@ -1218,15 +1222,15 @@ function ledPriceAt(r, stop) {
 function ledEnds(r, from, to) {
   const now = Date.now();
   if (r.type === 'fd') {
-    const v0 = from === 4 ? (+r.invested || 0) : (+C.fdValue(r.h, new Date(now - LED_DAYS[from] * 86400000)).current || 0);
-    const v1 = to === 4 ? Math.max(0, +r.value || 0) : (+C.fdValue(r.h, new Date(now - LED_DAYS[to] * 86400000)).current || 0);
+    const v0 = from === LED_LAST ? (+r.invested || 0) : (+C.fdValue(r.h, new Date(now - LED_DAYS[from] * 86400000)).current || 0);
+    const v1 = to === LED_LAST ? Math.max(0, +r.value || 0) : (+C.fdValue(r.h, new Date(now - LED_DAYS[to] * 86400000)).current || 0);
     return (v0 > 0 && v1 > 0) ? { v0: v0, v1: v1 } : null;
   }
   if (r.type !== 'stock' && r.type !== 'mf') return null; // SGB / bonds / other: no price history, counted as a gap
   const units = r.type === 'mf' ? (+r.h.units || 0) : (+r.h.qty || 0);
   if (!(units > 0)) return null;
-  const v0 = from === 4 ? (+r.invested || 0) : units * ledPriceAt(r, from);
-  const v1 = to === 4 ? Math.max(0, +r.value || 0) : units * ledPriceAt(r, to);
+  const v0 = from === LED_LAST ? (+r.invested || 0) : units * ledPriceAt(r, from);
+  const v1 = to === LED_LAST ? Math.max(0, +r.value || 0) : units * ledPriceAt(r, to);
   return (isFinite(v0) && isFinite(v1) && v0 > 0 && v1 > 0) ? { v0: v0, v1: v1 } : null;
 }
 // The window. 1D and ALL are the two the app already has, so they are built from its own numbers and can never disagree:
@@ -1234,9 +1238,9 @@ function ledEnds(r, from, to) {
 // else comes from the once-a-day price history, and a holding with no series for that window is counted, not borrowed.
 function ledWindow(t, from, to) {
   const rows = (t && t.rows) || [];
-  const native = (from === 0 && to === 4) ? 'day' : ((from === 4 && to === 4) ? 'all' : '');
+  const native = (from === 0 && to === LED_LAST) ? 'day' : ((from === LED_LAST && to === LED_LAST) ? 'all' : '');
   const out = { classes: {}, total: { value: 0, v0: 0, v1: 0, covered: 0, miss: 0 }, native: native };
-  out.needHist = !native && (from === 1 || from === 2 || from === 3 || to === 1 || to === 2 || to === 3);
+  out.needHist = !native;   // 6.74: every window that is not the day or the all-time figure needs the price history
   rows.forEach(r => {
     const k = C.viewClass(r.h);
     const o = out.classes[k] || (out.classes[k] = { value: 0, v0: 0, v1: 0, covered: 0, miss: 0, rows: 0, pct: NaN, cover: 0, dc: 0, base: 0, inv: 0, pnl: 0 });
@@ -1290,10 +1294,10 @@ function ledWinLabel() {
   return LED_STOPS[ledTo][1] + ' \u2013 ' + LED_STOPS[ledFrom][1];
 }
 // the lit part of the rail is the span between the two handles: the newer end on the left, the older end on the right
-function ledSpanPct() { const a = ledTo * 25; return { left: a, width: Math.max(0, ledFrom * 25 - a) }; }
+function ledSpanPct() { const step = 100 / LED_LAST; const a = ledTo * step; return { left: a, width: Math.max(0, ledFrom * step - a) }; }
 function ledNote(W) {
   if (ledTo === 0 && ledFrom === 0) return 'Today: previous close against the live price, the same figure as the P&L card.';
-  if (ledTo === 0 && ledFrom === 4) return 'All time: what you paid against today\u2019s value, the same figure as Total P&L.';
+  if (ledTo === 0 && ledFrom === LED_LAST) return 'All time: what you paid against today\u2019s value, the same figure as Total P&L.';
   const span = ledTo === 0
     ? LED_STOPS[ledFrom][2].toLowerCase() + ' ago to now'
     : LED_STOPS[ledTo][2].toLowerCase() + ' ago to ' + LED_STOPS[ledFrom][2].toLowerCase() + ' ago';
@@ -1350,7 +1354,7 @@ function ledBreakRowsHtml(W) {
 }
 // 6.65: one holding's change over the same window the panel is showing
 function ledRowPct(r, from, to) {
-  const native = (from === 0 && to === 4) ? 'day' : ((from === 4 && to === 4) ? 'all' : '');
+  const native = (from === 0 && to === LED_LAST) ? 'day' : ((from === LED_LAST && to === LED_LAST) ? 'all' : '');
   if (native === 'day') return +r.dayChangePct;
   if (native === 'all') return +r.pnlPct;
   const e = (typeof ledEnds === 'function') ? ledEnds(r, from, to) : null;
@@ -1418,8 +1422,8 @@ function ledPanelHtml(t) {
     '<div class="led-orbs">' + (typeof dialOrbsHtml === 'function' ? dialOrbsHtml() : '') + '</div>' +
     '<div class="led-return"><div class="led-return-head"><small class="led-lbl">Return Window</small><span class="led-return-val"><b id="ledRetLbl">' + esc(ledWinLabel()) + '</b> \u00B7 <b id="ledRetVal" class="' + (isFinite(W.pct) ? cls(W.pct) : 'muted') + '" data-amt>' + (isFinite(W.pct) ? C.fmtPct(W.pct) : '\u2014') + '</b></span></div>' +
     '<div class="led-slider"><div class="led-track" aria-hidden="true"><span class="led-fill" id="ledFill" style="left:' + sp.left + '%;width:' + sp.width + '%"></span></div>' +
-    '<input type="range" class="led-rng led-rng-a" id="ledStopA" min="0" max="4" step="1" value="' + ledTo + '" aria-label="Return window: newer end" aria-valuetext="' + esc(LED_STOPS[ledTo][2]) + '">' +
-    '<input type="range" class="led-rng led-rng-b" id="ledStopB" min="0" max="4" step="1" value="' + ledFrom + '" aria-label="Return window: older end" aria-valuetext="' + esc(LED_STOPS[ledFrom][2]) + '">' +
+    '<input type="range" class="led-rng led-rng-a" id="ledStopA" min="0" max="' + LED_LAST + '" step="1" value="' + ledTo + '" aria-label="Return window: newer end" aria-valuetext="' + esc(LED_STOPS[ledTo][2]) + '">' +
+    '<input type="range" class="led-rng led-rng-b" id="ledStopB" min="0" max="' + LED_LAST + '" step="1" value="' + ledFrom + '" aria-label="Return window: older end" aria-valuetext="' + esc(LED_STOPS[ledFrom][2]) + '">' +
     '</div>' +
     '<div class="led-stops">' + stops + '</div>' +
     '<p class="hint led-note" id="ledRetNote">' + esc(ledNote(W)) + '</p></div>' +
@@ -1509,12 +1513,12 @@ function bindLedPanel(root) {
   const fa = $('#ledStopA', el);
   const fb = $('#ledStopB', el);
   const sync = which => {
-    ledTo = Math.max(0, Math.min(4, +((fa && fa.value) || 0)));
-    ledFrom = Math.max(0, Math.min(4, +((fb && fb.value) || 0)));
+    ledTo = Math.max(0, Math.min(LED_LAST, +((fa && fa.value) || 0)));
+    ledFrom = Math.max(0, Math.min(LED_LAST, +((fb && fb.value) || 0)));
     if (ledTo > ledFrom) { if (which === 'a') ledFrom = ledTo; else ledTo = ledFrom; }
     if (ledTo === ledFrom && ledTo > 0) {
-      if (which === 'a') { ledFrom = Math.min(4, ledTo + 1); if (ledFrom === ledTo) ledTo = ledTo - 1; }
-      else { ledTo = Math.max(0, ledFrom - 1); if (ledTo === ledFrom) ledFrom = Math.min(4, ledFrom + 1); }
+      if (which === 'a') { ledFrom = Math.min(LED_LAST, ledTo + 1); if (ledFrom === ledTo) ledTo = ledTo - 1; }
+      else { ledTo = Math.max(0, ledFrom - 1); if (ledTo === ledFrom) ledFrom = Math.min(LED_LAST, ledFrom + 1); }
     }
     ledPaintWin(el);
   };

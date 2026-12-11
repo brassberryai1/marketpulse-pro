@@ -1,6 +1,7 @@
 {
-  "version": "6.73",
+  "version": "6.74",
   "notes": [
+    "6.74 gives the Return Window the full ladder: 1D, 1W, 1M, 3M, 6M, 1Y, 3Y, ALL. It was five stops - 1D, 1W, 1Y, 3Y, ALL - so a month or a quarter could not be asked for at all. Both handles now move over eight stops, and the slider's travel and its ends were re-cut to sit exactly under the first and last label, so a handle always lands on a name and never between two. A month reads daily closes; a quarter and beyond read the weekly series. 1D and ALL are still the app's own figures - previous close, and what he paid - not a price series, and the note under the slider says which it used. The panel still opens on 1Y to today, as before. Eight labels fit a 390-wide phone on one line with no scroll and no cut-off text, and still fit at 320. Nothing else changed.",
     "6.73 fixes the scan that did nothing. Since 6.36 the app has carried a security policy that did not allow WebAssembly, and the scanner is a WebAssembly program. So the scanner's worker never started: the line sat on 'starting scanner...' with no progress, no error and nothing saved - on an FD receipt and on a PAN / Aadhaar card alike. The policy now allows WebAssembly and still forbids JavaScript eval and inline script. Two more things: a scan that has not started within 20 seconds, or that stops responding, now ends with a message in the sheet instead of nothing, and a stalled scan no longer wedges the next one. The engine's own cache can no longer fail a request either: if a file is missing from it or the cache itself errors, the file comes from the network.",
     "6.72 adds Hindi to the scanner. The card prints the name and the address in Devanagari as well as in English, and until now the app carried only English data, so those lines came back as noise. The Hindi data (0.88 MB) is warmed in the same background pass as the rest of the engine, last in the list so it can never hold up the English engine, and a scan uses it only when it is already on the device - so a scan never waits for a download and never fails because one is missing. When it is not there yet, the sheet says so in words: it names the languages it read with and says the Hindi data is still downloading and will be there next time. Nothing else changed.",
     "6.71 makes the PAN / Aadhaar scanner work the first time, with no network. The scanner's engine - Tesseract, its two cores and the English data, 10.5 MB - used to be downloaded the moment he tapped scan, so a first scan with no signal, or on a flaky one, failed and looked like a broken feature. The app now fetches it in the background, after the first screen is up and only while the phone is idle, into a cache of its own that survives app updates; it is deliberately not in the offline precache list, because that list is downloaded again on every update and 10.5 MB per update is not a cost worth paying. It skips itself on Save-Data and on a 2G connection, a file already in the cache is never fetched twice, and a failed fetch changes nothing - the scan works the moment there is a connection. Nothing waits on it: the app opens exactly as before.",
@@ -11,6 +12,13 @@
     "6.65 makes the Portfolio Breakdown on the LED panel a real breakdown: every class he holds gets its own row with its value and change, even when the dial is filtered to one class, and tapping a row opens that class as a portfolio of its own holdings, each with quantity, value and change, with a way back."
   ],
   "history": [
+    {
+      "version": "6.74",
+      "date": "2026-12-11",
+      "notes": [
+        "6.74 gives the Return Window the full ladder: 1D, 1W, 1M, 3M, 6M, 1Y, 3Y, ALL. It was five stops - 1D, 1W, 1Y, 3Y, ALL - so a month or a quarter could not be asked for at all. Both handles now move over eight stops, and the slider's travel and its ends were re-cut to sit exactly under the first and last label, so a handle always lands on a name and never between two. A month reads daily closes; a quarter and beyond read the weekly series. 1D and ALL are still the app's own figures - previous close, and what he paid - not a price series, and the note under the slider says which it used. The panel still opens on 1Y to today, as before. Eight labels fit a 390-wide phone on one line with no scroll and no cut-off text, and still fit at 320. Nothing else changed."
+      ]
+    },
     {
       "version": "6.73",
       "date": "2026-12-11",

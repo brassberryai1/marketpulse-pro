@@ -1,11 +1,18 @@
 {
- "version": "6.59",
+ "version": "6.60",
  "notes": [
+  "6.60 puts the ten hardware themes behind two Theme Plus entries, Hardware LED and Hardware Mixed, each with the five colours from his Assets Pie source in a chooser, and makes a hardware LED theme open on the LED panel Home by default unless he has picked a layout for that theme.",
   "6.59 applies his Assets Pie hardware source to the LED panel Home in Bronze Warm Gold: chassis gradient with the 3px grain, the dial as a carved well with one arc that is the class's share of the whole portfolio (ALL is a full ring), rocker toggles with the LED slit in the thumb, class buttons in sockets, the recessed slider and the metric stack, at his type scale. Zero glass.",
-  "6.58 rebuilds the LED panel Home to his Assets Pie reference: the dial sits on a shaded disc with the ring on its rim and a short yellow dash under the day move, the Return Window is a two-handle range that names the span it selects, and the Portfolio Breakdown rows sit in one recessed well with glowing dots.",
-  "6.57 hides the floating + button on Home in the LED panel layout, where it was covering the bottom rows of the Portfolio Breakdown card. The button stays on every other screen and in every other layout, and nothing else changes."
+  "6.58 rebuilds the LED panel Home to his Assets Pie reference: the dial sits on a shaded disc with the ring on its rim and a short yellow dash under the day move, the Return Window is a two-handle range that names the span it selects, and the Portfolio Breakdown rows sit in one recessed well with glowing dots."
  ],
  "history": [
+  {
+   "version": "6.60",
+   "date": "2026-12-11",
+   "notes": [
+    "6.60 puts the ten hardware themes behind two Theme Plus entries, Hardware LED and Hardware Mixed, each with the five colours from his Assets Pie source in a chooser, and makes a hardware LED theme open on the LED panel Home by default unless he has picked a layout for that theme."
+   ]
+  },
   {
    "version": "6.59",
    "date": "2026-12-11",

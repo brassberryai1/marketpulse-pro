@@ -69,7 +69,39 @@ function themesPickerHtml() {
   const listed = THEME_KITS.filter(k => { return THEME_HIDDEN.indexOf(k[0]) < 0 || k[0] === cur; });
   const nw = listed.filter(k => { return NEW_THEMES.indexOf(k[0]) >= 0; });
   const old = listed.filter(k => { return NEW_THEMES.indexOf(k[0]) < 0; });
-  return blockHtml('newthemes', '✨ New themes', grid(nw), (function(){ const hwN = nw.filter(k => { return /^hw/.test(k[0]) && !/mixed$/.test(k[0]); }).length; const mixN = nw.filter(k => { return /mixed$/.test(k[0]); }).length; return nw.length + ' themes: ' + hwN + ' Hardware LED + ' + mixN + ' Hardware Mixed + ' + (nw.length - hwN - mixN) + ' Sculpted 3D Dial (pure matte 3D, zero glass)'; })()) + blockHtml('oldthemes', 'Older themes', grid(old), old.length + ' themes, Default first');
+  // 6.60: the ten hardware tiles fold into two Theme Plus entries; each one opens the five colours from his source
+  const rest = nw.filter(k => { return !/^hw/.test(k[0]); });
+  return blockHtml('themplus', '✦ Theme Plus', hwPlusHtml(cur), 'Two hardware layouts, five colours each. Tap one to choose its colour.') +
+    blockHtml('newthemes', '✨ New themes', grid(rest), rest.length + ' themes: ' + rest.length + ' Sculpted 3D Dial (pure matte 3D, zero glass)') +
+    blockHtml('oldthemes', 'Older themes', grid(old), old.length + ' themes, Default first');
+}
+// ================= 6.60: Theme Plus = two hardware layouts x the five colours from his Assets Pie source =================
+var HW_PALETTES = [['hwgunmetal', 'Gunmetal Amber', '#FFE600'], ['hwcarboncyan', 'Carbon Cyan', '#00E5FF'], ['hwtitanium', 'Titanium Emerald', '#2BFF88'], ['hwobsidian', 'Obsidian Crimson', '#FF3B5C'], ['hwbronze', 'Bronze Warm Gold', '#FFB830']];
+function hwGroupOf(id) { if (!/^hw/.test(id || '')) return ''; return /mixed$/.test(id) ? 'mixed' : 'led'; }
+function hwPaletteOf(id) { const g = hwGroupOf(id); if (!g) return null; const base = String(id).replace(/mixed$/, ''); return HW_PALETTES.filter(p => { return p[0] === base; })[0] || null; }
+function hwPlusHtml(cur) {
+  const g = hwGroupOf(cur);
+  const entry = (kind, label) => {
+    const on = g === kind;
+    const pal = on ? hwPaletteOf(cur) : null;
+    return '<button type="button" class="thp thp-hw' + (on ? ' on' : '') + '" data-tphw="' + kind + '" aria-pressed="' + on + '">' +
+      '<span class="hw-slit" style="--hwled:' + (pal ? pal[2] : '#7B7E85') + '"></span>' +
+      '<b>' + label + (on ? ' \u2713' : '') + '</b><small>' + (on ? esc(pal[1]) : 'Five colours to choose from') + '</small></button>';
+  };
+  return '<div class="thp-grid thp-grid-hw">' + entry('led', 'Hardware LED') + entry('mixed', 'Hardware Mixed') + '</div>';
+}
+function openHwPaletteSheet(kind, root) {
+  const label = kind === 'mixed' ? 'Hardware Mixed' : 'Hardware LED';
+  openSheet('Colour for ' + label, body => {
+    body.innerHTML = '<p class="hint">Same layout, five colours. The one in use is marked.</p><div class="hwp-grid">' + HW_PALETTES.map(p => {
+      const id = p[0] + (kind === 'mixed' ? 'mixed' : '');
+      const on = (S.settings.theme || '') === id;
+      return '<button type="button" class="hwp-cap' + (on ? ' on' : '') + '" data-hwpal="' + id + '" style="--hwled:' + p[2] + '" aria-pressed="' + on + '"><i class="hwp-slit"></i><b>' + esc(p[1]) + '</b><small>' + (on ? 'In use' : 'Tap to use') + '</small></button>';
+    }).join('') + '</div>';
+    $$('[data-hwpal]', body).forEach(b => {
+      b.onclick = () => { setThemeChoice(b.getAttribute('data-hwpal'), root || document); try { closeTop(); } catch (e) { } };
+    });
+  }, '', { size: 'narrow' });
 }
 function themeSummary() {
   const T = window.ThemeOpts;
@@ -166,6 +198,7 @@ function setThemeChoice(v, root) {
 }
 function bindThemesPicker(root) {
   $$('[data-thk]', root).forEach(b => { b.onclick = () => { setThemeChoice(b.getAttribute('data-thk'), root); }; });
+  $$('[data-tphw]', root).forEach(b => { b.onclick = () => openHwPaletteSheet(b.getAttribute('data-tphw'), root); });
 }
 function menuColorPickerHtml() {
   const cur = menuColorMode();
@@ -188,7 +221,7 @@ function renderThemesTab(el) {
       const v = b.getAttribute('data-v');
       S.settings[k] = v;saveUi();tpMark(el, k, v);
       if (k === 'carved') markSeen('carved');
-      if (k === 'layout') { applyLayout(); toast(layoutInfo(v)[1] + ' layout'); }
+      if (k === 'layout') { S.settings.layoutByTheme = Object.assign({}, S.settings.layoutByTheme || {}, { [(S.settings.theme || 'auto')]: v }); saveUi(); applyLayout(); toast(layoutInfo(v)[1] + ' layout'); }
       else if (k === 'menuLayout') { applyMenuLayout(); toast(menuLayoutInfo(v)[1] + ' navigation'); }
       else if (k === 'menuColor') {
         const customOption = $('.tp-color-custom', el); if (customOption) customOption.classList.toggle('on', v === 'custom');

@@ -113,7 +113,7 @@ function titleCase(s) { return String(s || '').toLowerCase().replace(/\b[a-z]/g,
 // New dot: each release lists its new item ids here. A dot shows on the item until it is opened or used once
 // (any element with data-seen="<id>"), then never again; seen ids are kept on this device (fp_seen_new).
 var NEW_THEMES = ['hwgunmetal', 'hwcarboncyan', 'hwtitanium', 'hwobsidian', 'hwbronze', 'hwgunmetalmixed', 'hwcarboncyanmixed', 'hwtitaniummixed', 'hwobsidianmixed', 'hwbronzemixed', 'embersolar', 'kyotomatcha', 'graphitelime', 'midnightemerald', 'royalplum', 'satrana', 'olivecitron']; // 6.24: the New group holds only the themes from the last two rounds (his instruction, 10 Dec 7:37am)
-var NEW_IDS = NEW_THEMES.map(t => { return `th-${t}`; }).concat(['carved', 'buy', 'sell', 'fdearly', 'cbox', 'blk-newthemes', 'blk-oldthemes', 'blk-allthemes', 'blk-set-look', 'blk-set-people', 'blk-set-tools', 'blk-set-data', 'blk-set-safe', 'blk-set-app', 'blk-sold']);
+var NEW_IDS = NEW_THEMES.map(t => { return `th-${t}`; }).concat(['carved', 'buy', 'sell', 'fdearly', 'cbox', 'blk-themplus', 'blk-newthemes', 'blk-oldthemes', 'blk-allthemes', 'blk-set-look', 'blk-set-people', 'blk-set-tools', 'blk-set-data', 'blk-set-safe', 'blk-set-app', 'blk-sold']);
 // 6.24: unlisted, not deleted. The oldest flat colour-swap themes (the same layout in different hex values, which he
 // called "old look" on 7 Dec) are hidden from the picker. Their CSS and their THEME_KITS / THEMES entries stay in the
 // build, so any of them can come back by deleting one id here, and a phone already using one keeps it.
@@ -128,7 +128,7 @@ function markSeen(id) {
 }
 document.addEventListener('click', e => { const n = e.target && e.target.closest && e.target.closest('[data-seen]'); if (n) markSeen(n.getAttribute('data-seen')); }, true);
 // Blocks: a big collection in closed blocks that open on a tap (kept open for the rest of the session)
-var blkOpen = { newthemes: true }; // 6.48: the nine sculpted themes start open - a closed row called "New themes" is what hid them from him
+var blkOpen = { newthemes: true, themplus: true }; // 6.60: the two Theme Plus entries are the first thing he should see // 6.48: the nine sculpted themes start open - a closed row called "New themes" is what hid them from him
 function blockHtml(id, titleHtml, inner, subHtml) {
   return `<details class="blk" data-blk="${id}"${(blkOpen[id] ? ' open' : '')}><summary data-seen="blk-${id}"><span class="blk-t">${titleHtml}${newDot(`blk-${id}`)}</span>${(subHtml ? `<small>${subHtml}</small>` : '')}</summary><div class="blk-b">${inner}</div></details>`;
 }

@@ -212,7 +212,15 @@ function bindHomeLayout(root) { $$('[data-hl]', root).forEach(b => { b.onclick =
 var THEME_REPLACED = { mocha: 'onyxgold', gadget: 'slatenavy', dracula: 'dusksunset', sand: 'harborbeige', violet: 'prismdark', sunset: 'meadowcoral', embersolarrev: 'embersolar', kyotomatcharev: 'kyotomatcha' }; // 6.10: a saved old id moves to its replacement
 var THEME_LAYOUT = { hwgunmetal: 'led', hwgunmetalmixed: 'led', hwcarboncyan: 'led', hwcarboncyanmixed: 'led', hwtitanium: 'led', hwtitaniummixed: 'led', hwobsidian: 'led', hwobsidianmixed: 'led', hwbronze: 'led', hwbronzemixed: 'led', embersolar: 'dial', kyotomatcha: 'dial', graphitelime: 'dial', midnightemerald: 'dial', royalplum: 'dial', satrana: 'dial', olivecitron: 'dial', cyberglass: 'hero', onyxgold: 'hero', slatenavy: 'hero', dusksunset: 'hero', harborbeige: 'hero', prismdark: 'hero', meadowcoral: 'hero', icedial: 'dial', sandring: 'dial', mintarc: 'dial', lavpill: 'dial', graphiteknob: 'dial', railday: 'hero', emberglass: 'hero', greenglass: 'hero', amber3d: 'hero', neoblocks: 'hero', icesquircle: 'hero', silveredge: 'strip', midnightdial: 'dial', rosedial: 'dial', emeralddial: 'dial' };
 var THEME_MENU = { hwgunmetal: 'tabs', hwgunmetalmixed: 'tabs', hwcarboncyan: 'tabs', hwcarboncyanmixed: 'tabs', hwtitanium: 'tabs', hwtitaniummixed: 'tabs', hwobsidian: 'tabs', hwobsidianmixed: 'tabs', hwbronze: 'tabs', hwbronzemixed: 'tabs', embersolar: 'tabs', kyotomatcha: 'tabs', graphitelime: 'tabs', midnightemerald: 'tabs', royalplum: 'tabs', satrana: 'tabs', olivecitron: 'tabs', cyberglass: 'side', onyxgold: 'tabs', dusksunset: 'tabs', prismdark: 'tabs', slatenavy: 'tabs', harborbeige: 'tabs', meadowcoral: 'tabs', lavpill: 'tabs', amber3d: 'tabs', neoblocks: 'tabs', silveredge: 'side', icesquircle: 'tabs', railday: 'rail', emberglass: 'side', greenglass: 'side' };
-function layoutName() { const st = S && S.settings; return layoutInfo((st && st.layout) || (st && THEME_LAYOUT[st.theme]) || '')[0]; }
+function layoutName() {
+  const st = S && S.settings;
+  const th = (st && st.theme) || '';
+  const byTh = st && st.layoutByTheme;
+  // 6.60: a layout he picked while on this theme wins, then the hardware LED default, then his global choice
+  if (byTh && byTh[th]) return layoutInfo(byTh[th])[0];
+  if (THEME_LAYOUT[th] === 'led') return 'led';
+  return layoutInfo((st && st.layout) || (st && THEME_LAYOUT[th]) || '')[0];
+}
 function isGridLayout() { return layoutName() === 'grid'; }
 // 2.13.0: eight styles like the reference sheet (grid menu, side menu, tab bar, FAB menu, bottom sheet,
 // three dots, rectangular side rail, rudder). Phones / tablets only: a wide window always shows the sidebar.

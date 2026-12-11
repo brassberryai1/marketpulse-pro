@@ -1,11 +1,18 @@
 {
- "version": "6.60",
+ "version": "6.61",
  "notes": [
+  "6.61 fixes the Home layout row on the Theme page: a layout tapped there is now recorded for the theme on screen, the same way the All layouts picker records it, so tapping Dial on a hardware theme no longer falls back to the LED panel on the next load. Nothing else changes.",
   "6.60 puts the ten hardware themes behind two Theme Plus entries, Hardware LED and Hardware Mixed, each with the five colours from his Assets Pie source in a chooser, and makes a hardware LED theme open on the LED panel Home by default unless he has picked a layout for that theme.",
-  "6.59 applies his Assets Pie hardware source to the LED panel Home in Bronze Warm Gold: chassis gradient with the 3px grain, the dial as a carved well with one arc that is the class's share of the whole portfolio (ALL is a full ring), rocker toggles with the LED slit in the thumb, class buttons in sockets, the recessed slider and the metric stack, at his type scale. Zero glass.",
-  "6.58 rebuilds the LED panel Home to his Assets Pie reference: the dial sits on a shaded disc with the ring on its rim and a short yellow dash under the day move, the Return Window is a two-handle range that names the span it selects, and the Portfolio Breakdown rows sit in one recessed well with glowing dots."
+  "6.59 applies his Assets Pie hardware source to the LED panel Home in Bronze Warm Gold: chassis gradient with the 3px grain, the dial as a carved well with one arc that is the class's share of the whole portfolio (ALL is a full ring), rocker toggles with the LED slit in the thumb, class buttons in sockets, the recessed slider and the metric stack, at his type scale. Zero glass."
  ],
  "history": [
+  {
+   "version": "6.61",
+   "date": "2026-12-11",
+   "notes": [
+    "6.61 fixes the Home layout row on the Theme page: a layout tapped there is now recorded for the theme on screen, the same way the All layouts picker records it, so tapping Dial on a hardware theme no longer falls back to the LED panel on the next load. Nothing else changes."
+   ]
+  },
   {
    "version": "6.60",
    "date": "2026-12-11",

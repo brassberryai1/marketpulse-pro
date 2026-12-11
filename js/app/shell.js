@@ -197,7 +197,11 @@ function homeLayoutRowHtml() {
 }
 function setHomeLayout(v, root) {
   if (!HOME_LAYOUTS.some(l => { return l[0] === v; })) return;
-  S.settings.layout = v; saveUi(); applyLayout();
+  S.settings.layout = v;
+  // 6.61: a tap here is a choice for the theme that is on screen, exactly like the All layouts picker, so a hardware
+  // theme cannot fall back to its LED default on the next load
+  S.settings.layoutByTheme = Object.assign({}, S.settings.layoutByTheme || {}, { [(S.settings.theme || 'auto')]: v });
+  saveUi(); applyLayout();
   if (v === 'dial' || v === 'hero' || v === 'strip') { try { applyMenuLayout(); } catch (e) { } }
   if (root) {
     $$('[data-hl]', root).forEach(b => { const on = b.getAttribute('data-hl') === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });

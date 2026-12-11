@@ -1,11 +1,18 @@
 {
-  "version": "6.64",
+  "version": "6.65",
   "notes": [
+    "6.65 makes the Portfolio Breakdown on the LED panel a real breakdown: every class he holds gets its own row with its value and change, even when the dial is filtered to one class, and tapping a row opens that class as a portfolio of its own holdings, each with quantity, value and change, with a way back.",
     "6.64 puts the seven sculpted 3D dials behind one Theme Plus entry the same way the hardware kits work: one tile opens a chooser with all seven colours, the seven individual tiles leave the grid, and nothing is deleted, the seven ids and their palettes stay exactly as they are. The layout is shared, as before.",
-    "6.63 fixes the LED panel in a laptop or desktop window: the panel is capped and sits at the left instead of stretching across the whole content area, the colour rack keeps its place directly above the header with cap-sized caps, and the left column stacks the switches, the class buttons and the dial so the panel has no empty band. The phone view is unchanged.",
-    "6.62 puts the five hardware colours on the LED panel itself: a compact rack of five machined caps with lit slits above the panel header, the active one pressed in, and tapping one recolours the panel without leaving Home. Only the ten hardware themes show it."
+    "6.63 fixes the LED panel in a laptop or desktop window: the panel is capped and sits at the left instead of stretching across the whole content area, the colour rack keeps its place directly above the header with cap-sized caps, and the left column stacks the switches, the class buttons and the dial so the panel has no empty band. The phone view is unchanged."
   ],
   "history": [
+    {
+      "version": "6.65",
+      "date": "2026-12-11",
+      "notes": [
+        "6.65 makes the Portfolio Breakdown on the LED panel a real breakdown: every class he holds gets its own row with its value and change, even when the dial is filtered to one class, and tapping a row opens that class as a portfolio of its own holdings, each with quantity, value and change, with a way back."
+      ]
+    },
     {
       "version": "6.64",
       "date": "2026-12-11",

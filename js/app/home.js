@@ -1321,19 +1321,68 @@ function ledSubLine(k, rows, n) {
   }
   return n + ' ' + w;
 }
+// 6.65: the breakdown is the whole portfolio, so a class filter on the dial no longer shrinks it to one row
+function ledBreakRows() {
+  const scoped = (ledT && ledT.rows) || [];
+  if (!clsApplies()) return scoped;
+  try { const all = summarizeForRender(scopeOpts('')); if (all && all.rows) return all.rows; } catch (e) { }
+  return scoped;
+}
+function ledBreakWin() {
+  if (!clsApplies()) return ledWindow(ledT, ledFrom, ledToIdx());
+  try { return ledWindow({ rows: ledBreakRows() }, ledFrom, ledToIdx()); } catch (e) { return { classes: {} }; }
+}
 function ledBreakRowsHtml(W) {
-  const rows = (ledT && ledT.rows) || [];
+  const rows = ledBreakRows();
+  const WB = ledBreakWin();
   const value = {};
   rows.forEach(r => { const k = C.viewClass(r.h); value[k] = (value[k] || 0) + Math.max(0, +r.value || 0); });
   const list = LED_CLS.filter(c => { return (value[c[0]] || 0) >= 1; });
   if (!list.length) return '<p class="hint">Nothing in view.</p>';
+  const inView = clsApplies() ? clsFilter : '';
   return list.map(c => {
     const k = c[0];
-    const o = (W.classes || {})[k];
+    const o = (WB.classes || {})[k];
     const pct = o && isFinite(o.pct) ? o.pct : NaN;
     const n = ledCount(k, rows);
-    return '<div class="led-row" data-ledk="' + k + '"><i class="led-dot" aria-hidden="true"></i><div class="led-row-mid"><b>' + esc(c[1]) + '</b><small>' + esc(ledSubLine(k, rows, n)) + '</small></div><div class="led-row-val"><b data-amt>' + C.fmtShort(value[k]) + '</b><small class="' + (isFinite(pct) ? cls(pct) : 'muted') + '" data-amt' + (isFinite(pct) ? '' : ' title="no price history for this window"') + '>' + (isFinite(pct) ? C.fmtPct(pct) : '\u2014') + '</small></div></div>';
+    return '<button type="button" class="led-row' + (k === inView ? ' in-view' : '') + '" data-ledk="' + k + '" aria-label="' + esc(c[1] + ', ' + C.fmtShort(value[k]) + ', open the holdings') + '"><i class="led-dot" aria-hidden="true"></i><div class="led-row-mid"><b>' + esc(c[1]) + '</b><small>' + esc(ledSubLine(k, rows, n) + (k === inView ? ' \u00B7 in view' : '')) + '</small></div><div class="led-row-val"><b data-amt>' + C.fmtShort(value[k]) + '</b><small class="' + (isFinite(pct) ? cls(pct) : 'muted') + '" data-amt' + (isFinite(pct) ? '' : ' title="no price history for this window"') + '>' + (isFinite(pct) ? C.fmtPct(pct) : '\u2014') + '</small></div><i class="led-go" aria-hidden="true">\u203A</i></button>';
   }).join('');
+}
+// 6.65: one holding's change over the same window the panel is showing
+function ledRowPct(r, from, to) {
+  const native = (from === 0 && to === 4) ? 'day' : ((from === 4 && to === 4) ? 'all' : '');
+  if (native === 'day') return +r.dayChangePct;
+  if (native === 'all') return +r.pnlPct;
+  const e = (typeof ledEnds === 'function') ? ledEnds(r, from, to) : null;
+  if (!e || !e.v0) return NaN;
+  return (e.v1 - e.v0) / e.v0 * 100;
+}
+// 6.65: a breakdown row opens that class as a portfolio of its own holdings, with a way back to Home
+function openLedClsSheet(k) {
+  const t = summarizeForRender(scopeOpts(k));
+  const rows = (t.rows || []).filter(r => { return (+r.value || 0) > 0.5; }).sort((a, b) => { return b.value - a.value; });
+  const meta = LED_CLS.filter(c => { return c[0] === k; })[0] || [k, viewClsLabel(k)];
+  const from = ledFrom, to = ledToIdx();
+  const w = ledWindow(t, from, to);
+  const pct = (w.classes || {})[k] && isFinite(w.classes[k].pct) ? w.classes[k].pct : NaN;
+  openSheet('\u25C9 ' + meta[1], body => {
+    body.innerHTML = '<div class="dds">' +
+      '<div class="ledcls-head"><small class="dds-lbl">' + esc(meta[1]) + '</small>' +
+      '<b class="dds-val" data-amt>' + C.fmtShort(t.value || 0) + '</b>' +
+      '<span class="dds-day ' + (isFinite(pct) ? cls(pct) : 'muted') + '">' + (isFinite(pct) ? C.fmtPct(pct) : '\u2014') + ' \u00B7 ' + esc(ledWinLabel()) + '</span>' +
+      '<small class="dds-sub">' + rows.length + (rows.length === 1 ? ' holding' : ' holdings') + ' \u00B7 invested ' + C.fmtShort(t.invested || 0) + '</small></div>' +
+      '<div class="dds-rows ledcls-rows">' + (rows.length ? rows.map(r => {
+        const p = ledRowPct(r, from, to);
+        return '<div><span class="dds-rn">' + esc(r.name || '\u2014') + '<small class="muted">' + esc(r.sub || '') + '</small></span><b data-amt>' + C.fmtShort(r.value || 0) + '<small class="' + (isFinite(p) ? cls(p) : 'muted') + '">' + (isFinite(p) ? C.fmtPct(p) : '\u2014') + '</small></b></div>';
+      }).join('') : '<div class="muted small">Nothing in this class yet.</div>') + '</div>' +
+      '<div class="row gap wrap mt"><button type="button" class="btn ghost sm" data-ledclsf="1">Show only this on Home</button></div>' +
+      '</div>';
+    const f = $('[data-ledclsf]', body);
+    if (f) f.onclick = () => { closeTop(); setClsFilter(k); };
+  }, '', { size: 'form' });
+}
+function bindLedRows(root) {
+  $$('[data-ledk]', root || document).forEach(b => { b.onclick = () => openLedClsSheet(b.getAttribute('data-ledk')); });
 }
 function ledPanelHtml(t) {
   ledT = t;
@@ -1374,7 +1423,7 @@ function ledPanelHtml(t) {
     '</div>' +
     '<div class="led-stops">' + stops + '</div>' +
     '<p class="hint led-note" id="ledRetNote">' + esc(ledNote(W)) + '</p></div>' +
-    '<div class="led-break"><div class="led-break-head"><small class="led-lbl">Portfolio Breakdown</small><small class="led-live">' + ((live ? (open ? 'LIVE' : 'CLOSED') : 'PAUSED') + ' \u00B7 ' + ledCountTotal(t.rows) + (ledCountTotal(t.rows) === 1 ? ' ITEM' : ' ITEMS')) + '</small></div><div class="led-rows" id="ledRows">' + ledBreakRowsHtml(W) + '</div></div>' +
+    '<div class="led-break"><div class="led-break-head"><small class="led-lbl">Portfolio Breakdown</small><small class="led-live">' + ((live ? (open ? 'LIVE' : 'CLOSED') : 'PAUSED') + ' \u00B7 ' + ledCountTotal(ledBreakRows()) + (ledCountTotal(ledBreakRows()) === 1 ? ' ITEM' : ' ITEMS')) + '</small></div><div class="led-rows" id="ledRows">' + ledBreakRowsHtml(W) + '</div></div>' +
     '</div>';
 }
 // 6.59: the ring is the class in view as a share of the whole portfolio, the way his sheet draws it (ALL = full ring)
@@ -1411,7 +1460,7 @@ function ledPaintWin(root) {
   const lbl = $('#ledRetLbl', el); if (lbl) lbl.textContent = ledWinLabel();
   const val = $('#ledRetVal', el);
   if (val) { val.textContent = isFinite(W.pct) ? C.fmtPct(W.pct) : '\u2014'; val.className = isFinite(W.pct) ? cls(W.pct) : 'muted'; }
-  const rows = $('#ledRows', el); if (rows) rows.innerHTML = ledBreakRowsHtml(W);
+  const rows = $('#ledRows', el); if (rows) { rows.innerHTML = ledBreakRowsHtml(W); bindLedRows(el); }
   const note = $('#ledRetNote', el); if (note) note.textContent = ledNote(W);
   const sp = ledSpanPct();
   const fill = $('#ledFill', el);
@@ -1469,6 +1518,7 @@ function bindLedPanel(root) {
     }
     ledPaintWin(el);
   };
+  bindLedRows(el);
   if (fa) fa.oninput = () => sync('a');
   if (fb) fb.oninput = () => sync('b');
   ledPaintWin(el);

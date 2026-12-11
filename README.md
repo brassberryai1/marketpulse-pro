@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.75
+# MarketPulse Pro (web app) v6.76
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.76
+
+6.76 reads a broker's own holdings CSV without hand-mapping and without its arithmetic. **The mapping** (`FIELD_ALIASES` in `js/core.js`): Name, Quantity, Avg. Price, LTP, Invested Value and Current Value each land on the right field, and a Total row is skipped by `tableToDrafts` as before. **The broker's P&L is not imported** (`FIELD_ALIASES.statementUnrealisedPnl`): a column that just says Profit/Loss or P&L is the broker's arithmetic on the broker's prices, so the bare aliases were removed; only a column that names itself unrealised is kept, and the app still shows it on its own line as the statement's figure. The two percentage columns and the today's columns were already ignored (`IGNORE_FUZZY`, the `%` rule). **Funds are told from shares by the file** (`guessType`): names that never say fund - Quant Small Cap, SBI Contra, Parag Parikh Flexi Cap - now classify as funds by their cap/style word instead of importing as shares that could not be priced. **A row that cannot be priced** keeps its name, is valued at cost and says so (`stockMetrics` priceSource `cost`, `onlineBadge()` in `js/app/import.js`), and every row carries a Type control, so nothing becomes a share by default. Tests: `tests/mv676.test.js`, on a fabricated file in that layout.
 
 ## New in 6.75
 

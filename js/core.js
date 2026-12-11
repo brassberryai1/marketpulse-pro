@@ -1281,7 +1281,10 @@
     value: ['holding value', 'total value', 'market val', 'value at cmp', 'current value', 'market value', 'cur. val', 'present value', 'value', 'valuation', 'mkt value', 'closing value', 'current market value', 'value at ltp', 'present market value'],
     exchange: ['exchange', 'exch', 'exch.', 'segment'],
     date: ['date', 'date of purchase', 'acquisition date', 'allotment date', 'buy date', 'purchase date', 'trade date', 'investment date'],
-    statementUnrealisedPnl: ['unrealised pnl', 'unrealized pnl', 'unrealised p&l', 'unrealized p&l', 'unrealised profit', 'unrealized profit', 'unrealised profit/loss', 'unrealized profit/loss', 'unrealised gain/loss', 'unrealized gain/loss', 'p&l', 'pnl', 'profit & loss', 'profit/loss', 'profit loss', 'gain/loss', 'gain loss', 'overall p&l', 'notional p&l', 'unrealised', 'unrealized'],
+    // 6.76: a column that just says Profit/Loss (or P&L) is the broker's own arithmetic on the broker's own prices. The app
+    // computes its own, so it is ignored on import; only a column that names itself unrealised is kept, and even then it is
+    // shown on its own line as the statement's figure, never as the app's.
+    statementUnrealisedPnl: ['unrealised pnl', 'unrealized pnl', 'unrealised p&l', 'unrealized p&l', 'unrealised profit', 'unrealized profit', 'unrealised profit/loss', 'unrealized profit/loss', 'unrealised gain/loss', 'unrealized gain/loss', 'unrealised', 'unrealized'],
     realizedPnl: ['realised pnl', 'realized pnl', 'realised p&l', 'realized p&l', 'realised profit', 'realized profit', 'realised profit/loss', 'realized profit/loss', 'realised gain/loss', 'realized gain/loss'],
     member: ['member', 'owner', 'holder', 'account', 'family member', 'name of holder'],
     position: ['position', 'side', 'type', 'buy/sell', 'long/short']
@@ -1398,7 +1401,11 @@
     const t = (r.name || '') + ' ' + (r.symbol || '');
     // 2.14.1: ETFs / BeES have INF ISINs but are exchange-listed shares
     if (/\b(etf|bees)\b/i.test(r.name || '') && !/\b(fund of funds?|fof)\b/i.test(t)) return 'stock';
-    if (/^INF/.test(r.isin || '') || /\b(fund|scheme|plan|growth|idcw|dividend option|direct|regular)\b/i.test(t)) return 'mf';
+    if (/^INF/.test(r.isin || '')) return 'mf';
+    // 6.76: fund names that never say "fund" - Quant Small Cap, SBI Contra, Parag Parikh Flexi Cap - were landing as stocks
+    // and then failing to price. A style / cap / option word is what a fund name has and a company name does not.
+    if (/\b(fund|scheme|plan|growth|idcw|dividend option|direct|regular)\b/i.test(t)) return 'mf';
+    if (/\b(flexi ?cap|small ?cap|mid ?cap|large ?cap|multi ?cap|micro ?cap|mega ?cap|contra|elss|nfo|arbitrage|liquid|overnight|gilt|index fund|fund of funds|fof|cap fund)\b/i.test(t)) return 'mf';
     return 'stock';
   }
 

@@ -168,8 +168,12 @@ function renderReports(el) {
   const t = C.summarize(S, ctx(), scopeOpts());
   const R = A.buildReports(t.rows, CACHE.quotes, CACHE.stats || {}, 15, CACHE.avgVol || {});
   const stocksN = R.stocks.length;
-  const mfList = stocksN ? [] : mfReportRows(t.rows);
-  const mfMode = !stocksN && mfList.length > 0;
+  // 6.53: the Reports wording follows the selected scope, not whichever rows survived the filter
+  const clsScoped = clsApplies() ? clsFilter : '';
+  const fundScope = clsScoped === 'mf';
+  const mfList = (fundScope || !stocksN) ? mfReportRows(t.rows) : [];
+  const mfMode = fundScope || (!stocksN && mfList.length > 0);
+  const noStockFundScope = !!(clsScoped && !fundScope && !stocksN); // FDs / SGBs / Bonds: gainers and losers do not apply
   const statsN = R.stocks.filter(a => { return CACHE.stats && CACHE.stats[a.ys]; }).length;
   let x = `<div class="chips rp-chips">${RP_SECTIONS.map(s => { return `<button class="chip${(rpSec === s[0] ? ' on' : '')}" data-rp="${s[0]}">${s[1]}</button>`; }).join('')}</div>`;
   const pinned = spItems().indexOf(`rp:${rpSec}`) >= 0;
@@ -177,7 +181,23 @@ function renderReports(el) {
   x += `<div class="rp-pinbar"><span class="muted small">${rm[0]} ${esc(rm[1])}</span><button type="button" class="btn sm ghost${(pinned ? ' on' : '')}" id="rpPin" data-pin="rp:${esc(rpSec)}">${(pinned ? '📌 In side panel' : '📌 Add to side panel')}</button></div>`;
   x += `<div class="rp-status">${priceStatusHtml(t, true)}`;
   if (statsProgress && !mfMode) x += `<div class="pstat" id="statsProg">📈 Loading 52-week / all-time data <span>${statsProgress.done} / ${statsProgress.total}</span><div class="prog"><i style="width:${(statsProgress.done / statsProgress.total * 100).toFixed(0)}%"></i></div></div>`;
-  x += `<div class="pstat muted">${(mfMode ? `${mfList.length} mutual fund${mfList.length === 1 ? '' : 's'}` : `${stocksN} stocks`)}${(isScoped() ? ` in ${esc(scopeName())}` : ` across ${S.members.length} folders`)} · ${priceMixText()}${(mfMode ? '' : ` · ATH/ATL: ${statsN}/${stocksN} loaded`)}</div></div>`;
+  // 6.53: every number in this line comes from the rows in view; a filtered count next to an unfiltered folder total read as "0 stocks across 17 folders"
+  const fseen = {}; let foldersN = 0;
+  t.rows.forEach(r => { if (!fseen[r.memberId]) { fseen[r.memberId] = 1; foldersN++; } });
+  // 6.53: the count noun follows the rows in view, so an FDs or Bonds view never reads "0 stocks"
+  const CLS_ONE = { fd: 'FD', sgb: 'SGB', bond: 'bond' };
+  const rowsByCls = {};
+  t.rows.forEach(r => { const k = C.viewClass(r.h); rowsByCls[k] = (rowsByCls[k] || 0) + 1; });
+  const rowKeys = Object.keys(rowsByCls).filter(k => { return k !== 'stock' && k !== 'mf'; });
+  const plainNoun = (n, one) => { return n + ' ' + one + (n === 1 ? '' : 's'); };
+  const otherNoun = (n, keys, cls) => {
+    if (keys.length === 1 && CLS_ONE[keys[0]]) return plainNoun(n, CLS_ONE[keys[0]]);
+    if (!n && CLS_ONE[cls]) return '0 ' + CLS_ONE[cls] + 's';
+    return n + ' asset' + (n === 1 ? '' : 's');
+  };
+  const countTxt = mfMode ? plainNoun(mfList.length, 'fund') : (stocksN ? plainNoun(stocksN, 'stock') : otherNoun(t.rows.length, rowKeys, clsScoped));
+  const scopeTxt = clsScoped ? `${esc(viewClsLabel(clsScoped))} · ` : (isScoped() ? `${esc(scopeName())} · ` : '');
+  x += `<div class="pstat muted">${scopeTxt}${countTxt} across ${foldersN} folder${(foldersN === 1 ? '' : 's')} · ${priceMixText()}${(mfMode ? '' : ` · ATH/ATL: ${statsN}/${stocksN} loaded`)}</div></div>`;
   const sec = rpSec;
   let body = '';
   const rr = () => { renderReports(el); };
@@ -214,7 +234,9 @@ function renderReports(el) {
   } else if (sec === 'heatmaps') {
     body = `<div class="card wide"><h3>My holdings heatmap <span class="muted small">size = current value · colour = today\'s % change${(isScoped() ? ` · ${esc(scopeName())}` : ' · whole family (use the filter above)')}</span></h3><div class="treemap big" id="rpTmap"></div><div class="heat-legend"><span>-4%</span><i></i><span>+4%</span></div></div>${indicesCard('wide')}`;
   } else if (sec === 'movers') {
-    if (mfMode) {
+    if (noStockFundScope) {
+      body = `<div class="card"><h3>🚀 Top gainers today</h3><p class="hint">Gainers and losers rank stocks and mutual funds. This view is filtered to ${esc(viewClsLabel(clsScoped))}, so there is nothing to rank here.</p><button type="button" class="btn sm ghost" id="rpAllCls">Show all assets</button></div>`;
+    } else if (mfMode) {
       const mfG = mfList.filter(a => { return a.dayKnown && isFinite(a.dayPct) && a.dayPct > 0; }).sort((a, b) => { return b.dayPct - a.dayPct; }).slice(0, 15);
       const mfL = mfList.filter(a => { return a.dayKnown && isFinite(a.dayPct) && a.dayPct < 0; }).sort((a, b) => { return a.dayPct - b.dayPct; }).slice(0, 15);
       body = `<div class="rp-2"><div class="card"><h3>🚀 Top gainers today <span class="muted small">mutual funds</span></h3>${tableHtml('g', mfCols(), mfG, { sort: 'day', rowAttr: idAttr, empty: 'No mutual fund gainers yet' })}</div>`;
@@ -297,6 +319,7 @@ function renderReports(el) {
   $$('[data-mfplatgo]', el).forEach(n => { n.onclick = () => { mfFilter.plat = n.getAttribute('data-mfplatgo'); setTab('mfs'); }; });
   if (sec === 'mfbroker') $$('.list-item[data-id]', el).forEach(n => { n.onclick = () => { openStockSheet(n.getAttribute('data-id')); }; });
   $$('[data-act="unpriced"]', el).forEach(n => { n.onclick = showUnpriced; });
+  const rpCls = $('#rpAllCls', el); if (rpCls) rpCls.onclick = () => { setClsFilter(''); };
   $$('.bar-row[data-pf]', el).forEach(n => { n.onclick = () => { openPortfolioReport(n.getAttribute('data-pf')); }; });
   if ($('#dStock', el)) Charts.donut($('#dStock', el), stockAlloc(R.stocks, 10), { size: 140 });
   const shb = $('#shLoad', el);if (shb) shb.onclick = () => { loadShareholdingTop(30); renderReports(el); };

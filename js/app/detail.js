@@ -195,6 +195,8 @@ function stockDetailInto(body, entry, h, o) {
       x += `<div class="psrc"><span class="px-stamp${(stamp.ok ? '' : (stamp.old ? ' old' : ' bad'))}${(stamp.slow ? ' slow' : '')}"${(stamp.why ? ` title="${esc(stamp.why)}"` : '')}>${esc(stamp.text)}</span>${(q && (q.src === 'yahoo' || !q.src) ? ' <span class="muted">· Yahoo Finance may be delayed ~15 min</span>' : '')}</div>`;
       x += `<div class="psrc" id="bseLive"><button class="btn sm ghost" id="bseBtn" type="button">⚡ Get live ${(isBseScrip(h) || !nseAvailable() ? 'BSE' : 'NSE / BSE')} price now</button></div>`;
       x += '</div></div>';
+      if (!o.group && h.position === 'short') x += `<div class="card soft warn-t"><b>SHORT position</b> · ${C.fmtNum(h.qty, 4)} sh sold at ${(h.avgPrice ? C.fmtINR(h.avgPrice) : '—')} · while a holding is marked short its profit is shown the other way round on purpose. Tap Cover short to close it, or Edit → Position → Long (bought) if it was never a short.</div>`;   // 6.75: never leave a short page with no way forward
+      if (!o.group) x += tradeBtnsHtml(h);   // 6.75: Sell / Cover at the top of the page, where he looks for it
       x += `<div class="chips" style="margin-top:12px">${[['1d', '1D'], ['5d', '5D'], ['1mo', '1M'], ['6mo', '6M'], ['1y', '1Y'], ['5y', '5Y']].map(rg => { return `<button class="chip${(range === rg[0] ? ' on' : '')}" data-rg="${rg[0]}">${rg[1]}</button>`; }).join('')}</div>`;
       x += '<div class="chart-box"><div class="chart-tip" id="ctip"></div><canvas id="pchart"></canvas></div><div class="chart-src" id="csrc" aria-live="polite"></div></div>';
       x += '<div class="card" id="cdlCard"><h3>🕯️ Candles &amp; patterns <span class="muted small">last 60 days</span></h3><div id="cdlBox" class="muted small">Loading candles…</div></div>';
@@ -319,6 +321,7 @@ function mfDetailInto(body, entry, h, o) {
       const plat = mfPlatformOf(h);
       x += `<div class="mf-folio"><small>Broker / platform</small><b>${(plat ? esc(plat) + (h.mfBroker ? '' : ` <span class="muted small">(from ${(member(h.memberId) && C.mfPlatform({}, member(h.memberId)) ? 'sub-folder' : 'statement')})</span>`) : '<span class="muted">not set · Edit to add</span>')}</b></div>`;
       x += `<div style="font-size:26px;font-weight:800;margin:4px 0">NAV ${(r.m.hasPrice ? C.fmtNum(r.m.price, 4) : '—')}</div><div class="muted small">as of ${esc(n.date || '—')}${(n.category ? ` · ${esc(n.category)}` : '')}</div>`;
+      if (!o.group) x += tradeBtnsHtml(h);   // 6.75: Sell at the top here too
       x += `<div class="chips" style="margin-top:12px">${[[30, '1M'], [182, '6M'], [365, '1Y'], [1095, '3Y'], [1825, '5Y']].map(rg => { return `<button class="chip${(range === rg[0] ? ' on' : '')}" data-rg="${rg[0]}">${rg[1]}</button>`; }).join('')}</div>`;
       x += '<div class="chart-box"><div class="chart-tip" id="ctip"></div><canvas id="pchart"></canvas></div><div class="chart-src" id="csrc" aria-live="polite"></div></div>';
       x += mfRatingCard(h);
@@ -389,20 +392,64 @@ function tradesHtml(h) {
   if (!h.txns || !h.txns.length) return '';
   const mf = h.type === 'mf';
   const money0 = v => { return C.fmtINR(v, 0); };
-  return `<div class="card"><h3>Trades <small class="muted">buy and sell history</small></h3>${h.txns.slice().reverse().map(t => {
-  return `<div class="tx-row"><div class="grow"><b>${(t.t === 'buy' ? 'Bought ' : 'Sold ')}${C.fmtNum(t.qty, mf ? 3 : 4)}${(mf ? ` units @ NAV ${C.fmtNum(t.price, 4)}` : ` sh @ ${C.fmtINR(t.price)}`)}</b><small>${(t.date ? C.fmtDate(t.date) : '—')}</small></div>${(t.t === 'sell' ? `<div class="li-right"><b class="${cls(t.pnl)}">${sgn(t.pnl, money0)}</b><span class="muted">realised</span></div>` : `<div class="li-right"><b>${money0(t.qty * t.price)}</b><span class="muted">paid</span></div>`)}</div>`;
+  return `<div class="card"><h3>Trades <small class="muted">buy, sell and cover history</small></h3>${h.txns.slice().reverse().map(t => {
+  const out = t.t === 'sell' || t.t === 'cover';
+  const word = t.t === 'buy' ? 'Bought ' : (t.t === 'cover' ? 'Covered ' : 'Sold ');
+  return `<div class="tx-row"><div class="grow"><b>${word}${C.fmtNum(t.qty, mf ? 3 : 4)}${(mf ? ` units @ NAV ${C.fmtNum(t.price, 4)}` : ` sh @ ${C.fmtINR(t.price)}`)}</b><small>${(t.date ? C.fmtDate(t.date) : '—')}</small></div>${(out ? `<div class="li-right"><b class="${(typeof t.pnl === 'number' ? cls(t.pnl) : 'muted')}">${(typeof t.pnl === 'number' ? sgn(t.pnl, money0) : '—')}</b><span class="muted">realised</span></div>` : `<div class="li-right"><b>${money0(t.qty * t.price)}</b><span class="muted">paid</span></div>`)}</div>`;
 }).join('')}</div>`;
 }
+// 6.75: the row is drawn twice - once at the top of the page, where he looks, and once at the bottom where it has always
+// been - so it is bound by data-trade, not by id. A short gets "Cover short" instead: it is not sold, it is bought back.
 function tradeBtnsHtml(h) {
-  if (h.position === 'short') return '';
+  const short = h.position === 'short';
   const held = h.type === 'mf' ? +h.units > 0 : +h.qty > 0;
-  return `<div class="row trade-acts" style="gap:10px;margin-bottom:10px"><button type="button" class="btn block" id="tBuy" data-seen="buy">＋ Buy more${newDot('buy')}</button>${(held ? `<button type="button" class="btn ghost block" id="tSell" data-seen="sell">− Sell${newDot('sell')}</button>` : '')}</div>`;
+  const buy = short ? '' : `<button type="button" class="btn block" data-trade="buy" data-seen="buy">＋ Buy more${newDot('buy')}</button>`;
+  const sell = short
+    ? (held ? `<button type="button" class="btn ghost block" data-trade="cover" data-seen="cover">− Cover short${newDot('cover')}</button>` : '')
+    : (held ? `<button type="button" class="btn ghost block" data-trade="sell" data-seen="sell">− Sell${newDot('sell')}</button>` : '');
+  return `<div class="row trade-acts" style="gap:10px;margin-bottom:10px">${buy}${sell}</div>`;
 }
 function bindTradeBtns(body, h) {
-  const b = $('#tBuy', body);
-  const s = $('#tSell', body);
-  if (b) b.onclick = () => { openTrade(h, 'buy'); };
-  if (s) s.onclick = () => { openTrade(h, 'sell'); };
+  $$('[data-trade]', body).forEach(b => {
+    b.onclick = () => {
+      const k = b.getAttribute('data-trade');
+      if (k === 'cover') openCover(h); else openTrade(h, k);
+    };
+  });
+}
+// 6.75: covering a short. Realised = (price he sold at - price he bought back at) x shares; blank when the sold price is
+// not known, never a number built on a guess.
+function openCover(h0) {
+  const h = holdingNow(h0);
+  const r = C.holdingRow(h, { members: S.members, quotes: CACHE.quotes, navs: CACHE.navs });
+  const held = +h.qty || 0;
+  const sold = +h.avgPrice || 0;
+  const nm = C.stockName(h) || h.symbol || '';
+  openSheet('Cover short ' + nm, body => {
+    body.innerHTML = `<div class="card"><div class="stats"><div><small>Short now</small><b>${C.fmtNum(held, 4)} sh</b></div><div><small>Sold at</small><b>${(sold ? C.fmtINR(sold) : '—')}</b></div></div><div class="grid2">${fld('Shares to cover', inp('cv_qty', '', 'number', 'step="any" min="0" inputmode="decimal"'))}${fld('Cover price per share', inp('cv_px', r.m.hasPrice ? +(+r.m.price).toFixed(2) : '', 'number', 'step="any" min="0" inputmode="decimal"'))}</div>${fld('Date', inp('cv_date', isoDay(new Date()), 'date'))}<button type="button" class="btn sm ghost" id="cv_all">Cover all ${C.fmtNum(held, 4)}</button><p class="hint" id="cv_prev" aria-live="polite"></p><button type="button" class="btn block" id="cv_go">Cover</button><p class="hint">Realised P&amp;L = (sold price − cover price) × shares covered.${(sold ? '' : ' The price he sold at is not recorded, so the realised figure will be left blank - add it in Edit first to see it.')}</p></div>`;
+    const g = id => { return +$(id, body).value; };
+    const prev = () => {
+      const q = g('#cv_qty');
+      const p = g('#cv_px');
+      const o = $('#cv_prev', body);
+      if (!(q > 0) || !(p > 0)) { o.textContent = ''; return; }
+      if (q > held + 1e-9) { o.innerHTML = `<span class="warn-t">The short is only ${C.fmtNum(held, 4)} shares.</span>`; return; }
+      o.innerHTML = sold > 0
+        ? `Realised P&amp;L <b class="${cls((sold - p) * q)}">${sgn((sold - p) * q, v => { return C.fmtINR(v, 0); })}</b>${(q >= held - 1e-9 ? ' · closes the short' : ` · ${C.fmtNum(held - q, 4)} left`)}`
+        : '<span class="warn-t">Sold price not recorded: the realised figure will be left blank.</span>';
+    };
+    $('#cv_qty', body).oninput = prev; $('#cv_px', body).oninput = prev;
+    $('#cv_all', body).onclick = () => { $('#cv_qty', body).value = held; prev(); };
+    $('#cv_go', body).onclick = () => {
+      const q = g('#cv_qty');
+      const p = g('#cv_px');
+      const d = $('#cv_date', body).value;
+      if (!(q > 0) || !(p > 0) || !d) return toast('Enter the shares, the cover price and the date');
+      if (q > held + 1e-9) return toast(`The short is only ${C.fmtNum(held, 4)} shares`);
+      closeTop();
+      doChange('Cover short ' + nm, () => { C.coverShort(holdingNow(h), q, p, d); }, `Covered ${C.fmtNum(q, 4)} of ${nm}`);
+    };
+  }, '', { size: 'form' });
 }
 function openTrade(h0, kind) {
   const h = holdingNow(h0);

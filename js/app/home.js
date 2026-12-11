@@ -132,6 +132,13 @@ function renderDashboard(el) {
   const dv = divIncome();
   h += `<div class="kpi k4 tap" data-kpi="dividends" role="button" tabindex="0"><small>Dividends (12 m)</small><b>${(dv ? C.fmtShort(isScoped() ? scopeIds().reduce((a, id) => { return a + (dv.byMember[id] || 0); }, 0) : dv.total) : '—')}</b><span>${(dv ? 'estimated, NSE ex-dates' : 'open Reports to load')}</span></div>`;
   h += '</div>';
+  // 6.75: what he actually made - every figure here comes from a date and an amount he entered, and an imported figure
+  // with no date is kept out of the year on purpose
+  const RL = C.realizedLedger(S);
+  const rFy = C.realizedThisFy(S);
+  const rAny = RL.years.length || RL.undated.count;
+  h += `<div class="card span2 realised-strip" id="realisedStrip" role="button" tabindex="0"><div class="row between wrap gap"><div class="grow"><h3 style="margin:0">Realised <span class="muted small">what you actually made · this financial year, Apr to Mar</span></h3><div class="small muted">${(RL.years.length ? RL.years[0].count + ' exit' + (RL.years[0].count === 1 ? '' : 's') + ' recorded this year' : 'no exits recorded this year yet')}${(RL.undated.count ? ' · ' + RL.undated.count + ' imported figure' + (RL.undated.count === 1 ? '' : 's') + ' with no date, kept separate' : '')}</div></div><div class="li-right"><b class="${(rAny ? cls(rFy) : 'muted')}">${(rAny ? sgn(rFy, v => { return C.fmtINR(v, 0); }) : '—')}</b><span class="muted">${(RL.total ? 'all time ' + C.fmtINR(RL.total, 0) : 'nothing recorded yet')}</span></div></div></div>`;
+  if (typeof shortCardHtml === 'function') h += shortCardHtml();   // 6.75: he should never have to open each holding to find a wrong SHORT
   h += mvnExtrasHtml(t); // 6.10: Nifty gauge + goal ring, shown only by the 6.10 themes
 
   if (isGridLayout() || menuLayout() === 'grid') h += quickTilesHtml();
@@ -198,10 +205,18 @@ function renderDashboard(el) {
   h += '<div id="plusSlot" class="plus-slot span2" hidden></div><div id="v5Slot" class="plus-slot span2" hidden></div>';
   // FDs
   const fds = t.rows.filter(r => { return r.type === 'fd' && r.m.fd && !r.m.fd.matured; }).sort((a, b) => { return a.m.fd.daysLeft - b.m.fd.daysLeft; }).slice(0, 4);
-  const maturedFds = t.rows.filter(r => { return r.type === 'fd' && r.m.fd && r.m.fd.matured; });
-  if (fds.length || maturedFds.length) {
+  // 6.75: a matured FD is out of net worth on its maturity date, so it is no longer in t.rows - but the money is real and
+  // still his, so it is listed here as credit pending until he records what the bank paid
+  const pendFds = (S.holdings || []).filter(x => { return x.type === 'fd' && C.fdPendingCredit(x) > 0; });
+  if (fds.length || pendFds.length) {
     h += '<div class="card"><h3>Fixed deposits</h3>';
-    maturedFds.forEach(r => { h += `<div class="list-item fd-dask" data-id="${r.id}"><div class="grow"><div class="li-title">${esc(r.name)} <span class="badge warn fd-unred">MATURED</span> <small class="muted">not redeemed</small></div><div class="li-sub">${esc(r.member)} · ${C.fmtDate(r.m.fd.maturityDate)}${(r.h.maturityInstr === 'renew' ? ' · set to auto-renew' : '')}</div><div class="row wrap gap mt"><span class="small"><b>Renewed or redeemed?</b></span><button type="button" class="btn sm" data-fdact="autorenewed" data-fid="${esc(r.id)}">↻ Renewed</button><button type="button" class="btn sm ghost" data-fdact="withdrawn" data-fid="${esc(r.id)}">Mark redeemed</button></div></div><div class="li-right"><b>${C.fmtINR(r.value, 0)}</b><span class="muted">in net worth</span></div></div>`; });
+    pendFds.forEach(hh => {
+      const f = C.fdValue(hh);
+      const nm = (hh.bank || 'FD') + (hh.fdNo ? ` #${hh.fdNo}` : '');
+      const mem = ((S.members || []).filter(m => { return m.id === hh.memberId; })[0] || {}).name || 'Unassigned';
+      const amt = C.fdPendingCredit(hh);
+      h += `<div class="list-item fd-dask" data-id="${esc(hh.id)}"><div class="grow"><div class="li-title">${esc(nm)} <span class="badge warn fd-unred">CREDIT PENDING</span></div><div class="li-sub">${esc(mem)} · matured ${C.fmtDate(f.maturityDate)}${(hh.maturityInstr === 'renew' ? ' · set to auto-renew' : '')}</div><div class="row wrap gap mt"><span class="small"><b>Renewed, or credit received?</b></span><button type="button" class="btn sm" data-fdact="autorenewed" data-fid="${esc(hh.id)}">↻ Renewed</button><button type="button" class="btn sm ghost" data-fdact="credit" data-fid="${esc(hh.id)}">Record credit</button></div></div><div class="li-right"><b>${C.fmtINR(amt, 0)}</b><span class="muted">credit pending</span></div></div>`;
+    });
     fds.forEach(r => { h += `<div class="list-item" data-id="${r.id}"><div class="grow"><div class="li-title">${esc(r.name)}</div><div class="li-sub">${esc(r.member)} · matures in ${r.m.fd.daysLeft} days</div></div><div class="li-right"><b>${C.fmtINR(r.m.fd.maturity, 0)}</b><span class="muted">${C.fmtDate(r.m.fd.maturityDate)}</span></div></div>`; });
     h += '</div>';
   }
@@ -210,6 +225,9 @@ function renderDashboard(el) {
   // 6.34: the movers strip is wired here, on every render that draws it, not inside the indices refresh - that is
   // why its 5 / 10 min chips did nothing on a cold open
   if (typeof mvWire === 'function') mvWire();
+  if (typeof bindShortCard === 'function') bindShortCard(el);
+  const rs = $('#realisedStrip');
+  if (rs) rs.onclick = () => { rpSec = 'realised'; setTab('reports'); };   // 6.75: the realised line opens the year table
   if ($('#plusSlot')) homePlus(t.rows);
   if ($('#v5Slot')) homeV5(t.rows);
   if ($('#dClass')) Charts.donut($('#dClass'), clsItems, (typeof dial7 === 'function' && dial7()) ? { size: 120, band: 0.14 } : { size: 120 });

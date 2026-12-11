@@ -105,6 +105,7 @@ function deleteHolding() { return lazyCall('detail', 'deleteHolding', this, argu
 function openStockSheet() { return lazyCall('detail', 'openStockSheet', this, arguments); }
 function openMfDetail() { return lazyCall('detail', 'openMfDetail', this, arguments); }
 function openStockDetail() { return lazyCall('detail', 'openStockDetail', this, arguments); }
+function openCover() { return lazyCall('detail', 'openCover', this, arguments); }   // 6.75: the short card on Home can cover a short before the detail screen is loaded
 // downloads
 function dlScopeVal() { return lazyCall('downloads', 'dlScopeVal', this, arguments); }
 function ensurePdfLib() { return lazyCall('downloads', 'ensurePdfLib', this, arguments); }

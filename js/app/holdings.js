@@ -184,6 +184,39 @@ function deadSectionHtml(dead) {
   return h + '</div>';
 }
 
+// 6.75: every holding the app thinks is short, in one place, with the count and a one-tap fix. A short inverts the
+// profit shown for that holding and (before 6.75) removed its Sell button, so a wrongly imported one is a wrong number
+// on a screen he trusts.
+function shortHoldingsList() {
+  return (S.holdings || []).filter(h => { return h.type === 'stock' && h.position === 'short' && !h.soldOut; });
+}
+function setHoldingLong(id) {
+  const h = (S.holdings || []).filter(x => { return x.id === id; })[0]; if (!h) return;
+  const nm = C.stockName(h) || h.symbol || 'Holding';
+  doChange('Set ' + nm + ' as long', () => { h.position = 'long'; }, nm + ' set to Long · its own profit and Sell button are back');
+}
+function shortCardHtml() {
+  const list = shortHoldingsList();
+  if (!list.length) return '';
+  const rows = list.map(h => {
+    const nm = C.stockName(h) || h.symbol || 'Holding';
+    const mem = (member(h.memberId) || {}).name || 'Unassigned';
+    return `<div class="list-item"><div class="grow"><div class="li-title">${esc(nm)} <span class="badge short">SHORT</span></div><div class="li-sub">${esc(mem)} · ${C.fmtNum(h.qty, 4)} sh${(h.avgPrice ? ' · sold at ' + C.fmtINR(h.avgPrice) : ' · sold price not recorded')}</div><div class="row wrap gap mt"><button type="button" class="btn sm ghost" data-shortfix="${esc(h.id)}">Not a short · set Long</button><button type="button" class="btn sm" data-shortcover="${esc(h.id)}">Cover short</button></div></div></div>`;
+  }).join('');
+  return `<div class="card span2 short-card"><h3>Short positions <span class="badge warn">${list.length}</span> <span class="muted small">marked SHORT · their profit is shown the other way round</span></h3>${rows}<p class="hint">If one of these was never a short, tap "Not a short · set Long": its real profit and its Buy more / Sell buttons come back. Undo is available.</p></div>`;
+}
+function bindShortCard(el) {
+  $$('[data-shortfix]', el).forEach(b => {
+    b.onclick = e => { e.stopPropagation(); e.preventDefault(); setHoldingLong(b.getAttribute('data-shortfix')); };
+  });
+  $$('[data-shortcover]', el).forEach(b => {
+    b.onclick = e => {
+      e.stopPropagation(); e.preventDefault();
+      const h = (S.holdings || []).filter(x => { return x.id === b.getAttribute('data-shortcover'); })[0];
+      if (h) openCover(h);
+    };
+  });
+}
 // 4.01: holdings sold in full stay in the data (C.soldOut) with their trades; listed here with the realised P&L
 function soldSectionHtml(lock) {
   const sold = C.summarize(S, ctx(), Object.assign({}, scopeOpts(), { includeClosed: true })).rows.filter(r => { return C.soldOut(r.h) && (!lock || r.type === lock); });
@@ -235,6 +268,7 @@ function renderHoldings(el, opts) {
   if (lock !== 'mf') h += `<button class="chip${(holdFilter.position === 'short' ? ' on' : '')}" data-pos="short">Short only</button>`;
   h += `<button class="chip${(holdFilter.pnl === 'gain' ? ' on' : '')}" data-pnl="gain">Gainers</button>`;
   h += `<button class="chip${(holdFilter.pnl === 'loss' ? ' on' : '')}" data-pnl="loss">Losers</button></div>`;
+  h += shortCardHtml();   // 6.75: the count of holdings the app thinks are short, right at the top
   if (comb) h += renderCombined(t);
   else h += `<div class="sum-strip"><div><span class="muted">Value</span><b>${C.fmtShort(val)}</b></div><div><span class="muted">Invested</span><b>${C.fmtShort(inv)}</b></div><div><span class="muted">P&amp;L</span><b class="${cls(pnl)}">${sgn(pnl, C.fmtShort)}</b></div><div><span class="muted">${dayWord()}</span><b class="${cls(day)}">${sgn(day, C.fmtShort)}</b></div></div>`;
   if (comb) { }
@@ -262,6 +296,7 @@ function renderHoldings(el, opts) {
   if (!comb && holdFilter.cls !== 'dead') h += deadSectionHtml(deadRows);
   if (!comb) h += soldSectionHtml(lock);
   el.innerHTML = h;
+  bindShortCard(el);
   bindTables(el, () => { again(); });
   bindCommon(el);
   if (typeof bindDialEntries === 'function') bindDialEntries(el);
@@ -537,7 +572,7 @@ function bindFdActs(el) {
       e.stopPropagation();e.preventDefault();
       const a = b.getAttribute('data-fdact');
       const id = b.getAttribute('data-fid');
-      if (a === 'closed' || a === 'withdrawn') setFdStatus(id, 'closed');
+      if (a === 'closed' || a === 'withdrawn' || a === 'credit') openFdCredit(id); // 6.75: the amount received is what makes it realised
       else if (a === 'renewed' || a === 'autorenewed') { setFdStatus(id, 'renewed'); openRenewedFd(id); }
       else if (a === 'renewadd') openRenewedFd(id);
       else if (a === 'reopen') setFdStatus(id, '');

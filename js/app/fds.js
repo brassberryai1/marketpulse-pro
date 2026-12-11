@@ -39,6 +39,33 @@ function openFdEarly(id) {
     };
   }, '', { size: 'form' });
 }
+// 6.75: the money the bank actually paid. Recording it is what turns the FD's interest into realised profit, and it is
+// the only place a matured FD leaves net worth.
+function openFdCredit(id) {
+  const h = S.holdings.filter(x => { return x.id === id && x.type === 'fd'; })[0]; if (!h) return;
+  const f = C.fdValue(h);
+  const P = +h.principal || f.principal || 0;
+  const nm = (h.bank || 'FD') + (h.fdNo ? ` #${h.fdNo}` : '');
+  const sug = Math.round(C.fdMaturityValueOf(h) || 0);
+  const md = f.maturityDate ? isoDay(f.maturityDate) : isoDay(new Date());
+  openSheet(`Credit received · ${nm}`, body => {
+    body.innerHTML = `<div class="card"><div class="stats"><div><small>Principal</small><b>${C.fmtINR(P, 0)}</b></div><div><small>Maturity amount (calculated)</small><b>${C.fmtINR(sug, 0)}</b></div></div><div class="grid2">${fld('Credited on', inp('c_date', md, 'date'))}${fld('Amount received (₹)', inp('c_amt', sug || '', 'number', 'step="any" min="0" inputmode="decimal"'))}</div><p class="hint" id="c_prev" aria-live="polite"></p><button type="button" class="btn block" id="c_go">Record credit</button><p class="hint">Use the amount the bank actually credited. This FD has already left net worth on its maturity date; recording the credit keeps the interest as realised profit.</p></div>`;
+    const prev = () => {
+      const a = +$('#c_amt', body).value;
+      const o = $('#c_prev', body);
+      if (!(a > 0)) { o.textContent = ''; return; }
+      o.innerHTML = P > 0 ? `Realised gain <b class="${cls(a - P)}">${sgn(a - P, v => { return C.fmtINR(v, 0); })}</b>` : '<span class="warn-t">Principal is not known, so the realised figure will be left blank.</span>';
+    };
+    $('#c_amt', body).oninput = prev; prev();
+    $('#c_go', body).onclick = () => {
+      const d = $('#c_date', body).value;
+      const a = +$('#c_amt', body).value;
+      if (!d || !(a > 0)) return toast('Enter the date and the amount received');
+      closeTop();
+      doChange(`Credit FD ${nm}`, () => { C.fdMature(S.holdings.filter(x => { return x.id === id; })[0], d, a); }, nm + ' credited · realised kept');
+    };
+  }, '', { size: 'form' });
+}
 function openRenewedFd(id, file) {
   const o = S.holdings.filter(x => { return x.id === id && x.type === 'fd'; })[0]; if (!o) return;
   const md = C.fdValue(o).maturityDate;
@@ -105,7 +132,7 @@ function attachRenewalCopy(id) {
 }
 function fdAskHtml(h, f) {
   const ins = h.maturityInstr === 'renew' ? 'Set to auto-renew at the bank. ' : (h.maturityInstr === 'withdraw' ? 'Set to be paid out on maturity. ' : '');
-  return `<div class="fd-ask mt"><b>Matured on ${C.fmtDate(f.maturityDate)}: Renewed or redeemed?</b><div class="small muted">${ins}Still counted in net worth at its maturity value (${C.fmtINR(fdMaturityValue(h), 0)}) until you mark it redeemed or renewed. It is never closed automatically.</div><div class="row wrap gap mt"><button type="button" class="btn sm${(h.maturityInstr === 'withdraw' ? ' ghost' : '')}" data-fdact="autorenewed" data-fid="${esc(h.id)}">↻ Renewed</button><button type="button" class="btn sm${(h.maturityInstr === 'withdraw' ? '' : ' ghost')}" data-fdact="withdrawn" data-fid="${esc(h.id)}">Mark redeemed</button></div></div>`;
+  return `<div class="fd-ask mt"><b>Matured on ${C.fmtDate(f.maturityDate)}: Renewed, or credit received?</b><div class="small muted">${ins}Out of net worth since its maturity date. ${C.fmtINR(fdMaturityValue(h), 0)} is waiting to be recorded as credited, and then its interest is kept as realised profit.</div><div class="row wrap gap mt"><button type="button" class="btn sm${(h.maturityInstr === 'withdraw' ? ' ghost' : '')}" data-fdact="autorenewed" data-fid="${esc(h.id)}">↻ Renewed</button><button type="button" class="btn sm${(h.maturityInstr === 'withdraw' ? '' : ' ghost')}" data-fdact="credit" data-fid="${esc(h.id)}">Record credit</button></div></div>`;
 }
 function fdLinksHtml(h) {
   let x = '';
@@ -128,9 +155,11 @@ function renderFds(el) {
   const t = C.summarize(S, ctx(), Object.assign(scopeOpts(), { includeClosed: true }));
   const all0 = t.rows.filter(r => { return r.type === 'fd'; });
   const closed = all0.filter(r => { return C.fdInactive(r.h); });
-  const all = all0.filter(r => { return !C.fdInactive(r.h); });
+  const all = all0.filter(r => { return !C.fdInactive(r.h); });     // in net worth
   const live = all.filter(r => { return !(r.m.fd && r.m.fd.matured); });
-  const matured = all.filter(r => { return r.m.fd && r.m.fd.matured; });
+  // 6.75: a matured FD leaves net worth on its maturity date by itself and waits here as credit pending
+  const matured = all0.filter(r => { return C.fdPendingCredit(r.h) > 0; });
+  const pendAmt = matured.reduce((a, r) => { return a + C.fdPendingCredit(r.h); }, 0);
   let P = 0;
   let cur = 0;
   let mat = 0;
@@ -138,22 +167,23 @@ function renderFds(el) {
   let wr = 0;
   all.forEach(r => { const f = r.m.fd || {}; const p0 = +r.h.principal || 0; P += p0; cur += r.value; mat += (f.maturity || p0); accr += f.interestEarned || 0; wr += p0 * (f.rate || 0); });
   let x = '<div class="dgrid">';
-  x += `<div class="kpis span2 asset-kpis"><div class="kpi k1"><small>FDs in net worth</small><b>${all.length}</b><span>${(matured.length ? matured.length + ' matured – not redeemed' : esc(scopeName()))}</span></div><div class="kpi k2"><small>Principal</small><b>${C.fmtShort(P)}</b><span>avg rate ${(P ? (wr / P).toFixed(2) : '0')}%</span></div><div class="kpi k3"><small>Value today</small><b>${C.fmtShort(cur)}</b><span>interest so far ${C.fmtShort(accr)}</span></div><div class="kpi k4"><small>At maturity</small><b>${C.fmtShort(mat)}</b><span>interest ${C.fmtShort(mat - P)}</span></div></div>`;
+  x += `<div class="kpis span2 asset-kpis"><div class="kpi k1"><small>FDs in net worth</small><b>${all.length}</b><span>${(matured.length ? matured.length + ' matured · ' + C.fmtShort(pendAmt) + ' credit pending' : esc(scopeName()))}</span></div><div class="kpi k2"><small>Principal</small><b>${C.fmtShort(P)}</b><span>avg rate ${(P ? (wr / P).toFixed(2) : '0')}%</span></div><div class="kpi k3"><small>Value today</small><b>${C.fmtShort(cur)}</b><span>interest so far ${C.fmtShort(accr)}</span></div><div class="kpi k4"><small>At maturity</small><b>${C.fmtShort(mat)}</b><span>interest ${C.fmtShort(mat - P)}</span></div></div>`;
   x += '<div class="card span2"><div class="row between wrap gap"><h3 style="margin:0">Fixed deposits <span class="muted small">calculated · compounding quarterly unless set</span></h3><div class="row gap"><button class="btn sm" data-act="addfd">+ Add / scan FD</button></div></div>';
   if (!all0.length) x += '<div class="empty"><div class="em">🏦</div>No FDs yet. Add one, or scan an FD receipt (PDF / photo): with the principal known, the maturity amount, interest and today’s value are calculated.</div>';
   let list = live.slice().sort((a, b) => { return ((a.m.fd && a.m.fd.daysLeft) || 9e9) - ((b.m.fd && b.m.fd.daysLeft) || 9e9); });
-  // 2.8.0: matured FDs still count in net worth, so they are always listed first until redeemed / renewed
+  // 6.75: matured FDs are out of net worth but always listed first, with their credit pending, until credited or renewed
   list = matured.slice().sort((a, b) => { return a.m.fd.maturityDate - b.m.fd.maturityDate; }).concat(list);
   function fdCard(r) {
     const f = r.m.fd || {};
     const h = r.h;
     const p0 = +h.principal || (f.principalDerived ? f.principal : 0);
     const inact = C.fdInactive(h);
+    const pend = C.fdPendingCredit(h);
     const prog = f.totalDays ? Math.min(100, f.elapsedDays / f.totalDays * 100) : 0;
     const miss = [];
     if (!h.startDate) miss.push('start date');if (!(h.tenureMonths || h.tenureDays)) miss.push('tenure / maturity date');if (!(f.rate > 0)) miss.push('rate (or maturity amount)');
     const diff = +h.maturityAmount > 0 && f.maturity ? +h.maturityAmount - f.maturity : 0;
-    return `<div class="fd-card${(f.matured ? ' matured' : '')}${(inact ? ' closed' : '')}" data-id="${esc(r.id)}"><div class="row between"><div><b>${esc(h.bank || 'FD')}</b>${(h.fdNo ? ` <small class="muted">#${esc(h.fdNo)}</small>` : '')}${(h.nominee ? ` <small class="muted">· Nominee: ${esc(h.nominee)}</small>` : '')}${(inact ? ` <span class="badge">${(h.fdStatus === 'renewed' ? 'RENEWED' : 'REDEEMED')}</span>` : (f.matured ? ' <span class="badge warn fd-unred">MATURED</span> <small class="muted">not redeemed</small>' : ''))}<div class="li-sub">${esc(r.member)}</div></div><div class="fd-rate">${(f.rate ? (+f.rate).toFixed(2) + '%' : '—')}<small>${(f.rateDerived ? 'from maturity amt' : fdCompLabel(f.compounding))}</small></div></div><div class="fd-kv"><div><small>Principal</small><b>${C.fmtINR(p0, 0)}</b></div><div><small>Value today</small><b>${C.fmtINR(r.value, 0)}</b></div><div><small>Interest so far</small><b class="gain">${C.fmtINR(f.interestEarned || 0, 0)}</b></div><div><small>Maturity amount</small><b>${C.fmtINR(f.maturity || p0, 0)}</b></div><div><small>Interest at maturity</small><b class="gain">${C.fmtINR(f.interestAtMaturity || 0, 0)}</b></div><div><small>Effective yield</small><b>${(f.yield ? f.yield.toFixed(2) + '%' : '—')}</b></div></div><div class="fd-prog"><i style="width:${prog.toFixed(1)}%"></i></div><div class="row between small muted"><span>${(h.startDate ? C.fmtDate(h.startDate) : '—')}</span><span>${(f.matured ? 'matured' : (f.maturityDate ? f.daysLeft + ' days left' : ''))}</span><span>${(f.maturityDate ? C.fmtDate(f.maturityDate) : '—')}</span></div>${(miss.length ? `<div class="warn-t small mt">Add ${esc(miss.join(', '))} to calculate.</div>` : '')}${(Math.abs(diff) >= 2 ? `<div class="small muted mt">Receipt says ${C.fmtINR(+h.maturityAmount, 0)} (${(diff > 0 ? '+' : '')}${C.fmtINR(diff, 0)} vs calculated: bank day-count / compounding may differ)</div>` : '')}${(inact ? `<div class="row wrap gap mt fd-acts"><span class="small muted grow">${(h.fdStatus === 'renewed' ? 'Renewed' : (h.closedEarly ? 'Closed early' : 'Redeemed'))}${(h.closedDate ? ` on ${C.fmtDate(h.closedDate)}` : '')}${(h.closedEarly ? ` · received ${C.fmtINR(+h.closeAmount, 0)} · realised <b class="${cls(+h.realizedPnl)}">${sgn(+h.realizedPnl, v => { return C.fmtINR(v, 0); })}</b>` : '')} · not in net worth</span>${(h.fdStatus === 'renewed' && !h.renewedTo ? `<button type="button" class="btn sm" data-fdact="renewadd" data-fid="${esc(r.id)}">+ Add renewed FD</button>` : '')}<button type="button" class="btn sm ghost" data-fdact="reopen" data-fid="${esc(r.id)}">Mark active</button></div>` : (f.matured ? fdAskHtml(h, f) : (h.maturityInstr ? `<div class="small muted mt">On maturity: ${esc(fdInstrLabel(h.maturityInstr).toLowerCase())}</div>` : '') + '<div class="row mt fd-acts"><button type="button" class="btn sm ghost" data-fdact="early" data-fid="' + esc(r.id) + '" data-seen="fdearly">Close / sell early' + newDot('fdearly') + '</button></div>'))}${fdLinksHtml(h)}</div>`;
+    return `<div class="fd-card${(f.matured ? ' matured' : '')}${(inact ? ' closed' : '')}" data-id="${esc(r.id)}"><div class="row between"><div><b>${esc(h.bank || 'FD')}</b>${(h.fdNo ? ` <small class="muted">#${esc(h.fdNo)}</small>` : '')}${(h.nominee ? ` <small class="muted">· Nominee: ${esc(h.nominee)}</small>` : '')}${(inact ? ` <span class="badge">${(h.fdStatus === 'renewed' ? 'RENEWED' : 'REDEEMED')}</span>` : (pend ? ` <span class="badge warn fd-unred">CREDIT PENDING ${C.fmtINR(pend, 0)}</span>` : ''))}<div class="li-sub">${esc(r.member)}</div></div><div class="fd-rate">${(f.rate ? (+f.rate).toFixed(2) + '%' : '—')}<small>${(f.rateDerived ? 'from maturity amt' : fdCompLabel(f.compounding))}</small></div></div><div class="fd-kv"><div><small>Principal</small><b>${C.fmtINR(p0, 0)}</b></div><div><small>${(pend ? 'Credit pending' : 'Value today')}</small><b>${(pend ? C.fmtINR(pend, 0) : C.fmtINR(r.value, 0))}</b></div><div><small>Interest so far</small><b class="gain">${C.fmtINR(f.interestEarned || 0, 0)}</b></div><div><small>Maturity amount</small><b>${C.fmtINR(f.maturity || p0, 0)}</b></div><div><small>Interest at maturity</small><b class="gain">${C.fmtINR(f.interestAtMaturity || 0, 0)}</b></div><div><small>Effective yield</small><b>${(f.yield ? f.yield.toFixed(2) + '%' : '—')}</b></div></div><div class="fd-prog"><i style="width:${prog.toFixed(1)}%"></i></div><div class="row between small muted"><span>${(h.startDate ? C.fmtDate(h.startDate) : '—')}</span><span>${(f.matured ? 'matured' : (f.maturityDate ? f.daysLeft + ' days left' : ''))}</span><span>${(f.maturityDate ? C.fmtDate(f.maturityDate) : '—')}</span></div>${(miss.length ? `<div class="warn-t small mt">Add ${esc(miss.join(', '))} to calculate.</div>` : '')}${(Math.abs(diff) >= 2 ? `<div class="small muted mt">Receipt says ${C.fmtINR(+h.maturityAmount, 0)} (${(diff > 0 ? '+' : '')}${C.fmtINR(diff, 0)} vs calculated: bank day-count / compounding may differ)</div>` : '')}${(inact ? `<div class="row wrap gap mt fd-acts"><span class="small muted grow">${(h.fdStatus === 'renewed' ? 'Renewed' : (h.closedEarly ? 'Closed early' : 'Redeemed'))}${(h.closedDate ? ` on ${C.fmtDate(h.closedDate)}` : '')}${((h.closedEarly || h.closedAtMaturity) ? ` · received ${C.fmtINR(+h.closeAmount, 0)} · realised <b class="${cls(+h.realizedPnl)}">${(typeof h.realizedPnl === 'number' ? sgn(+h.realizedPnl, v => { return C.fmtINR(v, 0); }) : '—')}</b>` : '')} · not in net worth</span>${(h.fdStatus === 'renewed' && !h.renewedTo ? `<button type="button" class="btn sm" data-fdact="renewadd" data-fid="${esc(r.id)}">+ Add renewed FD</button>` : '')}<button type="button" class="btn sm ghost" data-fdact="reopen" data-fid="${esc(r.id)}">Mark active</button></div>` : (pend ? fdAskHtml(h, f) : (h.maturityInstr ? `<div class="small muted mt">On maturity: ${esc(fdInstrLabel(h.maturityInstr).toLowerCase())}</div>` : '') + '<div class="row mt fd-acts"><button type="button" class="btn sm ghost" data-fdact="early" data-fid="' + esc(r.id) + '" data-seen="fdearly">Close / sell early' + newDot('fdearly') + '</button></div>'))}${fdLinksHtml(h)}</div>`;
   }
   const seenFd = {};
   list = list.filter(r => { if (seenFd[r.id]) return false; seenFd[r.id] = 1; return true; });

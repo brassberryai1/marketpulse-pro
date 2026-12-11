@@ -224,6 +224,13 @@ function renderReports(el) {
     const realisedRows = t.rows.concat(C.summarize(S, ctx(), Object.assign({}, scopeOpts(), { includeClosed: true })).rows.filter(r => { return C.holdingInactive(r.h); })).filter(r => { return hasImportedPnl(r.h, 'realizedPnl'); }).sort((a, b) => { return (+b.h.realizedPnl || 0) - (+a.h.realizedPnl || 0); });
     const realisedTotal = realisedRows.reduce((sum, r) => { return sum + (+r.h.realizedPnl || 0); }, 0);
     body = `<div class="card"><h3>Realised profit / loss <span class="muted small">${realisedRows.length} holdings</span></h3><div class="kpi"><small>Total realised P&amp;L</small><b class="${cls(realisedTotal)}">${moneyS(realisedTotal)}</b></div><p class="hint">Imported from statement headers. This is shown separately and is not added to current value or net worth.</p></div>`;
+    // 6.75: every realised figure traced to a date and an amount he entered, split by financial year (April to March)
+    const L = C.realizedLedger(S);
+    body += `<div class="card wide"><h3>Realised by financial year <span class="muted small">April to March · only exits with a date you entered</span></h3>${(L.years.length ? tableHtml('rfy', [
+  { k: 'fy', label: 'Financial year', v: y => { return y.fy; }, td: y => { return `<td class="nm"><b>${esc(C.fyLabel(y.fy))}</b><small>1 Apr ${esc(String(y.fy).slice(0, 4))} – 31 Mar 20${esc(String(y.fy).slice(5))}</small></td>`; } },
+  { k: 'n', label: 'Exits', num: 1, v: y => { return y.count; }, td: y => { return `<td class="num">${y.count}</td>`; } },
+  { k: 'pnl', label: 'Realised P&amp;L', num: 1, v: y => { return y.pnl; }, td: y => { return `<td class="num ${cls(y.pnl)}">${moneyS(y.pnl)}</td>`; } }
+], L.years, { sort: 'fy', dir: 'desc' }) : '<div class="muted small">No dated exits yet. Sell a share or fund, cover a short, redeem a bond or record an FD credit, and it appears here.</div>')}${(L.undated.count ? `<p class="hint">${L.undated.count} imported figure${(L.undated.count === 1 ? '' : 's')} with no date (${moneyS(L.undated.pnl)}) ${(L.undated.count === 1 ? 'is' : 'are')} kept out of the years above: a statement header cannot say which year it belongs to.</p>` : '')}</div>`;
     body += `<div class="card wide">${tableHtml('realised', [
   { k: 'name', label: 'Holding', v: r => { return r.name.toLowerCase(); }, td: r => { return `<td class="nm"><b>${esc(r.name)}</b><small>${esc(r.h.symbol || r.h.schemeCode || r.h.isin || '')}</small></td>`; } },
   { k: 'member', label: 'Folder', v: r => { return r.member; }, td: r => { return `<td>${esc(r.member)}</td>`; } },

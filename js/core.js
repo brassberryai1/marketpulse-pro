@@ -493,7 +493,7 @@
   function isBond(h) { return !!h && h.type === 'other' && h.subtype === 'bond'; }
   function isDebt(h) { return isSgb(h) || isBond(h); }
   function debtRedeemed(h) { return isDebt(h) && (h.debtStatus === 'redeemed' || h.debtStatus === 'closed'); }
-  function holdingInactive(h) { return fdInactive(h) || debtRedeemed(h) || soldOut(h); }
+  function holdingInactive(h) { return fdInactive(h) || fdMaturedUncredited(h) || debtRedeemed(h) || soldOut(h); }
   // ---------- 4.01: buy more / sell a stock or fund, close an FD early (average-cost method) ----------
   // Each trade is kept with the holding in h.txns: [{ t: 'buy' | 'sell' | 'close', qty, price, date, pnl, amount }], so
   // it syncs like the rest. Holdings saved before 4.01 have no txns and work as before. A sell adds to h.realizedPnl
@@ -519,11 +519,12 @@
     qty = +qty;price = +price;
     const q0 = heldUnits(h);if (qty > q0 + 1e-9) return null;
     const avg = avgCost(h);
-    const pnl = rnd((price - avg) * qty, 2);
+    const known = avg > 0;   // 6.75: no cost, no realised figure - a dash beats a plausible wrong number
+    const pnl = known ? rnd((price - avg) * qty, 2) : null;
     let q1 = rnd(q0 - qty, 6);
     if (q1 < 1e-9) q1 = 0;
     if (h.type === 'mf') { h.units = q1; h.invested = rnd(avg * q1, 2); } else h.qty = q1;
-    h.realizedPnl = rnd((+h.realizedPnl || 0) + pnl, 2);
+    if (known) h.realizedPnl = rnd((+h.realizedPnl || 0) + pnl, 2);
     if (!q1) h.soldOut = date || isoDate(new Date());
     (h.txns = h.txns || []).push({ t: 'sell', qty: qty, price: price, date: date || '', pnl: pnl });
     return pnl;
@@ -535,6 +536,94 @@
     h.fdStatus = 'closed';h.closedDate = date;h.closedEarly = 1;h.closeAmount = +amount;h.realizedPnl = gain;
     (h.txns = h.txns || []).push({ t: 'close', date: date, amount: +amount, pnl: gain });
     return gain;
+  }
+  // ---------- 6.75: a holding leaving the portfolio records what came back ----------
+  // Every exit is one event with a date and an amount he entered: a sell, a short cover, an FD credited at maturity, an
+  // SGB or bond redeemed. A realised figure is only worked out when the cost is known; when it is not, the trade is kept
+  // with pnl: null and the screens print a dash, never a number built on a guessed average.
+  function fyOf(iso) {
+    const d = parseDate(iso); if (!d) return '';
+    const y = d.getFullYear(), m = d.getMonth();   // Indian financial year: 1 April to 31 March
+    const start = m >= 3 ? y : y - 1;
+    return start + '-' + String((start + 1) % 100).padStart(2, '0');
+  }
+  function fyLabel(fy) { const p = String(fy || '').split('-'); return p.length === 2 ? 'FY ' + p[0] + '-' + p[1] : fy; }
+  // the whole realised history, split by financial year, from the trades themselves (each has a date and an amount)
+  function realizedLedger(state) {
+    const out = { years: [], undated: { pnl: 0, count: 0 }, dated: 0, total: 0 };
+    const by = {};
+    ((state && state.holdings) || []).forEach(h => {
+      let dated = 0;
+      (h.txns || []).forEach(t => {
+        if (!t || typeof t.pnl !== 'number' || !isFinite(t.pnl)) return;
+        const fy = fyOf(t.date); if (!fy) return;
+        const b = by[fy] || (by[fy] = { fy: fy, pnl: 0, count: 0, entries: [] });
+        b.pnl = rnd(b.pnl + t.pnl, 2); b.count++; dated += t.pnl;
+        b.entries.push({ date: t.date, name: (h.name || h.bank || h.symbol || h.schemeCode || 'Holding'), id: h.id, kind: t.t, pnl: t.pnl });
+      });
+      // anything in realizedPnl that no dated trade explains came from a statement header, which carries no date
+      const rest = rnd((+h.realizedPnl || 0) - dated, 2);
+      if (rest) { out.undated.pnl = rnd(out.undated.pnl + rest, 2); out.undated.count++; }
+    });
+    out.years = Object.keys(by).sort().reverse().map(k => by[k]);
+    out.dated = rnd(out.years.reduce((a, b) => a + b.pnl, 0), 2);
+    out.total = rnd(out.dated + out.undated.pnl, 2);
+    return out;
+  }
+  function realizedThisFy(state, asOf) {
+    const fy = fyOf(isoDate(asOfDate(asOf)));
+    const L = realizedLedger(state);
+    const y = L.years.filter(x => x.fy === fy)[0];
+    return y ? y.pnl : 0;
+  }
+  // a matured FD is money in the bank, not money invested: it leaves net worth on its maturity date by itself and waits,
+  // marked credit pending, until the amount received is recorded - which is what turns its interest into realised profit
+  function fdMaturityValueOf(h) {
+    const f = fdValue(h);
+    const m = pnum(h && h.maturityAmount);
+    return m > 0 ? m : Math.round(f.maturity || pnum(h && h.principal) || 0);
+  }
+  function fdMaturedUncredited(h) {
+    if (!h || h.type !== 'fd' || fdInactive(h)) return false;
+    return !!fdValue(h).matured;
+  }
+  function fdPendingCredit(h) { return fdMaturedUncredited(h) ? fdMaturityValueOf(h) : 0; }
+  function fdMature(h, date, amount) {
+    if (!h || h.type !== 'fd' || !(+amount > 0) || !date) return null;
+    const P = pnum(h.principal) || fdValue(h).principal || 0;
+    const gain = P > 0 ? rnd(+amount - P, 2) : null;
+    h.fdStatus = 'closed'; h.closedDate = date; h.closedAtMaturity = 1; h.closeAmount = +amount;
+    delete h.closedEarly;
+    if (gain !== null) h.realizedPnl = rnd((+h.realizedPnl || 0) + gain, 2);
+    (h.txns = h.txns || []).push({ t: 'mature', date: date, amount: +amount, pnl: gain });
+    return gain;
+  }
+  function debtCost(h) { const q = +h.qty || 0, ap = +h.avgPrice || 0; return q > 0 && ap > 0 ? q * ap : (pnum(h.invested) || 0); }
+  function debtRedeem(h, date, amount) {
+    if (!isDebt(h) || !(+amount > 0) || !date) return null;
+    const cost = debtCost(h);
+    const gain = cost > 0 ? rnd(+amount - cost, 2) : null;
+    h.debtStatus = 'redeemed'; h.closedDate = date; h.closeAmount = +amount;
+    if (gain !== null) h.realizedPnl = rnd((+h.realizedPnl || 0) + gain, 2);
+    (h.txns = h.txns || []).push({ t: 'redeem', date: date, amount: +amount, pnl: gain });
+    return gain;
+  }
+  // a short is not sold, it is covered: he sold borrowed shares at avgPrice and buys them back at price
+  function coverOk(h, qty, price) { return !!h && h.type === 'stock' && h.position === 'short' && +qty > 0 && +price > 0; }
+  function coverShort(h, qty, price, date) {
+    if (!coverOk(h, qty, price)) return null;
+    qty = +qty; price = +price;
+    const q0 = +h.qty || 0;
+    if (qty > q0 + 1e-9) return null;
+    const sold = +h.avgPrice || 0;
+    const pnl = sold > 0 ? rnd((sold - price) * qty, 2) : null;
+    let q1 = rnd(q0 - qty, 6);
+    if (q1 < 1e-9) q1 = 0;
+    h.qty = q1;
+    if (pnl !== null) h.realizedPnl = rnd((+h.realizedPnl || 0) + pnl, 2);
+    if (!q1) h.soldOut = date || isoDate(new Date());
+    (h.txns = h.txns || []).push({ t: 'cover', qty: qty, price: price, date: date || '', pnl: pnl });
+    return pnl;
   }
   // "SGB" alone counts only with a year / series / gold / bond word after it (never "SGB Logistics Ltd")
   const SGB_NAME = /SOVEREIGN\s*GOLD|\bSOV\.?\s*GOLD\b|\bGOLD\s*BONDS?\b|\bSGBS?\b(?=.*(\d{2}|SERIES|\bSR\b|TRANCHE|GOLD|BOND))/i;
@@ -1358,7 +1447,9 @@
         date: r.date ? isoDate(r.date) : '',
         statementUnrealisedPnl: num(r.statementUnrealisedPnl),
         realizedPnl: num(r.realizedPnl),
-        position: (/short|sell/i.test(String(r.position || '')) || qty < 0) ? 'short' : 'long',
+        // 6.75: only an explicit short word or a negative quantity makes a short. A buy/sell column that says "Sell"
+        // used to turn an ordinary holding into a short, which silently inverted its profit and hid its Sell button.
+        position: (/\bshort\b|sold\s+short/i.test(String(r.position || '')) || qty < 0) ? 'short' : 'long',
         memberName: r.member ? String(r.member).trim() : '',
         folio: r.folio !== undefined && r.folio !== null ? String(r.folio).replace(/\.0+$/, '').trim() : '',
         schemeCode: /^\d{5,6}$/.test(String(r.schemeCode === undefined || r.schemeCode === null ? '' : r.schemeCode).replace(/\.0+$/, '').trim()) ? String(r.schemeCode).replace(/\.0+$/, '').trim() : ''
@@ -1682,7 +1773,7 @@
       if (/^(total|grand total|statement|page \d|summary)/i.test(line)) return;
       // 2.14.3: letterhead / address / contact lines are never holdings (the broker's office address, "Board: +91 ..." phone numbers)
       if (LETTERHEAD.test(line)) return;
-      const short = /\b(short|sell|sold short)\b/i.test(line);
+      const short = /\b(short|sold short)\b/i.test(line);   // 6.75: "sell" alone is not a short (see the import note above)
       let exch = /\bBSE\b/.test(line) ? 'BSE' : 'NSE';
       const isin = (line.match(ISIN_RE) || [])[1] || '';
       let work = line.replace(ISIN_RE, ' ');
@@ -2644,7 +2735,9 @@
     detectDelimiter: detectDelimiter, parseCSV: parseCSV, unwrapQuotedLines: unwrapQuotedLines, decodeText: decodeText, sniffFormat: sniffFormat, readImportBytes: readImportBytes, bestSheet: bestSheet, mapHeader: mapHeader, findHeaderRow: findHeaderRow, autoMapping: autoMapping,
     tableToDrafts: tableToDrafts, tableAuto: tableAuto, parsePlainText: parsePlainText, pdfItemsToLines: pdfItemsToLines,
     cleanSymbol: cleanSymbol, cleanCoName: cleanCoName, guessType: guessType, FIELD_ALIASES: FIELD_ALIASES,
-    isSgb: isSgb, isBond: isBond, isDebt: isDebt, debtRedeemed: debtRedeemed, holdingInactive: holdingInactive, soldOut: soldOut, avgCost: avgCost, buyMore: buyMore, sellUnits: sellUnits, fdCloseEarly: fdCloseEarly, debtKind: debtKind, sgbSeriesInfo: sgbSeriesInfo, sgbInterest: sgbInterest, sgbMaturityDate: sgbMaturityDate, bondCoupon: bondCoupon, sgbMetrics: sgbMetrics, bondMetrics: bondMetrics, toDebt: toDebt, undoDebt: undoDebt, reclassifyDebt: reclassifyDebt, hasDebt: hasDebt, couponText: couponText, SGB_RATE: SGB_RATE, SGB_NAME: SGB_NAME, BOND_FREQ: BOND_FREQ,
+    isSgb: isSgb, isBond: isBond, isDebt: isDebt, debtRedeemed: debtRedeemed, holdingInactive: holdingInactive, soldOut: soldOut, avgCost: avgCost, buyMore: buyMore, sellUnits: sellUnits, fdCloseEarly: fdCloseEarly,
+    fyOf: fyOf, fyLabel: fyLabel, realizedLedger: realizedLedger, realizedThisFy: realizedThisFy, fdMaturityValueOf: fdMaturityValueOf,
+    fdMaturedUncredited: fdMaturedUncredited, fdPendingCredit: fdPendingCredit, fdMature: fdMature, debtRedeem: debtRedeem, debtCost: debtCost, coverOk: coverOk, coverShort: coverShort, debtKind: debtKind, sgbSeriesInfo: sgbSeriesInfo, sgbInterest: sgbInterest, sgbMaturityDate: sgbMaturityDate, bondCoupon: bondCoupon, sgbMetrics: sgbMetrics, bondMetrics: bondMetrics, toDebt: toDebt, undoDebt: undoDebt, reclassifyDebt: reclassifyDebt, hasDebt: hasDebt, couponText: couponText, SGB_RATE: SGB_RATE, SGB_NAME: SGB_NAME, BOND_FREQ: BOND_FREQ,
     uid: uid, viewClass: viewClass, emptyState: emptyState, validateBackup: validateBackup, migrate: migrate, STATE_VERSION: STATE_VERSION, suggestOrganise: suggestOrganise, orgBase: orgBase, brokerCanon: brokerCanon, sameSource: sameSource,
     detectSource: detectSource, brokerLabels: brokerLabels, setCustomBrokers: setCustomBrokers, brokerKind: brokerKind, sheetMeta: sheetMeta, textMeta: textMeta, parseHoldingReport: parseHoldingReport, parseClientHoldingReport: parseClientHoldingReport, pickByPrice: pickByPrice, looksLikeClientHoldingReport: looksLikeClientHoldingReport, parseDematStatement: parseDematStatement, looksLikeHoldingStatement: looksLikeHoldingStatement, isinCheck: isinCheck, cleanSecName: cleanSecName, personNameGuess: personNameGuess, folderKindGuess: folderKindGuess, folderBrokerGuess: folderBrokerGuess,
     ENTITIES: ENTITIES, entityGuess: entityGuess, personKey: personKey, holdingKey: holdingKey, mergeDrafts: mergeDrafts, snapshotDiff: snapshotDiff,

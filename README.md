@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.74
+# MarketPulse Pro (web app) v6.75
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.75
+
+6.75 gives a holding a way out of the portfolio, and keeps what it made. **FD maturity** (`fdMaturedUncredited`, `fdMature` in `js/core.js`, `openFdCredit()` in `js/app/fds.js`): a matured FD used to keep counting in net worth at its maturity value until he marked it redeemed, and that button recorded no amount, so the interest vanished. It now leaves net worth on its maturity date by itself, sits on the FD screen and on Home as **credit pending** with its amount, and `Record credit` asks for the amount the bank paid and the date: amount − principal becomes realised P&L with a date on it. **Bond / SGB redemption** (`debtRedeem()`, `openDebtRedeem()` in `js/app/debt.js`): same idea, the amount received is recorded and the gain or loss is kept. **Covering a short** (`coverShort()`, `openCover()` in `js/app/detail.js`): a short had no button at all - `tradeOk` refused it - so it could never be closed. `Cover short` takes shares, price and date, realised = (sold price − cover price) × shares. **Sell where he looks** (`tradeBtnsHtml()`): the Buy more / Sell row was the last thing on the holding page, under the chart, candles, events, shareholding and news; it is now drawn at the top as well, bound by `data-trade` so both copies work. **Realised by financial year** (`realizedLedger()`, `realizedThisFy()`, `fyOf()`): every realised figure is traced to a dated trade; Reports lists them April to March with a total, imported statement figures with no date are kept in a separate line, and Home carries a Realised line that opens that table. **No guessed figures** (`sellUnits()`): a sell, cover or redemption with no known cost records the event with `pnl: null` and prints a dash. Tests: `tests/mv675.test.js`, on made-up holdings only.
 
 ## New in 6.74
 

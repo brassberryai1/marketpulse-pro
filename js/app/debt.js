@@ -10,6 +10,32 @@ function setDebtStatus(id, st) {
     else { delete h.debtStatus; delete h.closedDate; }
   }, st ? nm + ' marked redeemed · out of net worth' : nm + ' is active again');
 }
+// 6.75: a redemption records what actually came back, so its gain or loss is kept as realised P&L instead of vanishing
+function openDebtRedeem(id) {
+  const h = S.holdings.filter(x => { return x.id === id && C.isDebt(x); })[0]; if (!h) return;
+  const r = C.holdingRow(h, { members: S.members, quotes: CACHE.quotes, navs: CACHE.navs });
+  const cost = C.debtCost(h);
+  const nm = h.name || h.series || h.symbol || DEBT[h.subtype].one;
+  const sug = Math.round(isFinite(r.value) && r.value > 0 ? r.value : cost) || '';
+  const md = C.isSgb(h) ? C.sgbMaturityDate(h) : C.parseDate(h.maturityDate);
+  openSheet('Redeem ' + nm, body => {
+    body.innerHTML = `<div class="card"><div class="stats"><div><small>Cost</small><b>${(cost ? C.fmtINR(cost, 0) : '—')}</b></div><div><small>Value today</small><b>${(isFinite(r.value) ? C.fmtINR(r.value, 0) : '—')}</b></div></div><div class="grid2">${fld('Redeemed on', inp('d_date', md && md <= new Date() ? isoDay(md) : isoDay(new Date()), 'date'))}${fld('Amount received (₹)', inp('d_amt', sug, 'number', 'step="any" min="0" inputmode="decimal"'))}</div><p class="hint" id="d_prev" aria-live="polite"></p><button type="button" class="btn block" id="d_go">Redeem</button><p class="hint">Use the amount actually credited. It leaves net worth and the gain or loss is kept as realised profit.</p></div>`;
+    const prev = () => {
+      const a = +$('#d_amt', body).value;
+      const o = $('#d_prev', body);
+      if (!(a > 0)) { o.textContent = ''; return; }
+      o.innerHTML = cost > 0 ? `Realised <b class="${cls(a - cost)}">${sgn(a - cost, v => { return C.fmtINR(v, 0); })}</b>` : '<span class="warn-t">Cost is not known, so the realised figure will be left blank.</span>';
+    };
+    $('#d_amt', body).oninput = prev; prev();
+    $('#d_go', body).onclick = () => {
+      const d = $('#d_date', body).value;
+      const a = +$('#d_amt', body).value;
+      if (!d || !(a > 0)) return toast('Enter the date and the amount received');
+      closeTop();
+      doChange('Redeem ' + nm, () => { C.debtRedeem(S.holdings.filter(x => { return x.id === id; })[0], d, a); }, nm + ' redeemed · realised kept');
+    };
+  }, '', { size: 'form' });
+}
 function debtPriceTag(r) {
   const s = r.m.priceSource;
   if (r.m.legacy) return ' <span class="badge" title="Entered as a total value">YOUR VALUE</span>';
@@ -78,7 +104,7 @@ function renderDebt(el, kind) {
   $$('[data-id]', el).forEach(n => { n.onclick = () => { openHolding(n.getAttribute('data-id')); }; });
   $$('[data-act="adddebt"]', el).forEach(n => { n.onclick = () => { openDebtForm(kind, null); }; });
   $$('[data-act="debtclosed"]', el).forEach(n => { n.onclick = () => { debtShowRedeemed[kind] = !debtShowRedeemed[kind]; render(true); }; });
-  $$('[data-dbact]', el).forEach(b => { b.onclick = e => { e.stopPropagation(); e.preventDefault(); setDebtStatus(b.getAttribute('data-did'), b.getAttribute('data-dbact') === 'redeem' ? 'redeemed' : ''); }; });
+  $$('[data-dbact]', el).forEach(b => { b.onclick = e => { e.stopPropagation(); e.preventDefault(); if (b.getAttribute('data-dbact') === 'redeem') openDebtRedeem(b.getAttribute('data-did')); else setDebtStatus(b.getAttribute('data-did'), ''); }; });
 }
 function debtNum(v) { return v === '' || v === undefined || v === null ? '' : +v; }
 function openDebtForm(kind, h0, fopts) {

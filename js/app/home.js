@@ -1101,7 +1101,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && $(
 var LED_STOPS = [['1d', '1D', '1 Day'], ['1w', '1W', '1 Week'], ['1y', '1Y', '1 Year'], ['3y', '3Y', '3 Years'], ['all', 'ALL', 'All time']];
 var LED_DAYS = [1, 7, 365, 1095, 0];
 var LED_CLS = [['stock', 'Equity Stocks', 'stock', 'stocks'], ['mf', 'Mutual Funds', 'fund', 'funds'], ['fd', 'Fixed Deposits', 'FD', 'FDs'], ['sgb', 'Sovereign Gold Bonds', 'SGB', 'SGBs'], ['bond', 'Bonds', 'bond', 'bonds'], ['other', 'Other Assets', 'asset', 'assets']];
-var ledStop = 2; // the window: one stop, always that stop up to today (the sheet draws 1 Year)
+var ledFrom = 2; // the older end of the window (tick 0-4, 4 = what he paid)
+var ledTo = 0;   // the newer end of the window (tick 0-4, 0 = today)
+function ledToIdx() { return ledTo === 0 ? 4 : ledTo; }
 var ledT = null;
 var LED_H = { job: null, triedAt: 0 };
 function ledHistCache() { const c = CACHE.ledH; return (c && c.d && Date.now() - (+c.ts || 0) < 24 * 3600 * 1000) ? c : null; }
@@ -1281,16 +1283,21 @@ function ledWindow(t, from, to) {
   out.cover = out.total.value > 0 ? out.total.covered / out.total.value * 100 : 0;
   return out;
 }
-function ledWinLabel() { return LED_STOPS[ledStop][2]; }
-// the lit part of the rail is the history the window covers: from the handle to today, and the whole rail at All time
-function ledFillLeft() { return ledStop === 4 ? 0 : ledStop * 25; }
+function ledWinLabel() {
+  if (ledTo === 0) return ledFrom === 0 ? '1 Day' : LED_STOPS[ledFrom][2];
+  return LED_STOPS[ledTo][1] + ' \u2013 ' + LED_STOPS[ledFrom][1];
+}
+// the lit part of the rail is the span between the two handles: the newer end on the left, the older end on the right
+function ledSpanPct() { const a = ledTo * 25; return { left: a, width: Math.max(0, ledFrom * 25 - a) }; }
 function ledNote(W) {
-  if (!W.needHist) {
-    if (ledStop === 4) return 'All time: what you paid against today\u2019s value, the same figure as Total P&L.';
-    return 'Today: previous close against the live price, the same figure as the P&L card.';
-  }
-  if (!ledHistCache() && LED_H.job) return 'Price history loading\u2026 each window fills in as its series arrives.';
-  const bits = ['covers ' + Math.round(W.cover) + '% of value'];
+  if (ledTo === 0 && ledFrom === 0) return 'Today: previous close against the live price, the same figure as the P&L card.';
+  if (ledTo === 0 && ledFrom === 4) return 'All time: what you paid against today\u2019s value, the same figure as Total P&L.';
+  const span = ledTo === 0
+    ? LED_STOPS[ledFrom][2].toLowerCase() + ' ago to now'
+    : LED_STOPS[ledTo][2].toLowerCase() + ' ago to ' + LED_STOPS[ledFrom][2].toLowerCase() + ' ago';
+  if (!W.needHist) return span;
+  if (!ledHistCache() && LED_H.job) return span + ' \u00B7 price history loading\u2026';
+  const bits = [span, 'covers ' + Math.round(W.cover) + '% of value'];
   if (W.total.miss) bits.push(W.total.miss + ' holding' + (W.total.miss === 1 ? '' : 's') + ' with no price history for this window');
   if (!ledHistCache()) bits.push('history not downloaded yet');
   return bits.join(' \u00B7 ');
@@ -1339,8 +1346,9 @@ function ledPanelHtml(t) {
   const stateSub = !live ? 'not polling' : (open ? 'polling now' : 'polls when it opens');
   const scopeLbl = clsApplies() ? viewClsLabel(clsFilter) : (personFilter ? scopeName() : 'All assets');
   const sub = [APP_FAMILY || '', th[1] || ''].filter(Boolean).join(' \u00B7 ');
-  const W = ledWindow(t, ledStop, 4);
-  const stops = LED_STOPS.map((s, i) => { return '<b data-stop="' + i + '" class="' + (i === ledStop ? 'on' : '') + '">' + s[1] + '</b>'; }).join('');
+  const W = ledWindow(t, ledFrom, ledToIdx());
+  const sp = ledSpanPct();
+  const stops = LED_STOPS.map((s, i) => { return '<b data-stop="' + i + '" class="' + (i === ledTo || i === ledFrom ? 'on' : '') + '">' + s[1] + '</b>'; }).join('');
   return '<div class="led-panel span2" id="ledPanel">' +
     '<div class="led-head"><div class="led-titles"><b class="led-name">' + esc(APP_NAME || 'MarketPulse Pro') + '</b>' + (sub ? '<small class="led-sub">' + esc(sub) + '</small>' : '') + '</div>' +
     '<button type="button" class="led-refresh" data-led="refresh" aria-label="Refresh prices" title="Refresh prices">\u21BB</button></div>' +
@@ -1349,11 +1357,12 @@ function ledPanelHtml(t) {
     '<div class="led-ctl"><small class="led-lbl">Hide \u20B9</small><button type="button" class="led-pill' + (hide ? ' on' : '') + '" data-led="hide" role="switch" aria-checked="' + hide + '" aria-label="Hide amounts"><i class="led-knob" aria-hidden="true"></i><b class="led-word">' + (hide ? 'ON' : 'OFF') + '</b></button><small class="led-state">' + (hide ? 'amounts blurred' : 'amounts shown') + '</small></div>' +
     '</div>' +
     '<div class="led-dial" role="button" tabindex="0" aria-label="Open the big dial" style="--g:' + g + '">' + (typeof dialRingSvg === 'function' ? dialRingSvg(g) : '') +
-    '<span class="led-face"><small class="led-face-lbl">' + esc(scopeLbl) + '</small><b class="led-face-val" data-amt>' + C.fmtShort(t.value) + '</b><span class="led-face-pct ' + (up ? 'up' : 'dn') + '" data-amt>' + (up ? '\u25B2' : '\u25BC') + ' ' + C.fmtPct(t.dayChangePct) + '</span></span></div></div>' +
+    '<span class="led-face"><small class="led-face-lbl">' + esc(scopeLbl) + '</small><b class="led-face-val" data-amt>' + C.fmtShort(t.value) + '</b><span class="led-face-pct ' + (up ? 'up' : 'dn') + '" data-amt>' + (up ? '\u25B2' : '\u25BC') + ' ' + C.fmtPct(t.dayChangePct) + '</span><i class="led-dash" aria-hidden="true"></i></span></div></div>' +
     '<div class="led-orbs">' + (typeof dialOrbsHtml === 'function' ? dialOrbsHtml() : '') + '</div>' +
     '<div class="led-return"><div class="led-return-head"><small class="led-lbl">Return Window</small><span class="led-return-val"><b id="ledRetLbl">' + esc(ledWinLabel()) + '</b> \u00B7 <b id="ledRetVal" class="' + (isFinite(W.pct) ? cls(W.pct) : 'muted') + '" data-amt>' + (isFinite(W.pct) ? C.fmtPct(W.pct) : '\u2014') + '</b></span></div>' +
-    '<div class="led-slider"><div class="led-track" aria-hidden="true"><span class="led-fill" id="ledFill" style="left:' + ledFillLeft() + '%"></span></div>' +
-    '<input type="range" class="led-rng" id="ledStop" min="0" max="4" step="1" value="' + ledStop + '" aria-label="Return window" aria-valuetext="' + esc(LED_STOPS[ledStop][2]) + '">' +
+    '<div class="led-slider"><div class="led-track" aria-hidden="true"><span class="led-fill" id="ledFill" style="left:' + sp.left + '%;width:' + sp.width + '%"></span></div>' +
+    '<input type="range" class="led-rng led-rng-a" id="ledStopA" min="0" max="4" step="1" value="' + ledTo + '" aria-label="Return window: newer end" aria-valuetext="' + esc(LED_STOPS[ledTo][2]) + '">' +
+    '<input type="range" class="led-rng led-rng-b" id="ledStopB" min="0" max="4" step="1" value="' + ledFrom + '" aria-label="Return window: older end" aria-valuetext="' + esc(LED_STOPS[ledFrom][2]) + '">' +
     '</div>' +
     '<div class="led-stops">' + stops + '</div>' +
     '<p class="hint led-note" id="ledRetNote">' + esc(ledNote(W)) + '</p></div>' +
@@ -1369,16 +1378,20 @@ function ledCountTotal(rows) {
 function ledPaintWin(root) {
   const el = root || document;
   if (!ledT) return;
-  const W = ledWindow(ledT, ledStop, 4);
+  const W = ledWindow(ledT, ledFrom, ledToIdx());
   const lbl = $('#ledRetLbl', el); if (lbl) lbl.textContent = ledWinLabel();
   const val = $('#ledRetVal', el);
   if (val) { val.textContent = isFinite(W.pct) ? C.fmtPct(W.pct) : '\u2014'; val.className = isFinite(W.pct) ? cls(W.pct) : 'muted'; }
   const rows = $('#ledRows', el); if (rows) rows.innerHTML = ledBreakRowsHtml(W);
   const note = $('#ledRetNote', el); if (note) note.textContent = ledNote(W);
-  const fill = $('#ledFill', el); if (fill) fill.style.left = ledFillLeft() + '%';
-  const inp = $('#ledStop', el);
-  if (inp) { inp.value = String(ledStop); inp.setAttribute('aria-valuetext', LED_STOPS[ledStop][2]); }
-  $$('.led-stops b', el).forEach(b => { b.classList.toggle('on', +b.getAttribute('data-stop') === ledStop); });
+  const sp = ledSpanPct();
+  const fill = $('#ledFill', el);
+  if (fill) { fill.style.left = sp.left + '%'; fill.style.width = sp.width + '%'; }
+  const fa = $('#ledStopA', el);
+  if (fa) { fa.value = String(ledTo); fa.setAttribute('aria-valuetext', LED_STOPS[ledTo][2]); }
+  const fb = $('#ledStopB', el);
+  if (fb) { fb.value = String(ledFrom); fb.setAttribute('aria-valuetext', LED_STOPS[ledFrom][2]); }
+  $$('.led-stops b', el).forEach(b => { const i = +b.getAttribute('data-stop'); b.classList.toggle('on', i === ledTo || i === ledFrom); });
 }
 function bindLedPanel(root) {
   const el = root || document;
@@ -1408,7 +1421,19 @@ function bindLedPanel(root) {
     face.onclick = open;
     face.onkeydown = e => { if (e && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(e); } };
   }
-  const f = $('#ledStop', el);
-  if (f) f.oninput = () => { ledStop = Math.max(0, Math.min(4, +f.value || 0)); ledPaintWin(el); };
+  const fa = $('#ledStopA', el);
+  const fb = $('#ledStopB', el);
+  const sync = which => {
+    ledTo = Math.max(0, Math.min(4, +((fa && fa.value) || 0)));
+    ledFrom = Math.max(0, Math.min(4, +((fb && fb.value) || 0)));
+    if (ledTo > ledFrom) { if (which === 'a') ledFrom = ledTo; else ledTo = ledFrom; }
+    if (ledTo === ledFrom && ledTo > 0) {
+      if (which === 'a') { ledFrom = Math.min(4, ledTo + 1); if (ledFrom === ledTo) ledTo = ledTo - 1; }
+      else { ledTo = Math.max(0, ledFrom - 1); if (ledTo === ledFrom) ledFrom = Math.min(4, ledFrom + 1); }
+    }
+    ledPaintWin(el);
+  };
+  if (fa) fa.oninput = () => sync('a');
+  if (fb) fb.oninput = () => sync('b');
   ledPaintWin(el);
 }

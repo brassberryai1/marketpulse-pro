@@ -110,7 +110,7 @@ function themesPageHtml() {
   return `<button type="button" data-v="${t[0]}" class="theme-opt${(cur === t[0] ? ' on' : '')}"><span class="th-prev" style="background:${w[0]}"><i style="background:linear-gradient(135deg,${w[1]},${w[2]})"></i></span><span>${esc(t[1])}</span></button>`;
 }).join('')}</div>`, THEMES.length + ' colour themes, just the colours')}<div class="hint">“Classic” follows your phone’s light or dark appearance.</div></div>`;
   // grid / layout
-  x += `<div class="card tp-sec" id="tp-layout"><h3>▦ All layouts <small>every layout, including the three on Home</small></h3><div class="layout-pick">${LAYOUTS.map(l => {
+  x += `<div class="card tp-sec" id="tp-layout"><h3>▦ All layouts <small>every layout, including the ones on Home</small></h3><div class="layout-pick">${LAYOUTS.map(l => {
   return '<button type="button" data-tp="layout" data-v="' + l[0] + '" class="opt-card layout-opt' + (layoutName() === l[0] ? ' on' : '') + '" aria-pressed="' + (layoutName() === l[0]) + '"><span class="lo-prev lo-' + l[0] + '"><i></i><i></i><i></i><i></i></span><b>' + esc(l[1]) + '</b><small>' + esc(l[2]) + '</small></button>';
 }).join('')}</div></div>`;
   // navigation

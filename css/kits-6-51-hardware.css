@@ -253,3 +253,123 @@ html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwt
 .thp-hwobsidianmixed .thp-m { background: #2E292B; } .thp-hwobsidianmixed .h { background: #151214; height: 18px; } .thp-hwobsidianmixed .c { background: #3F383B; border-radius: 12px; top: 28px; height: 40px; box-shadow: 0 6px 12px rgba(0,0,0,.68); } .thp-hwobsidianmixed .l1, .thp-hwobsidianmixed .l2 { background: #FF3B5C; opacity: .85; border-radius: 6px; } .thp-hwobsidianmixed .s { background: #FF3B5C; box-shadow: 0 0 8px rgba(255,59,92,.85); border-radius: 999px; }
 .thp-hwbronze .thp-m { background: #3A342E; } .thp-hwbronze .h { background: #1C1915; height: 18px; } .thp-hwbronze .c { background: #4B433B; border-radius: 12px; top: 28px; height: 40px; box-shadow: 0 6px 12px rgba(0,0,0,.65); } .thp-hwbronze .l1, .thp-hwbronze .l2 { background: #FFB830; opacity: .85; border-radius: 6px; } .thp-hwbronze .s { background: #FFB830; box-shadow: 0 0 8px rgba(255,184,48,.85); border-radius: 999px; }
 .thp-hwbronzemixed .thp-m { background: #3A342E; } .thp-hwbronzemixed .h { background: #1C1915; height: 18px; } .thp-hwbronzemixed .c { background: #4B433B; border-radius: 12px; top: 28px; height: 40px; box-shadow: 0 6px 12px rgba(0,0,0,.65); } .thp-hwbronzemixed .l1, .thp-hwbronzemixed .l2 { background: #FFB830; opacity: .85; border-radius: 6px; } .thp-hwbronzemixed .s { background: #FFB830; box-shadow: 0 0 8px rgba(255,184,48,.85); border-radius: 999px; }
+
+/* ===== 6.56: Home layout "LED panel" =====
+   The five Hardware Matte LED themes and their five Mixed variants open Home on this layout: the reference sheet's
+   header, Live Feed and Hide-rupee switches, the big LED dial with its text block on the left, the five orbs, the
+   Return Window slider and the Portfolio Breakdown card. Drawn from the theme's own variables only, so the chassis,
+   the amber / cyan / emerald / crimson / gold LED and the carving come from the theme and nothing here invents a colour.
+   Everything is scoped to body.layout-led, which only these ten themes bring (THEME_LAYOUT in js/app/shell.js). */
+body.layout-led .led-panel { grid-column: 1 / -1; display: grid; gap: 12px; padding: 14px 14px 12px; border-radius: 18px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--card) 86%, #000) 0%, var(--card) 52%, color-mix(in srgb, var(--card) 94%, #000) 100%);
+  border: 1px solid var(--line); box-shadow: var(--shadow), inset 0 1px 0 color-mix(in srgb, #fff 7%, transparent); color: var(--text); }
+body.layout-led .led-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+body.layout-led .led-name { display: block; font-size: 19px; font-weight: 800; line-height: 1.15; letter-spacing: .2px; }
+body.layout-led .led-sub { display: block; margin-top: 2px; font-size: 11.5px; letter-spacing: .3px; opacity: .62; }
+body.layout-led .led-refresh { flex: 0 0 auto; width: 40px; height: 40px; min-width: 0; padding: 0; border-radius: 50%; border: 1px solid var(--line);
+  display: grid; place-items: center; font-size: 19px; line-height: 1; color: var(--led, var(--accent));
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--card) 66%, #fff) 0%, var(--card) 62%, color-mix(in srgb, var(--card) 88%, #000) 100%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 20%, transparent), 0 2px 6px rgba(0, 0, 0, .38); }
+body.layout-led .led-refresh:active { transform: translateY(1px); }
+body.layout-led .led-top { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+body.layout-led .led-ctrls { display: grid; gap: 12px; min-width: 0; }
+body.layout-led .led-ctl { display: grid; gap: 4px; justify-items: start; }
+body.layout-led .led-lbl { font-size: 10px; font-weight: 700; letter-spacing: .9px; text-transform: uppercase; opacity: .55; }
+body.layout-led .led-state { font-size: 10.5px; letter-spacing: .2px; opacity: .6; }
+body.layout-led .led-state.live { color: var(--led, var(--accent)); opacity: .95; }
+body.layout-led .led-state.paused { color: var(--loss, #e0524f); opacity: .9; }
+/* the switch: a sunk well with a machined knob; word and knob swap ends with the state, as the sheet draws them */
+body.layout-led .led-pill { display: inline-flex; align-items: center; gap: 6px; min-width: 86px; padding: 4px 7px; border-radius: 999px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--card) 74%, #000), color-mix(in srgb, var(--card) 96%, #000));
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .65); }
+body.layout-led .led-pill .led-knob { order: 1; width: 26px; height: 26px; border-radius: 50%; flex: 0 0 auto;
+  background: radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--text) 34%, #5b6066) 0%, #24282c 62%, #14171a 100%);
+  box-shadow: inset 0 1px 1px color-mix(in srgb, #fff 26%, transparent), 0 1px 3px rgba(0, 0, 0, .55); transition: background .18s, box-shadow .18s; }
+body.layout-led .led-pill .led-word { order: 2; padding: 0 4px; font-size: 11.5px; font-weight: 800; letter-spacing: .8px; opacity: .66; }
+body.layout-led .led-pill.on .led-knob { order: 3;
+  background: radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--led, var(--accent)) 78%, #fff) 0%, var(--led, var(--accent)) 58%, color-mix(in srgb, var(--led, var(--accent)) 70%, #000) 100%);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--led, var(--accent)) 60%, transparent), inset 0 1px 1px color-mix(in srgb, #fff 55%, transparent); }
+body.layout-led .led-pill.on .led-word { color: var(--led, var(--accent)); opacity: 1; }
+/* the dial: the theme's own ring, the text block on the left, the face is the door to the big dial sheet */
+body.layout-led .led-dial { position: relative; width: clamp(132px, 40vw, 168px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; cursor: pointer; }
+body.layout-led .led-dial .dring { position: absolute; inset: 0; width: 100%; height: 100%; }
+body.layout-led .led-dial:active { transform: translateY(1px); }
+body.layout-led .led-face { position: relative; display: grid; gap: 1px; text-align: center; padding: 0 6px; }
+body.layout-led .led-face-lbl { font-size: 9px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; opacity: .55; }
+body.layout-led .led-face-val { font-size: clamp(17px, 5.6vw, 22px); font-weight: 800; line-height: 1.15; color: var(--led, var(--accent)); }
+body.layout-led .led-face-pct { font-size: 11.5px; font-weight: 700; }
+body.layout-led .led-face-pct.up { color: var(--gain); }
+body.layout-led .led-face-pct.dn { color: var(--loss); }
+body.layout-led .led-orbs { margin: 0; }
+body.layout-led .led-orbs .dial-orbs { margin: 2px 0 0; gap: 8px; }
+/* Return Window */
+body.layout-led .led-return, body.layout-led .led-break { display: grid; gap: 8px; padding: 10px 12px 9px; border-radius: 14px;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--card) 90%, #000); }
+body.layout-led .led-return-head, body.layout-led .led-break-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; row-gap: 2px; }
+body.layout-led .led-return-val { font-size: 13px; letter-spacing: .2px; }
+body.layout-led .led-return-val b { font-weight: 800; }
+body.layout-led .led-return-val b.up { color: var(--gain); }
+body.layout-led .led-return-val b.dn { color: var(--loss); }
+body.layout-led .led-slider { position: relative; height: 32px; margin: 2px 0 0; }
+body.layout-led .led-track { position: absolute; left: 10%; right: 10%; top: 50%; height: 4px; transform: translateY(-50%); border-radius: 3px;
+  background: color-mix(in srgb, var(--text) 15%, transparent); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .6); }
+/* the five label cells are centred at 10 / 30 / 50 / 70 / 90% of the rail, and the input is inset by half a thumb so its
+   travel runs exactly 10% .. 90%: the handle lands dead on the label it names, at every one of the five stops */
+body.layout-led .led-fill { position: absolute; top: 0; bottom: 0; right: 0; border-radius: 3px; background: var(--led, var(--accent));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--led, var(--accent)) 50%, transparent); }
+body.layout-led .led-rng { position: absolute; left: calc(10% - 10px); top: 0; width: calc(80% + 20px); height: 32px; margin: 0; padding: 0; background: none;
+  -webkit-appearance: none; appearance: none; pointer-events: none; }
+body.layout-led .led-rng:focus-visible { outline: none; }
+body.layout-led .led-rng::-webkit-slider-runnable-track { height: 32px; background: none; border: 0; }
+body.layout-led .led-rng::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; pointer-events: auto; width: 20px; height: 20px; margin-top: 6px; border-radius: 50%;
+  border: 1px solid var(--line); background: radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--text) 40%, #6c7176) 0%, #23272b 66%, #15181b 100%);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .55), inset 0 1px 1px color-mix(in srgb, #fff 30%, transparent); }
+body.layout-led .led-rng:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px color-mix(in srgb, var(--led, var(--accent)) 45%, transparent); }
+body.layout-led .led-rng::-moz-range-track { height: 32px; background: none; border: 0; }
+body.layout-led .led-rng::-moz-range-thumb { pointer-events: auto; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line);
+  background: radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--text) 40%, #6c7176) 0%, #23272b 66%, #15181b 100%);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .55), inset 0 1px 1px color-mix(in srgb, #fff 30%, transparent); }
+body.layout-led .led-stops { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; padding: 0; font-size: 10.5px; letter-spacing: .5px; }
+body.layout-led .led-stops b { font-weight: 700; opacity: .45; }
+body.layout-led .led-stops b.on { opacity: 1; color: var(--led, var(--accent)); }
+body.layout-led .led-note { margin: 0; font-size: 10.5px; line-height: 1.4; opacity: .6; }
+/* Portfolio Breakdown */
+body.layout-led .led-live { font-size: 9.5px; font-weight: 700; letter-spacing: 1px; opacity: .55; }
+body.layout-led .led-rows { display: grid; }
+body.layout-led .led-row { display: grid; grid-template-columns: 9px 1fr auto; gap: 10px; align-items: center; padding: 9px 1px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent); }
+body.layout-led .led-row:first-child { border-top: 0; padding-top: 2px; }
+body.layout-led .led-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--led, var(--accent));
+  box-shadow: 0 0 6px color-mix(in srgb, var(--led, var(--accent)) 55%, transparent); }
+body.layout-led .led-row-mid b { display: block; font-size: 13px; font-weight: 700; line-height: 1.2; }
+body.layout-led .led-row-mid small { display: block; font-size: 10.5px; opacity: .58; }
+body.layout-led .led-row-val { text-align: right; }
+body.layout-led .led-row-val b { display: block; font-size: 13px; font-weight: 800; line-height: 1.2; }
+body.layout-led .led-row-val small { display: block; font-size: 11px; font-weight: 700; }
+body.layout-led .led-row-val small.up { color: var(--gain); }
+body.layout-led .led-row-val small.dn { color: var(--loss); }
+/* the layout's own card in the layout pickers */
+.lo-prev.lo-led { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.lo-prev.lo-led i:first-child { grid-row: 1 / 2; border-radius: 5px; background: color-mix(in srgb, var(--accent) 30%, var(--card)); }
+.lo-prev.lo-led i:nth-child(2) { border-radius: 50%; width: 18px; height: 18px; justify-self: end; background: var(--accent); }
+body.layout-led .mkt-hero { display: none; }
+/* one header only: the panel carries the app name and the theme, so the top bar keeps its buttons and the person chip but drops the
+   repeated name and subtitle on Home (other screens keep their own titles) */
+body.layout-led.on-home .tb-titles { display: none; }
+@media (min-width: 900px) {
+  body.layout-led .led-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "head head" "top ret" "orbs break"; align-items: start; column-gap: 18px; }
+  body.layout-led .led-head { grid-area: head; }
+  body.layout-led .led-top { grid-area: top; }
+  body.layout-led .led-orbs { grid-area: orbs; }
+  body.layout-led .led-return { grid-area: ret; }
+  body.layout-led .led-break { grid-area: break; }
+}
+@media (max-width: 400px) {
+  body.layout-led .led-orbs .dial-orbs { gap: 6px; }
+  body.layout-led .led-orbs .dial-orb { width: 52px; height: 52px; }
+}
+@media (max-width: 380px) {
+  body.layout-led .led-panel { padding: 12px 11px 10px; }
+  body.layout-led .led-pill { min-width: 78px; }
+  body.layout-led .led-pill .led-knob { width: 24px; height: 24px; }
+}

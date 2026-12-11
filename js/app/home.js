@@ -85,7 +85,8 @@ function mvnExtrasHtml(t) {
 function renderDashboard(el) {
   const t = summarizeForRender(scopeOpts());
   const sc = scopeColor();
-  let h = `<div class="dgrid">${dialHeroHtml(t)}${heroBannerHtml()}`;
+  const ledLayout = (layoutName() === 'led'); // 6.56: the Hardware LED panel layout draws its own top block
+  let h = `<div class="dgrid">${(ledLayout ? ledPanelHtml(t) : '')}${dialHeroHtml(t)}${heroBannerHtml()}`;
   h += `<div class="card hero span2" style="${(sc ? `background:linear-gradient(135deg,${esc(sc)},var(--accent2))` : '')}"><div class="lbl">${esc(isScoped() ? scopeName() + ' · net worth' : 'Family net worth')}${(clsApplies() ? ` · ${esc(viewClsLabel(clsFilter))} only` : '')}${(personFilter ? ` · ${personFolders(personFilter).length} folders` : '')}</div>`;
   if (!personFilter) h += `<div class="big">${C.fmtINR(t.value, 0)}</div>`;
   // 6.01: gauge for today's move (shown only by the Ice Dial, Sand Ring, Mint Arc, Lavender Pill and Graphite Knob themes); --g is 0..100, 50 = flat, +-3% = the ends
@@ -239,6 +240,7 @@ function renderDashboard(el) {
     };
     n.onclick = go; n.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
   });
+  if (ledLayout) { bindLedPanel(el); ledHistory(); } // 6.56: once a day, only while this layout is on screen
   ensureEvents();loadIndices();
   clearTimeout(renderDashboard._rt);renderDashboard._rt = setTimeout(() => { if (Date.now() - (renderDashboard._st || 0) > 10 * 60000) { renderDashboard._st = Date.now(); ensureStats(); } ensureMfRefs(); }, 1200);
 }
@@ -1085,3 +1087,328 @@ function heroKick() {
 }
 document.addEventListener('market:paint', () => { if ($('#mktHero')) heroPaint(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && $('#mktHero')) heroKick(); });
+
+// ---------------- 6.56: Home layout "LED panel" ----------------
+// The reference sheet: the app name with a subtitle line and a refresh button, a Live Feed switch and a Hide-rupee switch,
+// the big LED dial with its text block on the left, the five orbs, a Return Window with a two-handle slider and the
+// Portfolio Breakdown card. Every control here is the real one: Live Feed is S.settings.autoRefresh (the same setting that
+// starts and stops polling), Hide rupee is S.settings.hideAmt through applyPrivacy(), and the window drives the figures.
+// Windows: 1D and ALL use the figures the app already shows (previous close, and what you paid), so they can never
+// disagree with the cards below. 1W / 1Y / 3Y come from a once-a-day price history: a weekly 5-year series per stock plus a
+// month of daily closes for 1W, and the mfapi NAV history per fund. It is fetched only while this layout is on screen,
+// never blocks first paint, and a holding with no series for a window shows a dash for that window instead of another
+// window's number. The coverage line says how much of the value the figure covers.
+var LED_STOPS = [['1d', '1D', '1 Day'], ['1w', '1W', '1 Week'], ['1y', '1Y', '1 Year'], ['3y', '3Y', '3 Years'], ['all', 'ALL', 'All time']];
+var LED_DAYS = [1, 7, 365, 1095, 0];
+var LED_CLS = [['stock', 'Equity Stocks', 'stock', 'stocks'], ['mf', 'Mutual Funds', 'fund', 'funds'], ['fd', 'Fixed Deposits', 'FD', 'FDs'], ['sgb', 'Sovereign Gold Bonds', 'SGB', 'SGBs'], ['bond', 'Bonds', 'bond', 'bonds'], ['other', 'Other Assets', 'asset', 'assets']];
+var ledStop = 2; // the window: one stop, always that stop up to today (the sheet draws 1 Year)
+var ledT = null;
+var LED_H = { job: null, triedAt: 0 };
+function ledHistCache() { const c = CACHE.ledH; return (c && c.d && Date.now() - (+c.ts || 0) < 24 * 3600 * 1000) ? c : null; }
+function ledSeries(ys) { const c = CACHE.ledH; return (c && c.d && c.d[ys]) || null; }
+function ledDaily(ys) { const c = CACHE.ledH; return (c && c.dd && c.dd[ys]) || null; }
+function ledNavS(code) { const c = CACHE.ledH; return (c && c.nav && c.nav[String(code)]) || null; }
+function ledParseSeries(txt) {
+  let j = null; try { j = typeof txt === 'string' ? JSON.parse(txt) : txt; } catch (e) { return {}; }
+  const out = {};
+  (((j || {}).spark || {}).result || []).forEach(it => {
+    const sym = String((it && it.symbol) || '').toUpperCase();
+    const r = it && it.response && it.response[0];
+    if (!sym || !r) return;
+    const ts = r.timestamp || [];
+    const cl = ((r.indicators && r.indicators.quote && r.indicators.quote[0]) || {}).close || [];
+    const pts = [];
+    for (let i = 0; i < ts.length; i++) { const c = +cl[i]; if (isFinite(c) && c > 0 && +ts[i] > 0) pts.push([+ts[i] * 1000, c]); }
+    pts.sort((a, b) => { return a[0] - b[0]; });
+    if (pts.length) out[sym] = pts;
+  });
+  return out;
+}
+// mfapi.in history: newest first in the payload, returned oldest first as [[ms, nav], ...]
+function ledParseNav(txt) {
+  let j = null; try { j = typeof txt === 'string' ? JSON.parse(txt) : txt; } catch (e) { return null; }
+  const d = (j && j.data) || [];
+  const pts = [];
+  d.forEach(x => {
+    const p = String((x && x.date) || '').split('-');
+    const nav = parseFloat(x && x.nav);
+    if (p.length !== 3 || !(nav > 0)) return;
+    const ms = Date.UTC(+p[2], (+p[1] || 1) - 1, +p[0] || 1);
+    if (isFinite(ms)) pts.push([ms, nav]);
+  });
+  pts.sort((a, b) => { return a[0] - b[0]; });
+  return pts.length ? pts : null;
+}
+// once a day, only while this layout is on screen; a failed run retries no sooner than 30 minutes
+function ledHistory(force) {
+  if (LED_H.job) return LED_H.job;
+  const c = CACHE.ledH;
+  if (!force && c && c.d && Date.now() - (+c.ts || 0) < 24 * 3600 * 1000) return Promise.resolve(c);
+  if (!force && LED_H.triedAt && Date.now() - LED_H.triedAt < 30 * 60000) return Promise.resolve(c || null);
+  LED_H.triedAt = Date.now();
+  const syms = (typeof stockSymbols === 'function' ? stockSymbols() : []);
+  const codes = [];
+  (S.holdings || []).forEach(h => { if (h.type === 'mf' && h.schemeCode && codes.indexOf(String(h.schemeCode)) < 0) codes.push(String(h.schemeCode)); });
+  const d = (c && c.d) || {};
+  const dd = (c && c.dd) || {};
+  const nav = (c && c.nav) || {};
+  const batches = [];
+  for (let i = 0; i < syms.length; i += 20) batches.push(syms.slice(i, i + 20));
+  const got = { n: 0 };
+  const spark = (list, range, interval, into) => {
+    return yahoo('/v7/finance/spark?symbols=' + list.map(encodeURIComponent).join(',') + '&range=' + range + '&interval=' + interval).then(txt => {
+      const m = ledParseSeries(txt);
+      Object.keys(m).forEach(s => { into[s] = m[s]; got.n++; });
+    }).catch(() => { });
+  };
+  LED_H.job = Promise.resolve()
+    .then(() => pool(batches, 2, b => spark(b, '5y', '1wk', d)))
+    .then(() => pool(batches, 2, b => spark(b, '1mo', '1d', dd)))
+    .then(() => pool(codes.slice(0, 15), 2, code => httpGet('https://api.mfapi.in/mf/' + encodeURIComponent(code)).then(txt => {
+      const s = ledParseNav(txt);
+      if (s) { nav[code] = s; got.n++; }
+    }).catch(() => { })))
+    .then(() => {
+      if (got.n) CACHE.ledH = { ts: Date.now(), d: d, dd: dd, nav: nav };
+      LED_H.job = null;
+      try { saveCache(); } catch (e) { }
+      if (tab === 'dashboard' && layoutName() === 'led') render(true);
+    })
+    .catch(() => { LED_H.job = null; });
+  return LED_H.job;
+}
+// the close nearest a moment, from a series of [ms, price] oldest first
+function ledAt(s, ms) {
+  if (!s || !s.length) return NaN;
+  let lo = 0;
+  let hi = s.length - 1;
+  let best = NaN;
+  let bestGap = Infinity;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const gap = Math.abs(s[mid][0] - ms);
+    if (gap < bestGap) { bestGap = gap; best = s[mid][1]; }
+    if (s[mid][0] === ms) break;
+    if (s[mid][0] < ms) lo = mid + 1; else hi = mid - 1;
+  }
+  return best;
+}
+// the price of one unit / gram at stop 0..4; 0 = previous close (the app's own day figure), 4 = today's live price
+function ledPriceAt(r, stop) {
+  const now = Date.now();
+  if (r.type === 'stock') {
+    const ys = C.yahooSymbol(r.h.symbol, r.h.exchange);
+    if (stop === 0) { const q = (CACHE.quotes || {})[ys]; return q && +q.prevClose > 0 ? +q.prevClose : NaN; }
+    if (stop === 4) return (r.m && r.m.hasPrice) ? +r.m.price : NaN;
+    return ledAt(stop === 1 ? ledDaily(ys) : ledSeries(ys), now - LED_DAYS[stop] * 86400000);
+  }
+  if (r.type === 'mf') {
+    if (stop === 0) { const n = (CACHE.navs || {})[r.h.schemeCode]; return n && +n.prevNav > 0 ? +n.prevNav : NaN; }
+    if (stop === 4) return (r.m && r.m.hasPrice) ? +r.m.price : NaN;
+    return ledAt(ledNavS(r.h.schemeCode), now - LED_DAYS[stop] * 86400000);
+  }
+  return NaN;
+}
+// start and end value of one holding over a window. ALL on the left handle = what he paid, which is exactly how the app
+// works out its own all-time figure; 1D on the left handle = previous close, which is exactly its own day change.
+function ledEnds(r, from, to) {
+  const now = Date.now();
+  if (r.type === 'fd') {
+    const v0 = from === 4 ? (+r.invested || 0) : (+C.fdValue(r.h, new Date(now - LED_DAYS[from] * 86400000)).current || 0);
+    const v1 = to === 4 ? Math.max(0, +r.value || 0) : (+C.fdValue(r.h, new Date(now - LED_DAYS[to] * 86400000)).current || 0);
+    return (v0 > 0 && v1 > 0) ? { v0: v0, v1: v1 } : null;
+  }
+  if (r.type !== 'stock' && r.type !== 'mf') return null; // SGB / bonds / other: no price history, counted as a gap
+  const units = r.type === 'mf' ? (+r.h.units || 0) : (+r.h.qty || 0);
+  if (!(units > 0)) return null;
+  const v0 = from === 4 ? (+r.invested || 0) : units * ledPriceAt(r, from);
+  const v1 = to === 4 ? Math.max(0, +r.value || 0) : units * ledPriceAt(r, to);
+  return (isFinite(v0) && isFinite(v1) && v0 > 0 && v1 > 0) ? { v0: v0, v1: v1 } : null;
+}
+// The window. 1D and ALL are the two the app already has, so they are built from its own numbers and can never disagree:
+// 1D = today's day change over the value a day ago, ALL = what he paid against today's value (Total P&L). Everything
+// else comes from the once-a-day price history, and a holding with no series for that window is counted, not borrowed.
+function ledWindow(t, from, to) {
+  const rows = (t && t.rows) || [];
+  const native = (from === 0 && to === 4) ? 'day' : ((from === 4 && to === 4) ? 'all' : '');
+  const out = { classes: {}, total: { value: 0, v0: 0, v1: 0, covered: 0, miss: 0 }, native: native };
+  out.needHist = !native && (from === 1 || from === 2 || from === 3 || to === 1 || to === 2 || to === 3);
+  rows.forEach(r => {
+    const k = C.viewClass(r.h);
+    const o = out.classes[k] || (out.classes[k] = { value: 0, v0: 0, v1: 0, covered: 0, miss: 0, rows: 0, pct: NaN, cover: 0, dc: 0, base: 0, inv: 0, pnl: 0 });
+    const val = Math.max(0, +r.value || 0);
+    o.rows++;
+    o.value += val;
+    out.total.value += val;
+    if (native === 'day') {
+      const dc = +r.dayChange || 0;
+      o.dc += dc;
+      o.base += Math.max(0, val - dc);
+      o.covered += val;
+      out.total.v0 += Math.max(0, val - dc);
+      out.total.v1 += val;
+      out.total.covered += val;
+      return;
+    }
+    if (native === 'all') {
+      const inv = +r.invested || 0;
+      if (inv > 0) {
+        o.inv += inv;
+        o.pnl += (+r.value || 0) - inv;
+        o.covered += val;
+        out.total.v0 += inv;
+        out.total.v1 += (+r.value || 0);
+        out.total.covered += val;
+      } else { o.miss++; out.total.miss++; }
+      return;
+    }
+    if (r.type === 'stock' && r.h.position === 'short') { o.miss++; out.total.miss++; return; }
+    const e = ledEnds(r, from, to);
+    if (!e) { o.miss++; out.total.miss++; return; }
+    o.v0 += e.v0; o.v1 += e.v1; o.covered += val;
+    out.total.v0 += e.v0; out.total.v1 += e.v1; out.total.covered += val;
+  });
+  Object.keys(out.classes).forEach(k => {
+    const o = out.classes[k];
+    if (native === 'day') o.pct = o.base > 0 ? o.dc / o.base * 100 : NaN;
+    else if (native === 'all') o.pct = o.inv > 0 ? o.pnl / o.inv * 100 : NaN;
+    else o.pct = o.v0 > 0 ? (o.v1 - o.v0) / o.v0 * 100 : NaN;
+    o.cover = o.value > 0 ? o.covered / o.value * 100 : 0;
+  });
+  if (native === 'day') out.pct = +t.dayChangePct;
+  else if (native === 'all') out.pct = +t.pnlPct;
+  else out.pct = out.total.v0 > 0 ? (out.total.v1 - out.total.v0) / out.total.v0 * 100 : NaN;
+  out.cover = out.total.value > 0 ? out.total.covered / out.total.value * 100 : 0;
+  return out;
+}
+function ledWinLabel() { return LED_STOPS[ledStop][2]; }
+// the lit part of the rail is the history the window covers: from the handle to today, and the whole rail at All time
+function ledFillLeft() { return ledStop === 4 ? 0 : ledStop * 25; }
+function ledNote(W) {
+  if (!W.needHist) {
+    if (ledStop === 4) return 'All time: what you paid against today\u2019s value, the same figure as Total P&L.';
+    return 'Today: previous close against the live price, the same figure as the P&L card.';
+  }
+  if (!ledHistCache() && LED_H.job) return 'Price history loading\u2026 each window fills in as its series arrives.';
+  const bits = ['covers ' + Math.round(W.cover) + '% of value'];
+  if (W.total.miss) bits.push(W.total.miss + ' holding' + (W.total.miss === 1 ? '' : 's') + ' with no price history for this window');
+  if (!ledHistCache()) bits.push('history not downloaded yet');
+  return bits.join(' \u00B7 ');
+}
+function ledCount(k, rows) { let n = 0; (rows || []).forEach(r => { if (C.viewClass(r.h) === k) n++; }); return n; }
+function ledSubLine(k, rows, n) {
+  const c = LED_CLS.filter(x => { return x[0] === k; })[0] || [k, k, k, k];
+  const w = n === 1 ? c[2] : c[3];
+  if (k === 'stock') {
+    const ex = {};
+    (rows || []).forEach(r => { if (C.viewClass(r.h) === 'stock') ex[(r.h.exchange || 'NSE')] = 1; });
+    return n + ' ' + w + (Object.keys(ex).length ? ' \u00B7 ' + Object.keys(ex).sort().join('/') : '');
+  }
+  if (k === 'fd') {
+    let rate = 0;
+    let rn = 0;
+    (rows || []).forEach(r => { if (C.viewClass(r.h) === 'fd' && +r.h.rate > 0) { rate += +r.h.rate; rn++; } });
+    return n + ' ' + w + (rn ? ' \u00B7 avg ' + (rate / rn).toFixed(1) + '%' : '');
+  }
+  return n + ' ' + w;
+}
+function ledBreakRowsHtml(W) {
+  const rows = (ledT && ledT.rows) || [];
+  const value = {};
+  rows.forEach(r => { const k = C.viewClass(r.h); value[k] = (value[k] || 0) + Math.max(0, +r.value || 0); });
+  const list = LED_CLS.filter(c => { return (value[c[0]] || 0) >= 1; });
+  if (!list.length) return '<p class="hint">Nothing in view.</p>';
+  return list.map(c => {
+    const k = c[0];
+    const o = (W.classes || {})[k];
+    const pct = o && isFinite(o.pct) ? o.pct : NaN;
+    const n = ledCount(k, rows);
+    return '<div class="led-row" data-ledk="' + k + '"><i class="led-dot" aria-hidden="true"></i><div class="led-row-mid"><b>' + esc(c[1]) + '</b><small>' + esc(ledSubLine(k, rows, n)) + '</small></div><div class="led-row-val"><b data-amt>' + C.fmtShort(value[k]) + '</b><small class="' + (isFinite(pct) ? cls(pct) : 'muted') + '" data-amt' + (isFinite(pct) ? '' : ' title="no price history for this window"') + '>' + (isFinite(pct) ? C.fmtPct(pct) : '\u2014') + '</small></div></div>';
+  }).join('');
+}
+function ledPanelHtml(t) {
+  ledT = t;
+  const up = (+t.dayChange || 0) >= 0;
+  const pctv = +t.dayChangePct || 0;
+  const g = Math.max(4, Math.min(100, Math.round(50 + pctv * 50 / 3)));
+  const th = (typeof themeInfo === 'function') ? themeInfo((S.settings && S.settings.theme) || '') : ['', ''];
+  const live = !!(S.settings && S.settings.autoRefresh);
+  const open = C.isMarketOpen();
+  const hide = !!(S.settings && S.settings.hideAmt);
+  const state = !live ? 'Paused' : (open ? 'Live' : 'Market closed');
+  const stateSub = !live ? 'not polling' : (open ? 'polling now' : 'polls when it opens');
+  const scopeLbl = clsApplies() ? viewClsLabel(clsFilter) : (personFilter ? scopeName() : 'All assets');
+  const sub = [APP_FAMILY || '', th[1] || ''].filter(Boolean).join(' \u00B7 ');
+  const W = ledWindow(t, ledStop, 4);
+  const stops = LED_STOPS.map((s, i) => { return '<b data-stop="' + i + '" class="' + (i === ledStop ? 'on' : '') + '">' + s[1] + '</b>'; }).join('');
+  return '<div class="led-panel span2" id="ledPanel">' +
+    '<div class="led-head"><div class="led-titles"><b class="led-name">' + esc(APP_NAME || 'MarketPulse Pro') + '</b>' + (sub ? '<small class="led-sub">' + esc(sub) + '</small>' : '') + '</div>' +
+    '<button type="button" class="led-refresh" data-led="refresh" aria-label="Refresh prices" title="Refresh prices">\u21BB</button></div>' +
+    '<div class="led-top"><div class="led-ctrls">' +
+    '<div class="led-ctl"><small class="led-lbl">Live Feed</small><button type="button" class="led-pill' + (live ? ' on' : '') + '" data-led="live" role="switch" aria-checked="' + live + '" aria-label="Live feed"><i class="led-knob" aria-hidden="true"></i><b class="led-word">' + (live ? 'ON' : 'OFF') + '</b></button><small class="led-state' + (live ? (open ? ' live' : '') : ' paused') + '">' + esc(state + ' \u00B7 ' + stateSub) + '</small></div>' +
+    '<div class="led-ctl"><small class="led-lbl">Hide \u20B9</small><button type="button" class="led-pill' + (hide ? ' on' : '') + '" data-led="hide" role="switch" aria-checked="' + hide + '" aria-label="Hide amounts"><i class="led-knob" aria-hidden="true"></i><b class="led-word">' + (hide ? 'ON' : 'OFF') + '</b></button><small class="led-state">' + (hide ? 'amounts blurred' : 'amounts shown') + '</small></div>' +
+    '</div>' +
+    '<div class="led-dial" role="button" tabindex="0" aria-label="Open the big dial" style="--g:' + g + '">' + (typeof dialRingSvg === 'function' ? dialRingSvg(g) : '') +
+    '<span class="led-face"><small class="led-face-lbl">' + esc(scopeLbl) + '</small><b class="led-face-val" data-amt>' + C.fmtShort(t.value) + '</b><span class="led-face-pct ' + (up ? 'up' : 'dn') + '" data-amt>' + (up ? '\u25B2' : '\u25BC') + ' ' + C.fmtPct(t.dayChangePct) + '</span></span></div></div>' +
+    '<div class="led-orbs">' + (typeof dialOrbsHtml === 'function' ? dialOrbsHtml() : '') + '</div>' +
+    '<div class="led-return"><div class="led-return-head"><small class="led-lbl">Return Window</small><span class="led-return-val"><b id="ledRetLbl">' + esc(ledWinLabel()) + '</b> \u00B7 <b id="ledRetVal" class="' + (isFinite(W.pct) ? cls(W.pct) : 'muted') + '" data-amt>' + (isFinite(W.pct) ? C.fmtPct(W.pct) : '\u2014') + '</b></span></div>' +
+    '<div class="led-slider"><div class="led-track" aria-hidden="true"><span class="led-fill" id="ledFill" style="left:' + ledFillLeft() + '%"></span></div>' +
+    '<input type="range" class="led-rng" id="ledStop" min="0" max="4" step="1" value="' + ledStop + '" aria-label="Return window" aria-valuetext="' + esc(LED_STOPS[ledStop][2]) + '">' +
+    '</div>' +
+    '<div class="led-stops">' + stops + '</div>' +
+    '<p class="hint led-note" id="ledRetNote">' + esc(ledNote(W)) + '</p></div>' +
+    '<div class="led-break"><div class="led-break-head"><small class="led-lbl">Portfolio Breakdown</small><small class="led-live">' + ((live ? (open ? 'LIVE' : 'CLOSED') : 'PAUSED') + ' \u00B7 ' + ledCountTotal(t.rows) + (ledCountTotal(t.rows) === 1 ? ' ITEM' : ' ITEMS')) + '</small></div><div class="led-rows" id="ledRows">' + ledBreakRowsHtml(W) + '</div></div>' +
+    '</div>';
+}
+function ledCountTotal(rows) {
+  const v = {};
+  (rows || []).forEach(r => { const k = C.viewClass(r.h); v[k] = (v[k] || 0) + Math.max(0, +r.value || 0); });
+  return LED_CLS.filter(c => { return (v[c[0]] || 0) >= 1; }).length;
+}
+// repaint only what the window changes, so dragging a handle stays smooth and keeps focus
+function ledPaintWin(root) {
+  const el = root || document;
+  if (!ledT) return;
+  const W = ledWindow(ledT, ledStop, 4);
+  const lbl = $('#ledRetLbl', el); if (lbl) lbl.textContent = ledWinLabel();
+  const val = $('#ledRetVal', el);
+  if (val) { val.textContent = isFinite(W.pct) ? C.fmtPct(W.pct) : '\u2014'; val.className = isFinite(W.pct) ? cls(W.pct) : 'muted'; }
+  const rows = $('#ledRows', el); if (rows) rows.innerHTML = ledBreakRowsHtml(W);
+  const note = $('#ledRetNote', el); if (note) note.textContent = ledNote(W);
+  const fill = $('#ledFill', el); if (fill) fill.style.left = ledFillLeft() + '%';
+  const inp = $('#ledStop', el);
+  if (inp) { inp.value = String(ledStop); inp.setAttribute('aria-valuetext', LED_STOPS[ledStop][2]); }
+  $$('.led-stops b', el).forEach(b => { b.classList.toggle('on', +b.getAttribute('data-stop') === ledStop); });
+}
+function bindLedPanel(root) {
+  const el = root || document;
+  const live = $('[data-led="live"]', el);
+  if (live) live.onclick = () => {
+    S.settings.autoRefresh = !S.settings.autoRefresh; save();
+    const on = !!S.settings.autoRefresh;
+    if (on && typeof refreshAll === 'function') refreshAll();
+    render(true);
+    toast(on ? 'Live feed on' : 'Live feed paused');
+  };
+  const hide = $('[data-led="hide"]', el);
+  if (hide) hide.onclick = () => {
+    S.settings.hideAmt = !S.settings.hideAmt; save(); applyPrivacy();
+    const on = !!S.settings.hideAmt;
+    hide.classList.toggle('on', on);
+    hide.setAttribute('aria-checked', String(on));
+    const w = hide.querySelector('.led-word'); if (w) w.textContent = on ? 'ON' : 'OFF';
+    const st = hide.parentElement && hide.parentElement.querySelector('.led-state'); if (st) st.textContent = on ? 'amounts blurred' : 'amounts shown';
+    toast(on ? 'Amounts hidden' : 'Amounts shown');
+  };
+  const rf = $('[data-led="refresh"]', el);
+  if (rf) rf.onclick = () => { if (typeof refreshAll === 'function') refreshAll(); };
+  const face = $('.led-dial', el);
+  if (face) {
+    const open = e => { if (e) e.stopPropagation(); openDialSlice({ kind: 'cls', key: clsFilter || '' }); };
+    face.onclick = open;
+    face.onkeydown = e => { if (e && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(e); } };
+  }
+  const f = $('#ledStop', el);
+  if (f) f.oninput = () => { ledStop = Math.max(0, Math.min(4, +f.value || 0)); ledPaintWin(el); };
+  ledPaintWin(el);
+}

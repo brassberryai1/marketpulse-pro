@@ -1,11 +1,18 @@
 {
- "version": "6.61",
+ "version": "6.62",
  "notes": [
+  "6.62 puts the five hardware colours on the LED panel itself: a compact rack of five machined caps with lit slits above the panel header, the active one pressed in, and tapping one recolours the panel without leaving Home. Only the ten hardware themes show it.",
   "6.61 fixes the Home layout row on the Theme page: a layout tapped there is now recorded for the theme on screen, the same way the All layouts picker records it, so tapping Dial on a hardware theme no longer falls back to the LED panel on the next load. Nothing else changes.",
-  "6.60 puts the ten hardware themes behind two Theme Plus entries, Hardware LED and Hardware Mixed, each with the five colours from his Assets Pie source in a chooser, and makes a hardware LED theme open on the LED panel Home by default unless he has picked a layout for that theme.",
-  "6.59 applies his Assets Pie hardware source to the LED panel Home in Bronze Warm Gold: chassis gradient with the 3px grain, the dial as a carved well with one arc that is the class's share of the whole portfolio (ALL is a full ring), rocker toggles with the LED slit in the thumb, class buttons in sockets, the recessed slider and the metric stack, at his type scale. Zero glass."
+  "6.60 puts the ten hardware themes behind two Theme Plus entries, Hardware LED and Hardware Mixed, each with the five colours from his Assets Pie source in a chooser, and makes a hardware LED theme open on the LED panel Home by default unless he has picked a layout for that theme."
  ],
  "history": [
+  {
+   "version": "6.62",
+   "date": "2026-12-11",
+   "notes": [
+    "6.62 puts the five hardware colours on the LED panel itself: a compact rack of five machined caps with lit slits above the panel header, the active one pressed in, and tapping one recolours the panel without leaving Home. Only the ten hardware themes show it."
+   ]
+  },
   {
    "version": "6.61",
    "date": "2026-12-11",

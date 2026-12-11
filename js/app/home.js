@@ -1098,6 +1098,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && $(
 // month of daily closes for 1W, and the mfapi NAV history per fund. It is fetched only while this layout is on screen,
 // never blocks first paint, and a holding with no series for a window shows a dash for that window instead of another
 // window's number. The coverage line says how much of the value the figure covers.
+var LED_PALETTES = [['hwgunmetal', 'Gunmetal Amber', '#FFE600'], ['hwcarboncyan', 'Carbon Cyan', '#00E5FF'], ['hwtitanium', 'Titanium Emerald', '#2BFF88'], ['hwobsidian', 'Obsidian Crimson', '#FF3B5C'], ['hwbronze', 'Bronze Warm Gold', '#FFB830']];
+function ledPaletteId(base) { return base + (/mixed$/.test(String((S.settings && S.settings.theme) || '')) ? 'mixed' : ''); }
 var LED_STOPS = [['1d', '1D', '1 Day'], ['1w', '1W', '1 Week'], ['1y', '1Y', '1 Year'], ['3y', '3Y', '3 Years'], ['all', 'ALL', 'All time']];
 var LED_DAYS = [1, 7, 365, 1095, 0];
 var LED_CLS = [['stock', 'Equity Stocks', 'stock', 'stocks'], ['mf', 'Mutual Funds', 'fund', 'funds'], ['fd', 'Fixed Deposits', 'FD', 'FDs'], ['sgb', 'Sovereign Gold Bonds', 'SGB', 'SGBs'], ['bond', 'Bonds', 'bond', 'bonds'], ['other', 'Other Assets', 'asset', 'assets']];
@@ -1349,7 +1351,13 @@ function ledPanelHtml(t) {
   const W = ledWindow(t, ledFrom, ledToIdx());
   const sp = ledSpanPct();
   const stops = LED_STOPS.map((s, i) => { return '<b data-stop="' + i + '" class="' + (i === ledTo || i === ledFrom ? 'on' : '') + '">' + s[1] + '</b>'; }).join('');
-  return '<div class="led-panel span2" id="ledPanel">' +
+  const hwOn = /^hw/.test(String((S.settings && S.settings.theme) || ''));
+  const rack = hwOn ? '<div class="led-rack" role="group" aria-label="Panel colour">' + LED_PALETTES.map(p => {
+    const id = ledPaletteId(p[0]);
+    const on = (S.settings.theme || '') === id;
+    return '<button type="button" class="led-pal' + (on ? ' on' : '') + '" data-ledpal="' + id + '" style="--pal:' + p[2] + '" aria-pressed="' + on + '" aria-label="' + esc(p[1]) + '" title="' + esc(p[1]) + '"><i class="led-slit' + (on ? ' lit' : '') + '"></i></button>';
+  }).join('') + '</div>' : '';
+  return '<div class="led-panel span2" id="ledPanel">' + rack +
     '<div class="led-head"><div class="led-titles"><b class="led-name">' + esc(APP_NAME || 'MarketPulse Pro') + '</b>' + (sub ? '<small class="led-sub">' + esc(sub) + '</small>' : '') + '</div>' +
     '<button type="button" class="led-refresh" data-led="refresh" aria-label="Refresh prices" title="Refresh prices">\u21BB</button></div>' +
     '<div class="led-top"><div class="led-ctrls">' +
@@ -1434,6 +1442,13 @@ function bindLedPanel(root) {
     const st = hide.parentElement && hide.parentElement.querySelector('.led-state'); if (st) st.textContent = on ? 'amounts blurred' : 'amounts shown';
     toast(on ? 'Amounts hidden' : 'Amounts shown');
   };
+  $$('[data-ledpal]', el).forEach(b => {
+    b.onclick = () => {
+      const id = b.getAttribute('data-ledpal');
+      if (!id || id === S.settings.theme) return;
+      S.settings.theme = id; saveUi(); applyTheme(); applyLayout(); render(true);
+    };
+  });
   const rf = $('[data-led="refresh"]', el);
   if (rf) rf.onclick = () => { if (typeof refreshAll === 'function') refreshAll(); };
   const face = $('.led-dial', el);

@@ -101,7 +101,7 @@ function palRowsHtml(list, cur, attr) {
   return '<div class="pal-rows">' + list.map(p => {
     const on = (cur === p[0]);
     return '<button type="button" class="pal-row' + (on ? ' on' : '') + '" data-' + attr + '="' + p[0] + '" style="--pal:' + p[2] + '" aria-pressed="' + on + '">' +
-      '<i class="pal-dot" aria-hidden="true"></i><b>' + esc(p[1]) + '</b><small>' + (on ? 'In use' : 'Tap to use') + '</small></button>';
+      '<i class="pal-line" aria-hidden="true"></i><b>' + esc(p[1]) + '</b><small>' + (on ? 'In use' : 'Tap to use') + '</small></button>';
   }).join('') + '</div>';
 }
 function openHwPaletteSheet(kind, root) {

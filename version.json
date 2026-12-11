@@ -1,15 +1,24 @@
 {
-  "version": "6.66",
+  "version": "6.67",
   "notes": [
+    "6.67 marks the colour rows on both theme sheets with a short colour line instead of a dot, the same slit the theme tiles use, and stops a name from being cut mid-word: the matured fixed deposit card on Home now wraps \"not redeemed\" instead of ending it in an ellipsis.",
     "6.66 gives the Sculpted 3D Dial its own Theme Plus group, built exactly like Hardware LED: one tile, and the seven dials listed inside it as plain rows with a colour dot and their name. Same one dial, seven colour families, and the same rows for the hardware colours.",
-    "6.65 makes the Portfolio Breakdown on the LED panel a real breakdown: every class he holds gets its own row with its value and change, even when the dial is filtered to one class, and tapping a row opens that class as a portfolio of its own holdings, each with quantity, value and change, with a way back.",
-    "6.64 puts the seven sculpted 3D dials behind one Theme Plus entry the same way the hardware kits work: one tile opens a chooser with all seven colours, the seven individual tiles leave the grid, and nothing is deleted, the seven ids and their palettes stay exactly as they are. The layout is shared, as before."
+    "6.65 makes the Portfolio Breakdown on the LED panel a real breakdown: every class he holds gets its own row with its value and change, even when the dial is filtered to one class, and tapping a row opens that class as a portfolio of its own holdings, each with quantity, value and change, with a way back."
   ],
   "history": [
     {
+      "version": "6.67",
+      "date": "2026-12-11",
+      "notes": [
+        "6.67 marks the colour rows on both theme sheets with a short colour line instead of a dot, the same slit the theme tiles use, and stops a name from being cut mid-word: the matured fixed deposit card on Home now wraps \"not redeemed\" instead of ending it in an ellipsis."
+      ]
+    },
+    {
       "version": "6.66",
       "date": "2026-12-11",
-      "notes": "6.66 gives the Sculpted 3D Dial its own Theme Plus group, built exactly like Hardware LED: one tile, and the seven dials listed inside it as plain rows with a colour dot and their name. Same one dial, seven colour families, and the same rows for the hardware colours."
+      "notes": [
+        "6.66 gives the Sculpted 3D Dial its own Theme Plus group, built exactly like Hardware LED: one tile, and the seven dials listed inside it as plain rows with a colour dot and their name. Same one dial, seven colour families, and the same rows for the hardware colours."
+      ]
     },
     {
       "version": "6.65",

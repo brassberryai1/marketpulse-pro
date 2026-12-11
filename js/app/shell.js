@@ -1037,19 +1037,35 @@ function applyUpdate() {
     });
   }).catch(() => { wipe().then(finish); });
 }
+// 6.67: this sheet must never open empty. On 6.66 one history entry carried its notes as a single string, so
+// h.notes.map threw before body.innerHTML was set: the sheet showed its header and nothing else, and the one control
+// that gets him onto a new build was gone. Notes are read as a list whatever shape they arrive in, the notes block is
+// guarded, and the reload button is always drawn.
+function updateNotes(v) {
+  if (Array.isArray(v)) return v.filter(n => { return !!n; });
+  if (v === undefined || v === null || v === '') return [];
+  return [String(v)];
+}
 function openUpdateSheet() {
   openSheet('App update', body => {
     let x = `<div class="install-hero"><img src="icons/icon-192.png" alt=""><div><b>Installed: ${APP_VERSION}</b><div class="hint">${(updateInfo ? `New version ${esc(updateInfo.version)} is ready` : 'You are on the latest version')}</div></div></div>`;
-    if (updateInfo) {
-      // only the versions newer than the one installed, newest first
-      let groups = (updateInfo.history || []).filter(h => { return h && verNewer(h.version, APP_VERSION) && h.notes && h.notes.length; });
-      if (!groups.length && updateInfo.notes && updateInfo.notes.length) groups = [{ version: updateInfo.version, notes: updateInfo.notes }];
-      if (groups.length) x += `<div class="card soft"><b>What\'s new since ${esc(APP_VERSION)}</b>${groups.map(h => { return (groups.length > 1 ? `<div class="upd-ver">${esc(h.version)}</div>` : '') + '<ul class="upd-notes">' + h.notes.map(n => { return `<li>${esc(n)}</li>`; }).join('') + '</ul>'; }).join('')}</div>`;
+    try {
+      if (updateInfo) {
+        // only the versions newer than the one installed, newest first
+        let groups = (updateInfo.history || []).filter(h => { return h && verNewer(h.version, APP_VERSION) && updateNotes(h.notes).length; })
+          .map(h => { return { version: h.version, notes: updateNotes(h.notes) }; });
+        if (!groups.length) { const own = updateNotes(updateInfo.notes); if (own.length) groups = [{ version: updateInfo.version, notes: own }]; }
+        if (groups.length) x += `<div class="card soft"><b>What\'s new since ${esc(APP_VERSION)}</b>${groups.map(h => { return (groups.length > 1 ? `<div class="upd-ver">${esc(h.version)}</div>` : '') + '<ul class="upd-notes">' + h.notes.map(n => { return `<li>${esc(n)}</li>`; }).join('') + '</ul>'; }).join('')}</div>`;
+      }
+    } catch (e) {
+      x += `<p class="hint">The release notes could not be read. The update can still be installed.</p>`;
     }
     x += updateInfo ? '<button class="btn block" id="u_go" type="button">⬇ Update now</button><p class="hint">Your portfolio, profiles and documents stay on this device; only the app files are refreshed.</p>' : '<button class="btn ghost block" id="u_chk" type="button">🔄 Check again</button>';
+    x += '<button class="btn ghost block mt" id="u_reload" type="button">↻ Reload the app</button>';
     body.innerHTML = x;
     const g = $('#u_go', body); if (g) g.onclick = applyUpdate;
     const c = $('#u_chk', body); if (c) c.onclick = () => { closeTop(); checkForUpdate(true); };
+    const r = $('#u_reload', body); if (r) r.onclick = () => { allowUnload = true; location.reload(); };
   }, '', { size: 'form' });
 }
 function renderUpdateBadge() {

@@ -118,15 +118,28 @@ function openRestoreAccount() {
         const b = this; busy(b, true, 'Decrypting…');
         Account.unwrapWithPassword(st.env.keyring, $('#rs_pw', body).value).then(dek => {
           return Account.openState(st.env, dek).then(obj => {
-            const go = () => {
+            const setAcc = () => {
               ACC = { userId: st.profile.userId || st.env.userId, email: st.email, created: st.profile.created || '', keyring: st.env.keyring, fileId: st.file.id, profileId: st.profile._id || '', withDocs: !!obj.docs };
               DEK = dek;
-              return applyRemote(obj, st.env).then(() => { $('#acctLogin') && $('#acctLogin').remove(); document.body.classList.remove('app-locked'); body.innerHTML = `<div class="card soft">✅ Signed in as <b>${esc(ACC.userId)}</b>. This device now syncs with your Drive.</div><div id="bioBox"></div><button class="btn block mt" id="rs_done" type="button">Done</button>`; bioOffer($('#bioBox', body)); $('#rs_done', body).onclick = () => { closeTop(); }; setSyncMsg(''); });
+            };
+            const done = msg => { $('#acctLogin') && $('#acctLogin').remove(); document.body.classList.remove('app-locked'); body.innerHTML = `<div class="card soft">✅ Signed in as <b>${esc(ACC.userId)}</b>. ${esc(msg)}</div><div id="bioBox"></div><button class="btn block mt" id="rs_done" type="button">Done</button>`; bioOffer($('#bioBox', body)); $('#rs_done', body).onclick = () => { closeTop(); }; setSyncMsg(''); };
+            const go = () => { setAcc(); return applyRemote(obj, st.env).then(() => { done('This device now syncs with your Drive.'); }); };
+            // 6.37 fix: keep this device's data and send it to Drive (before, the only choices were to replace it with the Drive copy or cancel)
+            const keep = () => {
+              busy(b, true, 'Saving to your Drive…');
+              try { localStorage.setItem(STATE_KEY + '_drive_backup', JSON.stringify(obj.state || null)); } catch (e) { }
+              setAcc(); ACC.localStamp = Date.now(); acctSave();
+              return uploadNow(Math.max(Date.now(), (+st.env.stamp || 0) + 1)).then(() => { done('This device’s data is now saved to your Drive, and the two stay in sync.'); }, e => { ACC = null; DEK = null; Account.clear(); busy(b, false, 'Open my portfolio'); $('#rs_err', body).textContent = `Could not save to Drive: ${e.message}`; });
             };
             const hasLocal = S.holdings.length > 0;
             if (!hasLocal) return go();
             busy(b, false, 'Open my portfolio');
-            confirmBox(`Replace this device’s data (${S.holdings.length} holdings) with the Drive copy (${((obj.state && obj.state.holdings) || []).length} holdings)? A safety copy of this device’s data is kept.`, go);
+            const nDev = S.holdings.length, nDrv = ((obj.state && obj.state.holdings) || []).length;
+            picker(`This device has ${nDev} holdings and your Drive copy has ${nDrv}. Which copy to keep?`, [
+              { label: `📱 Keep this device’s data (${nDev} holdings)`, sub: 'Sends it to Drive and replaces the Drive copy. A copy of the Drive data is kept on this device.', value: 'device' },
+              { label: `☁ Use the Drive copy (${nDrv} holdings)`, sub: 'Replaces this device’s data. A safety copy of this device’s data is kept.', value: 'drive' },
+              { label: 'Cancel', value: '' }
+            ], v => { if (v === 'device') keep(); else if (v === 'drive') go(); });
           });
         }).catch(e => { busy(b, false, 'Open my portfolio'); $('#rs_err', body).textContent = e.message === 'Wrong password' ? 'Wrong password. Please try again, or use Forgot password? if needed.' : e.message; });
       };

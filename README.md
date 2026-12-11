@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.49
+# MarketPulse Pro (web app) v6.72
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,22 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.72
+
+6.72 adds Hindi to the scanner. **The data** (`lib/ocr/hin.traineddata.gz`, 0.88 MB, tessdata_fast): the card prints the name and the address in Devanagari as well as in English, and the app carried only English data, so those lines came back as noise. **Warmed last** (`OCR_FILES` in `js/app/boot.js`): it joins the same idle background pass, last in the list, so a slow or failed download of it can never hold up the English engine. **Used only when cached** (`ocrLangs()` in `js/app/fdscan.js`): the worker is created with `eng+hin` only when the data is already on the device, so a scan never waits for a download and never fails because one is missing. **Said in words** (`openIdReview()` in `js/app/profiles.js`): the sheet names the languages it read with, and while Hindi is still downloading it says so and says it will be there next time. Tests: `tests/mv672.test.js`.
+
+## New in 6.71
+
+6.71 makes the PAN / Aadhaar scanner work the first time, with no network. **The engine warms itself** (`warmOcrEngine()` in `js/app/boot.js`): Tesseract, both cores and the English data (10.5 MB) used to download on the first tap of scan, so a first scan with no signal failed and looked like a broken feature. It is now fetched after the first screen, on idle, into its own cache (`mv-ocr-v1`) that survives updates - deliberately not in `SHELL`, which is re-downloaded on every update. **Served from that cache** (`sw.js`): `/lib/ocr/` requests are answered from `mv-ocr-v1` and stored there on first fetch. It skips itself on Save-Data and 2G, never fetches a file it already has, and a failed fetch changes nothing. Nothing waits on it. Tests: `tests/mv671.test.js`.
+
+## New in 6.70
+
+6.70 makes the PAN / Aadhaar scan work on the photo he actually takes, and makes it say what it did. **Address without the label** (`idAddress()` in `js/app/profiles.js`): the labelled form is used when it survives the scan; otherwise the block of lines ending in the 6-digit PIN is scored by how many of its words are real title-case words, so the English address beats a mangled Devanagari block, and the block stops at the UIDAI header. **Name in either script** (`isNameLineAny()`): a Devanagari name line is offered when it is the only one, and the government header is never taken as a name. **The sheet says what happened** (`openIdReview()`): lines read and fields found, or, when nothing was read, that the card could not be read, that nothing was filled in and nothing saved, and a button to try another photo. **A scanner that cannot start** (`scanIdCard()`): a sheet with the reason, a retry that reopens the same picker, and a way to save the card unread - it used to be a toast that disappeared. No mobile number reader: an Aadhaar card does not print one. Tests: `tests/mv670.test.js`, on made-up cards only.
+
+## New in 6.69
+
+6.69 fixes the Screener, which has been in the app since 6.30 and could not pass anything, and the way two of its rows showed their numbers. **Shareholding categories** (`scrCtxFrom()`): Upstox sends promoters / fii / other_dii / mutual_funds / retail_and_other; the screen looked for `dii` and `public`, which do not exist, so Promoter + FII + DII was blank on every company and, because a blank check blocks a pass, the Stricter (19) preset could never return a company. DII is now mutual funds + other domestic institutions, and a payload carrying the old `dii` key is read once. **Growth span** (`scrGrowthSpan()`): the 5-year checks wanted six yearly points and Upstox carries four for most companies; they now use the longest span available (at least three years) and the row states the span and marks it approximate. **The P/E series** (`scrPeAvg()`, `scrLoadPrices()`): five years of prices instead of two, the price at that year's end instead of a year later, both numbers shown, and a guard that turns the row into a dash when the derived series cannot line up with the reported current P/E. **Display** (`scrEval()`, `scrRowHtml()`): the market cap row prints its arithmetic (price x derived share count), the two moving-average rows print the price and the average instead of a bare difference, and a difference of two percentages is compared at 0.01 pp. Tests: `tests/mv630.test.js`.
 
 ## New in 6.49
 

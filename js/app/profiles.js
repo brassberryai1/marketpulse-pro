@@ -28,7 +28,7 @@ function openProfile(pid) {
         $('#pr_edit', body).onclick = () => { profileForm(pid); };
         $$('[data-pfdm]', body).forEach(b => { b.onclick = () => { editSubFolder(b.getAttribute('data-pfdm')); }; });
         $('#pr_scan', body).onclick = () => { $('#pr_scanIn', body).click(); };
-        $('#pr_scanIn', body).onchange = e => { const fl = (e.target.files || [])[0]; e.target.value = ''; if (fl) scanIdCard(pid, fl); };
+        $('#pr_scanIn', body).onchange = e => { const fl = (e.target.files || [])[0]; e.target.value = ''; if (fl) scanIdCard(pid, fl, () => { const el = document.getElementById('pr_scanIn'); if (el) el.click(); }); };
         $('#docAdd', body).onclick = () => { $('#docIn', body).click(); };
         $('#docIn', body).onchange = e => { addDocs(pid, Array.prototype.slice.call(e.target.files || [])).then(loadDocs); e.target.value = ''; };
         loadDocs();
@@ -121,7 +121,7 @@ function profileForm(pid) {
         collect(); top();
         // scan into this unsaved form: the review sheet writes to the profile, then the form reloads from it
         const before = JSON.stringify(p.profile || {});
-        scanIdCard(pid, fl);
+        scanIdCard(pid, fl, () => { const el = document.getElementById('pr_scanFIn'); if (el) el.click(); });
         const iv = setInterval(() => { if (!document.body.contains(body)) return clearInterval(iv); if (JSON.stringify(p.profile || {}) !== before) { clearInterval(iv); ['fullName', 'fatherName', 'dob', 'gender', 'pan', 'aadhaar', 'address'].forEach(k => { if (p.profile[k]) f[k] = p.profile[k]; }); keep(); } }, 500);
         setTimeout(() => { clearInterval(iv); }, 10 * 60000);
       };
@@ -168,7 +168,7 @@ function renderProfiles(el) {
   let scanFor = null;
   const inp2 = $('#pfScanIn', el);
   $$('[data-pf-scan]', el).forEach(b => { b.onclick = () => { scanFor = b.getAttribute('data-pf-scan'); requirePin('Scanning adds ID details to the profile.', () => { inp2.click(); }); }; });
-  inp2.onchange = e => { const f = (e.target.files || [])[0]; e.target.value = ''; if (f && scanFor) scanIdCard(scanFor, f); };
+  inp2.onchange = e => { const f = (e.target.files || [])[0]; e.target.value = ''; if (f && scanFor) scanIdCard(scanFor, f, () => { const el = document.getElementById('pfScanIn'); if (el) el.click(); }); };
   $('#pfAdd', el).onclick = () => { personForm(null, () => { render(); }); };
 }
 function parseIdText(t) {
@@ -182,7 +182,7 @@ function parseIdText(t) {
   const yob = !r.dob && flat.match(/(Year of Birth|YOB)[^0-9]{0,6}(\d{4})/i);if (yob) r.yob = yob[2];
   return r;
 }
-function scanIdCard(pid, file) {
+function scanIdCard(pid, file, retry) {
   const p = person(pid); if (!p) return;
   toast(`Reading ${(file.name || 'ID card')}…`);
   const save2 = () => {
@@ -192,9 +192,18 @@ function scanIdCard(pid, file) {
   };
   fileToText(file, m => { toast(m); }).then(text => {
     const r = parseIdDoc(text);
-    if (!r.pan && !r.aadhaar && !r.name && !r.dob) toast('Could not read the card clearly · fill the details by hand or try a sharper photo');
-    openIdReview(pid, r, text, file, save2);
-  }).catch(e => { save2().then(() => { toast(e.message + ' · card saved in Documents'); }); });
+    openIdReview(pid, r, text, file, save2, retry);
+  }).catch(e => {
+    // 6.70: a scan that could not run says so on screen, in a sheet he can read and act on, instead of a toast
+    // that disappears while the photo is still on screen
+    openSheet('Scanner', body => {
+      body.innerHTML = '<div class="card warn-t" role="alert"><b>The scanner could not read this card</b><div class="hint">' + esc(String((e && e.message) || e || 'unknown error')) + '. Nothing has been filled in and nothing has been saved.</div></div>'
+        + '<div class="hint mt">A sharper photo in good light, with the card flat and both sides in frame, reads best. The scanner needs the internet the first time it runs on a device; after that it works offline.</div>'
+        + '<div class="row gap mt"><button class="btn grow" type="button" id="scRetry">Try another photo</button><button class="btn ghost grow" type="button" id="scDoc">Only save the card</button></div>';
+      const rb = $('#scRetry', body); if (rb) rb.onclick = () => { closeTop(); setTimeout(() => { if (retry) retry(); }, 220); };
+      const db = $('#scDoc', body); if (db) db.onclick = () => { closeTop(); save2().then(() => { toast('Card saved in Documents › ID proofs'); }); };
+    }, '', { size: 'form' });
+  });
 }
 
 // ---------------- Documents screen ----------------
@@ -259,6 +268,44 @@ function renderDocs(el) {
 // ---------------- PAN / Aadhaar: extract, review and edit before saving ----------------
 function cleanOcrLine(l) { return String(l || '').replace(/[|\\_~`"“”‘’<>{}\[\]]/g, ' ').replace(/\s{2,}/g, ' ').trim(); }
 function isNameLine(l) { return /^[A-Z][A-Za-z.' ]{2,40}$/.test(l) && !/(INCOME|TAX|DEPARTMENT|GOVT|GOVERNMENT|INDIA|PERMANENT|ACCOUNT|NUMBER|CARD|SIGNATURE|FATHER|NAME|DATE|BIRTH|UNIQUE|AUTHORITY|AADHAAR|ENROL|MALE|FEMALE|DOB|YEAR|ADDRESS|HELP|WWW|VID|ISSUE)/i.test(l) && l.replace(/[^A-Za-z]/g, '').length >= 3; }
+// 6.70: a name line in either script. The card prints the name in Devanagari and in English; if the OCR returns
+// either one, it is offered. Nothing here requires the card to be in one language or one layout.
+function isNameLineAny(l) {
+  if (/^(भारत सरकार|भारतीय विशिष्ट पहचान|आधार|मेरा आधार|पता)/.test(l)) return false;
+  if (/^[\u0900-\u097F][\u0900-\u097F .]{2,40}$/.test(l)) return true;
+  return isNameLine(l);
+}
+// 6.70: the address, with or without a readable "Address" label.
+//   1. the labelled form, when the label survived the scan;
+//   2. otherwise the block of lines that ends in a 6-digit PIN, scored by how many of its words look like real
+//      title-case words - the English block wins over a garbled Devanagari block every time on that score.
+// A wrong block costs one glance in the review sheet, where every field is editable and nothing is saved without a tick.
+function idAddress(lines, flat) {
+  const tidy = a => String(a || '').replace(/\b(S\/O|D\/O|W\/O|C\/O)\s*[:,]?\s*[A-Za-z .']+,\s*/i, '').replace(/\s{2,}/g, ' ').replace(/\s+,/g, ',').replace(/^[^A-Za-z0-9]+/, '').trim();
+  const am = flat.match(/Address\s*[:\-]?\s*(.{10,260}?\b\d{6}\b)/i);
+  if (am) return tidy(am[1]);
+  let best = '', bestScore = 0;
+  const header = /^(unique identification|government of india|authority of india|aadhaar|print date|issue date|enrol|help@|www\.|uidai|भारत सरकार|भारतीय विशिष्ट|आधार)/i;
+  for (let i = 0; i < lines.length; i++) {
+    if (!/\b\d{6}\b/.test(lines[i])) continue;
+    // take the lines above the PIN, stopping at a header or a label, so the block starts at the address itself
+    const block = [];
+    for (let j = i; j >= Math.max(0, i - 3); j--) {
+      if (header.test(lines[j].replace(/^[^A-Za-z\u0900-\u097F]+/, ''))) break;
+      block.unshift(lines[j]);
+    }
+    const joined = block.join(' ');
+    if (/print date|issue date|help@|uidai|www\.|aadhaar|date of birth|year of birth|enrol/i.test(joined)) continue;
+    const words = joined.split(/\s+/);
+    const good = words.filter(w => { return /^[A-Z][a-z]{2,}$/.test(w); }).length;
+    const commas = (joined.match(/,/g) || []).length;
+    const letters = (joined.match(/[A-Za-z]/g) || []).length;
+    if (letters < 20 || words.length < 4) continue;
+    const score = good * 3 + commas * 2 + Math.min(letters, 120) / 20;
+    if (score > bestScore) { bestScore = score; best = joined; }
+  }
+  return best ? tidy(best) : '';
+}
 function parseIdDoc(text) {
   const s = String(text || '');
   const lines = s.split(/\r?\n/).map(cleanOcrLine).filter(Boolean);
@@ -285,11 +332,18 @@ function parseIdDoc(text) {
   } else if (r.kind === 'aadhaar') {
     // front: name is the English line just above "DOB / Year of Birth"; S/O, D/O, W/O, C/O give the father / guardian
     const di = idx(/(DOB|D\.O\.B|Date of Birth|Year of Birth|YOB|जन्म)/i);
-    for (let j = di - 1; j >= Math.max(0, di - 3); j--) { const v2 = lines[j].replace(/[^A-Za-z.' ]/g, ' ').replace(/\s{2,}/g, ' ').trim(); if (isNameLine(v2)) { r.name = v2; break; } }
+    for (let j = di - 1; j >= Math.max(0, di - 3); j--) { const v2 = lines[j].replace(/[^A-Za-z.' \u0900-\u097F]/g, ' ').replace(/\s{2,}/g, ' ').trim(); if (isNameLineAny(v2)) { r.name = v2; break; } }
     const so = flat.match(/\b(S\/O|D\/O|W\/O|C\/O|Son of|Daughter of|Wife of|Care of)\s*[:,]?\s*([A-Z][A-Za-z .']{2,40}?)(?=,|\s{2}|\s\d|$)/i); if (so) { r.father = so[2].trim(); r.relWord = so[1].toUpperCase(); }
-    // back: Address: … up to the PIN code
-    const am = flat.match(/Address\s*[:\-]?\s*(.{10,260}?\b\d{6}\b)/i);
-    if (am) r.address = am[1].replace(/\b(S\/O|D\/O|W\/O|C\/O)\s*[:,]?\s*[A-Za-z .']+,\s*/i, '').replace(/\s{2,}/g, ' ').replace(/\s+,/g, ',').trim();
+    // back: the address, labelled or not (6.70)
+    const ad = idAddress(lines, flat);
+    if (ad) r.address = ad;
+    // 6.70: no name above the DOB line - take the first name-like line near the top, in either script
+    if (!r.name) {
+      for (let j = 0; j < Math.min(lines.length, 10); j++) {
+        const v3 = lines[j].replace(/[^A-Za-z.' \u0900-\u097F]/g, ' ').replace(/\s{2,}/g, ' ').trim();
+        if (isNameLineAny(v3)) { r.name = v3; break; }
+      }
+    }
   }
   const stripLbl = v => { return String(v || '').replace(/\s+(date|of birth|birth|father'?s?|name|signature|dob|permanent|account|number|card|gender|male|female)\b.*$/i, '').trim(); };
   r.name = stripLbl(r.name);r.father = stripLbl(r.father);
@@ -299,7 +353,10 @@ function parseIdDoc(text) {
 function maskAadhaar(a) { const d = String(a || '').replace(/\D/g, ''); return d.length === 12 ? `XXXX XXXX ${d.slice(-4)}` : a || ''; }
 function fmtAadhaar(a) { const d = String(a || '').replace(/\D/g, ''); return d ? d.replace(/(\d{4})(?=\d)/g, '$1 ') : ''; }
 // review sheet: every field editable, a tick per field to choose what goes into the profile
-function openIdReview(pid, r, text, file, saveDoc) {
+function openIdReview(pid, r, text, file, saveDoc, retry) {
+  const langs = (typeof ocrLangsUsed === 'string' && ocrLangsUsed) || 'eng';
+  const langWords = langs === 'eng+hin' ? 'English + Hindi' : 'English only';
+  const hindiNote = langs === 'eng+hin' ? '' : ' Hindi data is still downloading, so a Devanagari line cannot be read yet; it will be next time.';
   const p = person(pid); if (!p) return;
   const f = p.profile || {};
   openSheet(`Check details · ${(r.kind === 'pan' ? 'PAN card' : (r.kind === 'aadhaar' ? 'Aadhaar card' : 'ID card'))}`, body => {
@@ -313,7 +370,16 @@ function openIdReview(pid, r, text, file, saveDoc) {
       ['address', 'Address', r.address || '', 'textarea']
     ];
     if (p.entity === 'HUF') fields = fields.filter(x => { return x[0] !== 'dob' && x[0] !== 'gender' && x[0] !== 'aadhaar'; });
-    let x = '<div class="card soft hint">🔒 Read on this device only, nothing was uploaded. Check each field, correct anything the scanner misread, untick what should not be saved.</div>';
+    // 6.70: the sheet says what the scan did. A scan that read nothing must never look like a scan that worked.
+    const ocrLines = String(text || '').split(/\r?\n/).filter(l => { return l.trim(); }).length;
+    const found = fields.filter(fd => { return !!fd[2]; }).length;
+    let x = '';
+    if (!found) {
+      x += '<div class="card warn-t" role="alert"><b>The scanner could not read this card</b><div class="hint">It read ' + ocrLines + ' line' + (ocrLines === 1 ? '' : 's') + ' from the photo with ' + esc(langWords) + ' and found none of the fields. Nothing has been filled in and nothing has been saved. Try a sharper photo in good light with the card flat, or type the details below.' + esc(hindiNote) + '</div>' + (retry ? '<button type="button" class="btn sm mt" id="idRetry">Try another photo</button>' : '') + '</div>';
+    } else {
+      x += '<div class="card soft"><b>Read ' + ocrLines + ' line' + (ocrLines === 1 ? '' : 's') + ' with ' + esc(langWords) + ' · ' + found + ' of ' + fields.length + ' fields found</b><div class="hint">Check each one. Untick anything that is wrong; nothing is saved without your tick.' + (r.yob && !r.dob ? ' Year of birth read: ' + esc(r.yob) + ' - type the date.' : '') + esc(hindiNote) + '</div></div>';
+    }
+    x += '<div class="card soft hint">🔒 Read on this device only, nothing was uploaded. Check each field, correct anything the scanner misread, untick what should not be saved.</div>';
     fields.forEach(fd => {
       const k = fd[0];
       const v = fd[2];
@@ -329,6 +395,8 @@ function openIdReview(pid, r, text, file, saveDoc) {
     x += `<details class="mt"><summary>Text read from the card</summary><div class="pre small">${esc(String(text || '').slice(0, 2500))}</div></details>`;
     x += '<div class="sticky-save row gap"><button class="btn ghost grow" id="idDocOnly">Only save the card</button><button class="btn grow" id="idSave">Save to profile</button></div>';
     body.innerHTML = x;
+    const rt = $('#idRetry', body);
+    if (rt && retry) rt.onclick = () => { closeTop(); setTimeout(retry, 220); };
     const ai = $('[data-idf="aadhaar"]', body);
     let shown = false;
     if (ai) {

@@ -7,6 +7,35 @@
 setTimeout(function bgSig() { try { if (CACHE.sig && Object.keys(CACHE.sig).length && !document.hidden) ensureSignals(false, true); } catch (e) { } setTimeout(bgSig, 20 * 60000); }, 30000);
 
 
+// 6.71: the scanner's engine, fetched once in the background into a cache of its own so the first scan on a phone works
+// with no network. It is deliberately NOT in the service worker's SHELL: SHELL is re-downloaded on every update, and this
+// is 10.5 MB. A separate cache keyed by nothing but its own name is fetched once per device and survives every update.
+// Nothing waits on it - it starts after the first screen, only when the browser is idle, and never on Save-Data or 2G.
+var OCR_CACHE = 'mv-ocr-v1';
+// 6.72: the Hindi data is last in the list, so a slow or failed download of it never holds up the English engine
+var OCR_FILES = ['lib/ocr/tesseract.min.js', 'lib/ocr/worker.min.js', 'lib/ocr/tesseract-core-lstm.wasm.js', 'lib/ocr/tesseract-core-simd-lstm.wasm.js', 'lib/ocr/eng.traineddata.gz', 'lib/ocr/hin.traineddata.gz'];
+function warmOcrEngine() {
+  try {
+    if (!('caches' in window) || !navigator.onLine) return;
+    var cn = navigator.connection || {};
+    if (cn.saveData || /(^|-)2g$/.test(String(cn.effectiveType || ''))) return;
+    caches.open(OCR_CACHE).then(function (cache) {
+      var i = 0;
+      var next = function () {
+        if (i >= OCR_FILES.length) return;
+        var u = OCR_FILES[i++];
+        cache.match(u).then(function (hit) {
+          if (hit) return next();
+          return fetch(u, { cache: 'no-cache' }).then(function (r) {
+            if (r && r.ok) return cache.put(u, r.clone());
+          }).catch(function () { }).then(next);
+        }, next);
+      };
+      next();
+    }).catch(function () { });
+  } catch (e) { }
+}
+
 // ================= 2.13.0: bridge for js/market.js (live bar, Live market screen, extra search engines) =================
 let liveRepaintAt = 0;
 function exposeBridge() {
@@ -148,6 +177,8 @@ function boot() {
 
   setTimeout(() => { need('market').then(() => { window.Market.init(window.DP); }, () => { }); }, 1200);
   setTimeout(() => { resolveStockNames().catch(() => { }); }, 3000);
+  // 6.71: the scanner engine warms itself while the phone is idle, never in front of the first screen
+  setTimeout(function () { if ('requestIdleCallback' in window) requestIdleCallback(warmOcrEngine, { timeout: 10000 }); else warmOcrEngine(); }, 6000);
   // 6.33: the full NSE / BSE share list loads after the first screen is up (never in front of it), and refreshes
   // itself once a week from Upstox's instrument master. A failed refresh keeps the copy that already works.
   setTimeout(() => {

@@ -34,7 +34,9 @@ function goodRaw() {
     },
     cf: { cash_flow: [{ category: 'operating', history: [{ period: 'Mar 2024', value: 20 }, { period: 'Mar 2025', value: 26 }, { period: 'Mar 2026', value: 33 }] }] },
     rat: [{ name: 'P/E', company_value: '18.5', sector_value: '24.0' }, { name: 'ROE', company_value: '19.4%', sector_value: '15%' }, { name: 'ROCE', company_value: '22.1%', sector_value: '18%' }],
-    hold: [{ category: 'promoters', history: [{ period: 'Mar 2026', value: 52 }] }, { category: 'fii', history: [{ period: 'Mar 2026', value: 9 }] }, { category: 'dii', history: [{ period: 'Mar 2026', value: 12 }] }],
+    // 6.68: the categories Upstox's share-holdings endpoint really sends. It has no "dii" and no "public"
+    // row; the old fixture used "dii", which is why this test never caught that DII was always empty.
+    hold: [{ category: 'promoters', history: [{ period: 'Mar 2026', value: 52 }] }, { category: 'fii', history: [{ period: 'Mar 2026', value: 9 }] }, { category: 'other_dii', history: [{ period: 'Mar 2026', value: 9 }] }, { category: 'mutual_funds', history: [{ period: 'Mar 2026', value: 3 }] }, { category: 'retail_and_other', history: [{ period: 'Mar 2026', value: 27 }] }],
     bs: { history: [{ period: 'Mar 2026', total_asset: 1000, total_liability: 300 }] }
   };
 }
@@ -253,19 +255,97 @@ check('no bridged gap and no overnight move', function () {
   assert.ok(/mvThinText/.test(mv), 'and thin history is said, not filled');
 });
 
+// ---------------- 6.68: the data the screen reads matches the API that sends it ----------------
+check('6.68: DII is mutual funds plus other domestic institutions, the rows Upstox actually sends', function () {
+  var c = goodCtx();
+  assert.strictEqual(c.h.dii, 12, 'other_dii 9 + mutual_funds 3');
+  assert.strictEqual(c.h.public, 27, 'retail_and_other is the public row');
+  var r = API.ev('prom_fii_dii', c);
+  assert.strictEqual(r.state, 'pass', '52 + 9 + 12 is above 60');
+  assert.strictEqual(r.value, 73);
+  // the Stricter list can now pass a company at all: this was the check that blocked every row
+  var row = API.row({ ctx: goodCtx() }, API.presets[1].ids);
+  assert.strictEqual(row.missing, 0, 'no hole left in the 19: ' + JSON.stringify(row.checks.filter(function (x) { return x.missing; }).map(function (x) { return x.id; })));
+  assert.strictEqual(row.qualified, true, 'a healthy company can clear the Stricter list');
+});
+
+check('6.68: a payload with the old "dii" name still reads, and DII is never counted twice', function () {
+  var raw = goodRaw();
+  raw.hold = [{ category: 'promoters', history: [{ period: 'Mar 2026', value: 52 }] }, { category: 'fii', history: [{ period: 'Mar 2026', value: 9 }] }, { category: 'dii', history: [{ period: 'Mar 2026', value: 12 }] }];
+  var c = API.ctx(raw);
+  assert.strictEqual(c.h.dii, 12, 'the old key alone gives 12, not 24');
+});
+
+check('6.68: the growth checks use the longest span the statement has, and say which span', function () {
+  // four yearly points is what Upstox carries for most companies: five years of growth is impossible from it
+  var raw = goodRaw();
+  raw.inc.income_statement[0].history = [{ period: 'Mar 2023', value: 145 }, { period: 'Mar 2024', value: 175 }, { period: 'Mar 2025', value: 210 }, { period: 'Mar 2026', value: 250 }];
+  var c = API.ctx(raw);
+  var r = API.ev('sales5', c);
+  assert.strictEqual(r.state, 'pass', 'it still runs, over three years');
+  assert.strictEqual(r.approx, true, 'and it is marked approximate, because it is not the five years asked for');
+  assert.ok(/over 3 years/.test(r.note_en) && /5/.test(r.note_en), 'the row says the span and the span asked for: ' + r.note_en);
+  assert.ok(/[\u0900-\u097F]/.test(r.note_hi), 'and says it in Hindi too');
+  // with the six points the 5-year check asked for, it is exact and not marked approximate
+  var full = API.ev('sales5', goodCtx());
+  assert.strictEqual(full.approx, false, 'six points: exactly the five years asked for, no approximate tag');
+});
+
+check('6.68: the P/E series uses the price at each year end, from five years of prices', function () {
+  assert.ok(/range=5y/.test(src), 'the price history asked for is five years, so past year ends have a price');
+  assert.ok(!/e\.t \+ 365/.test(src), 'the P/E of a year is not taken from a price a year later');
+  var avg = goodCtx();
+  assert.ok(avg.px.length > 1000, 'the fixture carries the history the screen now asks for');
+  var r = API.ev('pe_hist', avg);
+  assert.notStrictEqual(r.state, 'na', 'the check runs instead of showing a permanent dash');
+  assert.ok(isFinite(r.value), 'with a number behind it');
+});
+
+// ---------------- 6.69: a number that cannot be right is a dash, and a comparison shows both sides ----------------
+check('6.69: a P/E series that does not line up with the current P/E is a dash, not a pass', function () {
+  var c = goodCtx();
+  c.r['P/E'] = 18.5;
+  // force the derived series to be wildly off: EPS a hundredth of what the prices imply
+  c.eps = c.eps.map(function (e) { return { t: e.t, v: e.v / 100 }; });
+  var r = API.ev('pe_hist', c);
+  assert.strictEqual(r.state, 'na', 'not a pass off an impossible average');
+  assert.ok(r.missing, 'marked as this company\'s own data problem');
+  assert.ok(/does not line up/.test(r.why_en), 'and it says why, not "the data did not arrive": ' + r.why_en);
+});
+
+check('6.69: a comparison row shows both numbers, not a bare difference', function () {
+  var c = goodCtx();
+  var d2 = API.ev('dma200', c);
+  assert.strictEqual(d2.pairText, '₹3000 vs ₹250', 'the price and the 200-day average: ' + d2.pairText);
+  var d5 = API.ev('dma50', c);
+  assert.ok(/ vs /.test(d5.pairText), 'same for the 50-day: ' + d5.pairText);
+  var pe = API.ev('pe_hist', c);
+  assert.ok(/^[\d.]+ vs [\d.]+$/.test(pe.pairText), 'the P/E and its average, with no unit glued on: ' + pe.pairText);
+  var mg = API.ev('opm5', c);
+  assert.ok(/% vs /.test(mg.pairText), 'and the two margins in per cent: ' + mg.pairText);
+});
+
+check('6.69: the market cap row prints the arithmetic behind it', function () {
+  var c = goodCtx();
+  var r = API.ev('mcap', c);
+  assert.ok(/Cr shares/.test(r.note_en), 'the derived share count is on screen: ' + r.note_en);
+  assert.ok(/net profit ÷ EPS/.test(r.note_en), 'and where it came from');
+  assert.strictEqual(r.value, 3000, 'the cap itself is unchanged');
+});
+
 // ---------------- version ----------------
-check('version 6.30 everywhere, with this build in the notes', function () {
+check('version 6.72 everywhere, with this build in the notes', function () {
   var v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '6.49');
-  assert.strictEqual(v.history[0].version, '6.49');
+  assert.strictEqual(v.version, '6.72');
+  assert.strictEqual(v.history[0].version, '6.72');
   var notes = v.notes.join(' ');
-  assert.ok(notes.indexOf('Screener screen') > 0, 'the notes say what changed');
-  assert.ok(notes.indexOf('never counts as a pass') > 0, 'including the dash rule');
-  assert.ok(notes.indexOf('movers strip') > 0, 'and the movers strip');
-  assert.ok(notes.indexOf('only open and close') > 0, 'and the Navigate sheet fix');
-  assert.ok(/APP_VERSION = '6\.49'/.test(rd('js/app.js')), 'APP_VERSION');
-  assert.ok(/b2-web-v6\.49/.test(rd('sw.js')), 'service worker version');
-  assert.ok(/v6\.49/.test(rd('README.md')), 'README');
+  assert.ok(notes.indexOf('Screener') >= 0, 'the notes say what changed');
+  assert.ok(/mutual funds/i.test(notes) || /other domestic institutions/i.test(notes), 'and name the category fix');
+  // 6.30's own note stays in the history: the screen itself was built then, this build fixes it
+  var h = v.history.filter(function (x) { return x.version === '6.30'; })[0];
+  assert.ok(h && h.notes.join(' ').indexOf('Screener screen') > 0, '6.30 still records the screen being added');
+  assert.ok(/APP_VERSION = '6\.72'/.test(rd('js/app.js')), 'APP_VERSION');
+  assert.ok(/b2-web-v6\.72/.test(rd('sw.js')), 'service worker version');
 });
 
 process.exit(fails ? 1 : 0);

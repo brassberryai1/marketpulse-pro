@@ -1,4 +1,4 @@
-/* MarketPulse Pro 6.30 · Screener
+/* MarketPulse Pro 6.68 · Screener
  *
  * Amit's two screener.in formulas (14 conditions and 19 conditions) plus one of ours, run over HIS OWN holdings.
  *
@@ -25,17 +25,25 @@ var SCR_CONDS = {
   mcap: {
     kind: 'approx', en: 'Market cap above 500 Cr', hi: 'बाज़ार पूँजी 500 करोड़ से ऊपर',
     note_en: 'our figure: price x shares (net profit / EPS), not screener.in\'s', note_hi: 'हमारा आँकड़ा: भाव × शेयर (शुद्ध लाभ ÷ EPS), स्क्रीनर.इन का नहीं',
+    // 6.69: the arithmetic is printed with the number, so a share count that came out wrong is visible instead of
+    // hidden behind a plausible total
+    detail: function (c) {
+      var np = scrLast(c.np), eps = scrLast(c.eps);
+      if (!(np > 0) || !(eps > 0) || !(c.price > 0)) return '';
+      var sh = np / eps;
+      return 'our figure: ' + scrFmt(c.price, '₹') + ' x ' + (sh >= 100 ? C.fmtNum(sh, 0) : sh.toFixed(1)) + ' Cr shares (shares = net profit ÷ EPS), not screener.in\'s number';
+    },
     val: function (c) { var np = scrLast(c.np), eps = scrLast(c.eps); if (!(np > 0) || !(eps > 0) || !(c.price > 0)) return null; return c.price * (np / eps); },
     test: function (v) { return v > 500; }, unit: 'Cr'
   },
-  sales5: { kind: 'solid', en: 'Sales growth 5 years above 12%', hi: '5 साल की बिक्री वृद्धि 12% से ऊपर', val: function (c) { return scrGrowth(c.rev, 5); }, test: function (v) { return v > 12; }, unit: '%' },
-  profit5: { kind: 'solid', en: 'Profit growth 5 years above 15%', hi: '5 साल का लाभ वृद्धि 15% से ऊपर', val: function (c) { return scrGrowth(c.np, 5); }, test: function (v) { return v > 15; }, unit: '%' },
-  sales3: { kind: 'solid', en: 'Sales growth 3 years above 12%', hi: '3 साल की बिक्री वृद्धि 12% से ऊपर', val: function (c) { return scrGrowth(c.rev, 3); }, test: function (v) { return v > 12; }, unit: '%' },
-  profit3: { kind: 'solid', en: 'Profit growth 3 years above 15%', hi: '3 साल का लाभ वृद्धि 15% से ऊपर', val: function (c) { return scrGrowth(c.np, 3); }, test: function (v) { return v > 15; }, unit: '%' },
+  sales5: { kind: 'solid', want: 5, en: 'Sales growth 5 years above 12%', hi: '5 साल की बिक्री वृद्धि 12% से ऊपर', val: function (c) { var y = scrGrowthSpan(c.rev, 5); return y ? scrGrowth(c.rev, y) : null; }, span: function (c) { return scrGrowthSpan(c.rev, 5); }, test: function (v) { return v > 12; }, unit: '%' },
+  profit5: { kind: 'solid', want: 5, en: 'Profit growth 5 years above 15%', hi: '5 साल का लाभ वृद्धि 15% से ऊपर', val: function (c) { var y = scrGrowthSpan(c.np, 5); return y ? scrGrowth(c.np, y) : null; }, span: function (c) { return scrGrowthSpan(c.np, 5); }, test: function (v) { return v > 15; }, unit: '%' },
+  sales3: { kind: 'solid', want: 3, en: 'Sales growth 3 years above 12%', hi: '3 साल की बिक्री वृद्धि 12% से ऊपर', val: function (c) { var y = scrGrowthSpan(c.rev, 3); return y ? scrGrowth(c.rev, y) : null; }, span: function (c) { return scrGrowthSpan(c.rev, 3); }, test: function (v) { return v > 12; }, unit: '%' },
+  profit3: { kind: 'solid', want: 3, en: 'Profit growth 3 years above 15%', hi: '3 साल का लाभ वृद्धि 15% से ऊपर', val: function (c) { var y = scrGrowthSpan(c.np, 3); return y ? scrGrowth(c.np, y) : null; }, span: function (c) { return scrGrowthSpan(c.np, 3); }, test: function (v) { return v > 15; }, unit: '%' },
   qsales: { kind: 'solid', en: 'Quarterly sales up 10% from a year ago', hi: 'तिमाही बिक्री पिछले साल से 10% ऊपर', val: function (c) { return scrYoy(c.qrev); }, test: function (v) { return v > 10; }, unit: '%' },
   qprofit: { kind: 'solid', en: 'Quarterly profit up 12% from a year ago', hi: 'तिमाही लाभ पिछले साल से 12% ऊपर', val: function (c) { return scrYoy(c.qnp); }, test: function (v) { return v > 12; }, unit: '%' },
   opm: { kind: 'solid', en: 'Operating margin above 12%', hi: 'परिचालन मार्जिन 12% से ऊपर', val: function (c) { return scrMargin(c, 0); }, test: function (v) { return v > 12; }, unit: '%' },
-  opm5: { kind: 'solid', en: 'Margin at least its own 5-year average', hi: 'मार्जिन अपने 5 साल के औसत से कम नहीं', val: function (c) { var now = scrMargin(c, 0), avg = scrMarginAvg(c); return (now === null || avg === null) ? null : now - avg; }, test: function (v) { return v >= 0; }, unit: 'pp' },
+  opm5: { kind: 'solid', en: 'Margin at least its own 5-year average', hi: 'मार्जिन अपने 5 साल के औसत से कम नहीं', val: function (c) { var now = scrMargin(c, 0), avg = scrMarginAvg(c); return (now === null || avg === null) ? null : now - avg; }, pair: function (c) { return [scrMargin(c, 0), scrMarginAvg(c)]; }, test: function (v) { return v >= 0; }, unit: 'pp' },
   roce5: { kind: 'na', en: 'Average ROCE 5 years above 15%', hi: '5 साल का औसत ROCE 15% से ऊपर', why_en: 'Upstox publishes only the current ROCE, and its statements have no interest or depreciation lines, so a 5-year average cannot be worked out', why_hi: 'Upstox सिर्फ़ मौजूदा ROCE देता है, और उसके ब्यौरों में ब्याज या मूल्यह्रास की पंक्ति नहीं है, इसलिए 5 साल का औसत नहीं निकल सकता' },
   roce: { kind: 'solid', en: 'ROCE above 15%', hi: 'ROCE 15% से ऊपर', val: function (c) { return c.r.ROCE; }, test: function (v) { return v > 15; }, unit: '%' },
   roe: { kind: 'solid', en: 'ROE above 15%', hi: 'ROE 15% से ऊपर', val: function (c) { return c.r.ROE; }, test: function (v) { return v > 15; }, unit: '%' },
@@ -57,16 +65,22 @@ var SCR_CONDS = {
   pe_hist: {
     kind: 'solid', en: 'P/E at or below its own 5-year average P/E', hi: 'P/E अपने 5 साल के औसत P/E से ज़्यादा नहीं',
     note_en: 'our P/E series: yearly EPS from Upstox against the year-end price, not screener.in\'s series', note_hi: 'हमारी P/E श्रृंखला: Upstox का सालाना EPS और साल के आख़िर का भाव, स्क्रीनर.इन की श्रृंखला नहीं',
-    val: function (c) { var pe = c.r['P/E'], avg = scrPeAvg(c); return (pe === null || avg === null) ? null : pe - avg; }, test: function (v) { return v <= 0; }, unit: 'pp'
+    // 6.69: a P/E series built from the statements that does not line up with the reported current P/E means a split,
+    // a change of basis or a bad EPS row. Then the average is not shown and the check is a dash - never a pass off a
+    // number that cannot be right.
+    miss_en: 'the P/E series from the statements does not line up with the current P/E (a split, or a different basis), so the 5-year average is not shown',
+    miss_hi: 'ब्यौरों से बनी P/E श्रृंखला मौजूदा P/E से मेल नहीं खाती (स्प्लिट या अलग आधार), इसलिए 5 साल का औसत नहीं दिखाया जा रहा',
+    val: function (c) { var pe = c.r['P/E'], avg = scrPeAvg(c); if (!(pe > 0) || avg === null || !(avg > 0)) return null; if (avg > pe * 5 || avg < pe / 5) return null; return pe - avg; },
+    pair: function (c) { return [c.r['P/E'], scrPeAvg(c)]; }, pairUnit: '', test: function (v) { return v <= 0; }, unit: 'pp'
   },
   peg: { kind: 'solid', en: 'PEG below 1.5', hi: 'PEG 1.5 से नीचे', val: function (c) { var pe = c.r['P/E'], g = scrGrowth(c.np, 3); return (pe === null || g === null || !(g > 0)) ? null : pe / g; }, test: function (v) { return v < 1.5; }, unit: 'x' },
   pe_or_peg: { kind: 'solid', en: 'P/E at or below its 5-year average, or PEG below 1.5', hi: 'P/E 5 साल के औसत से कम, या PEG 1.5 से नीचे', val: function (c) { var pe = c.r['P/E'], avg = scrPeAvg(c), g = scrGrowth(c.np, 3); if (pe === null) return null; if (avg !== null && pe <= avg) return 1; if (g !== null && g > 0 && pe / g < 1.5) return 1; return 0; }, test: function (v) { return v === 1; }, unit: '' },
-  dma200: { kind: 'solid', en: 'Price above the 200-day average', hi: 'भाव 200 दिन के औसत से ऊपर', val: function (c) { return (c.price > 0 && c.ma200 > 0) ? c.price - c.ma200 : null; }, test: function (v) { return v > 0; }, unit: '₹' },
-  dma50: { kind: 'solid', en: 'Price above the 50-day average', hi: 'भाव 50 दिन के औसत से ऊपर', val: function (c) { return (c.price > 0 && c.ma50 > 0) ? c.price - c.ma50 : null; }, test: function (v) { return v > 0; }, unit: '₹' },
+  dma200: { kind: 'solid', en: 'Price above the 200-day average', hi: 'भाव 200 दिन के औसत से ऊपर', val: function (c) { return (c.price > 0 && c.ma200 > 0) ? c.price - c.ma200 : null; }, pair: function (c) { return [c.price, c.ma200]; }, test: function (v) { return v > 0; }, unit: '₹' },
+  dma50: { kind: 'solid', en: 'Price above the 50-day average', hi: 'भाव 50 दिन के औसत से ऊपर', val: function (c) { return (c.price > 0 && c.ma50 > 0) ? c.price - c.ma50 : null; }, pair: function (c) { return [c.price, c.ma50]; }, test: function (v) { return v > 0; }, unit: '₹' },
   // ---- ours, in the third preset ----
   neverfell_sales3: { kind: 'solid', en: 'Sales never fell in the last 3 years', hi: 'पिछले 3 साल बिक्री कभी नहीं गिरी', val: function (c) { return scrNeverFell(c.rev, 3); }, test: function (v) { return v === 1; }, unit: '' },
   neverfell_profit3: { kind: 'solid', en: 'Profit never fell in the last 3 years', hi: 'पिछले 3 साल लाभ कभी नहीं गिरा', val: function (c) { return scrNeverFell(c.np, 3); }, test: function (v) { return v === 1; }, unit: '' },
-  roce_sector: { kind: 'solid', en: 'ROCE at or above its sector', hi: 'ROCE अपने सेक्टर से कम नहीं', val: function (c) { var v = c.r.ROCE, s = c.rSector.ROCE; return (v === null || s === null) ? null : v - s; }, test: function (v) { return v >= 0; }, unit: 'pp' }
+  roce_sector: { kind: 'solid', en: 'ROCE at or above its sector', hi: 'ROCE अपने सेक्टर से कम नहीं', val: function (c) { var v = c.r.ROCE, s = c.rSector.ROCE; return (v === null || s === null) ? null : v - s; }, pair: function (c) { return [c.r.ROCE, c.rSector.ROCE]; }, test: function (v) { return v >= 0; }, unit: 'pp' }
 };
 
 // ---------------- his two lists, exactly as he sent them, plus ours ----------------
@@ -93,6 +107,16 @@ function scrSeries(arr) {
 }
 function scrLast(s) { return (s && s.length) ? s[s.length - 1].v : null; }
 function scrPrev(s) { return (s && s.length > 1) ? s[s.length - 2].v : null; }
+// 6.68: how many years of growth this company's statement can actually give. Upstox's yearly statement carries
+// four periods for most companies, so asking for the sixth point (five years of growth) came back empty and both
+// 5-year checks were a permanent dash - which, because a blank check blocks a pass, emptied the whole preset.
+// Use the longest span there is, never fewer than three years, and the row says which span it used.
+function scrGrowthSpan(s, want) {
+  if (!s || s.length < 2) return 0;
+  var have = s.length - 1;
+  if (have > want) have = want;
+  return have >= 3 ? have : 0;
+}
 function scrGrowth(s, years) {
   if (!s || s.length < years + 1) return null;
   var now = s[s.length - 1].v, then = s[s.length - 1 - years].v;
@@ -133,7 +157,8 @@ function scrPeAvg(c) {
   var pes = [];
   c.eps.forEach(function (e) {
     if (!(e.v > 0)) return;
-    var px = scrPriceNear(c.px, e.t + 365 * 86400000);
+    // 6.68: the price AT that year's end, not a year later - the old line shifted the whole series forward
+    var px = scrPriceNear(c.px, e.t);
     if (px > 0) pes.push(px / e.v);
   });
   if (pes.length < 3) return null;
@@ -161,11 +186,33 @@ function scrEval(id, c) {
   if (v === null || v === undefined || !isFinite(v)) {
     // a hole in THIS company's data, not a condition no free source can answer: marked missing so it can never be
     // counted as a pass, and a company with a hole is not shown as passing
-    return { id: id, state: 'na', kind: d.kind, missing: true, value: null, why_en: 'the data for this check did not arrive for this company', why_hi: 'इस कंपनी के लिए इस जाँच का आँकड़ा नहीं आया' };
+    return { id: id, state: 'na', kind: d.kind, missing: true, value: null, why_en: d.miss_en || 'the data for this check did not arrive for this company', why_hi: d.miss_hi || 'इस कंपनी के लिए इस जाँच का आँकड़ा नहीं आया' };
   }
+  // 6.68: a difference of two percentages (margin against its own average, P/E against its average, ROCE against
+  // its sector) is compared at 0.01 pp, so floating-point dust from the division cannot turn an exact match into a
+  // cross - a company whose margin never moved was failing "margin at least its own 5-year average" by -0.0
+  if (d.unit === 'pp') v = Math.round(v * 100) / 100;
   var ok = false;
   try { ok = !!d.test(v); } catch (e) { ok = false; }
-  return { id: id, state: ok ? 'pass' : 'fail', kind: d.kind, value: v, approx: d.kind === 'approx', note_en: d.note_en, note_hi: d.note_hi, unit: d.unit };
+  // 6.68: a growth check answered over a shorter span than asked for is approximate, and the row says the span
+  var span = 0;
+  if (d.want && d.span) { try { var y = d.span(c); if (y && y < d.want) span = y; } catch (e) { span = 0; } }
+  var noteEn = d.note_en, noteHi = d.note_hi;
+  // 6.69: a check that compares two numbers shows both of them ("1,450.00 vs 1,300.00"), so the row is not a bare
+  // difference that reads like a price
+  var pairText = '';
+  if (d.pair) {
+    try {
+      var pr = d.pair(c);
+      if (pr && isFinite(pr[0]) && isFinite(pr[1])) pairText = scrFmt(pr[0], d.pairUnit === undefined ? d.unit : d.pairUnit) + ' vs ' + scrFmt(pr[1], d.pairUnit === undefined ? d.unit : d.pairUnit);
+    } catch (e) { pairText = ''; }
+  }
+  if (d.detail) { try { var det = d.detail(c); if (det) noteEn = det; } catch (e) { } }
+  if (span) {
+    noteEn = 'over ' + span + ' years, the longest statement Upstox has for this company (the check asks for ' + d.want + ')';
+    noteHi = 'इस कंपनी के लिए Upstox के पास सिर्फ़ ' + span + ' साल के ब्यौरे हैं, इसलिए ' + span + ' साल की वृद्धि (जाँच ' + d.want + ' साल माँगती है)';
+  }
+  return { id: id, state: ok ? 'pass' : 'fail', kind: d.kind, value: v, approx: d.kind === 'approx' || !!span, note_en: noteEn, note_hi: noteHi, unit: d.unit, pairText: pairText };
 }
 
 // how many of the 33 checks in his two lists can actually run
@@ -221,14 +268,22 @@ function scrCtxFrom(raw) {
     else if (n === 'ROCE') { r.ROCE = cv; rSector.ROCE = sv; }
     else if (n === 'EV/EBITDA') { r['EV/EBITDA'] = cv; rSector['EV/EBITDA'] = sv; }
   });
+  // 6.68: Upstox's share-holdings feed names its categories promoters / fii / other_dii / mutual_funds /
+  // retail_and_other. There is no "dii" row and no "public" row in it at all, so the old mapping left DII empty for
+  // every company, the Promoter + FII + DII check could never run, and - because a blank check blocks a pass - the
+  // Stricter preset could never pass anything. DII is domestic institutions: mutual funds plus other domestic
+  // institutions, the two rows screener.in adds up. Public is retail and other.
   var h = { promoters: null, fii: null, dii: null, public: null };
+  var diiSum = 0, diiSeen = 0;
   (hold || []).forEach(function (x) {
     var cat = String(x.category || '').toLowerCase(), last = scrLast(scrSeries(x.history));
+    if (last === null) return;
     if (cat === 'promoters') h.promoters = last;
     else if (cat === 'fii') h.fii = last;
-    else if (cat === 'dii') h.dii = last;
-    else if (cat === 'public') h.public = last;
+    else if (cat === 'other_dii' || cat === 'mutual_funds' || cat === 'dii') { diiSum += last; diiSeen = 1; }
+    else if (cat === 'public' || cat === 'retail_and_other') h.public = last;
   });
+  if (diiSeen) h.dii = diiSum;
   var bsh = (bs.history || []).slice().sort(function (a, b) { return (scrPeriodMs(a.period) || 0) - (scrPeriodMs(b.period) || 0); });
   var lastBs = bsh[bsh.length - 1] || {};
   // EPS - Basic from the full statement, yearly
@@ -316,7 +371,7 @@ function scrFetchOne(one) {
 }
 function scrLoadPrices(sym) {
   if (!sym || !window.DP || !DP.yahoo) return Promise.resolve([]);
-  return DP.yahoo('/v8/finance/chart/' + encodeURIComponent(sym) + '?range=2y&interval=1d').then(function (t) {
+  return DP.yahoo('/v8/finance/chart/' + encodeURIComponent(sym) + '?range=5y&interval=1d').then(function (t) {
     var q = C.parseYahooChart(t);
     return (q && q.series) || [];
   }, function () { return []; });
@@ -400,7 +455,7 @@ function scrRowHtml(r, i, P) {
     var d = SCR_CONDS[ck.id] || {};
     var icon = ck.state === 'na' ? '—' : (ck.state === 'pass' ? '✓' : '✗');
     var cls = ck.state === 'na' ? 'na' : (ck.state === 'pass' ? 'pass' : 'fail');
-    var val = ck.state === 'na' ? '' : ('<b>' + esc(scrFmt(ck.value, ck.unit)) + '</b>');
+    var val = ck.state === 'na' ? '' : ('<b>' + esc(ck.pairText || scrFmt(ck.value, ck.unit)) + '</b>');
     var tag = ck.approx ? ' <span class="scr-tag">' + esc(bi('approx', 'अनुमानित')) + '</span>' : '';
     var note = (ck.state !== 'na' && ck.note_en) ? '<div class="scr-note">' + esc(bi(ck.note_en, ck.note_hi || ck.note_en)) + '</div>' : '';
     var why = ck.state === 'na' ? '<div class="scr-note">' + esc(bi(ck.why_en || '', ck.why_hi || ck.why_en || '')) + '</div>' : '';

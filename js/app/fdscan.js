@@ -37,11 +37,21 @@ function loadTesseract() {
   });
   return ocrLoad;
 }
+// 6.72: which languages this scan can read with. Hindi is used only when its data is already cached, so a scan never
+// waits on a download and never fails because one is missing; the engine warms it in the background (js/app/boot.js).
+var ocrLangsUsed = 'eng';
+function ocrLangs() {
+  const cacheName = (typeof OCR_CACHE === 'string' && OCR_CACHE) || 'mv-ocr-v1';
+  if (!('caches' in window)) return Promise.resolve('eng');
+  return caches.open(cacheName).then(c => c.match('lib/ocr/hin.traineddata.gz')).then(hit => { return hit ? 'eng+hin' : 'eng'; }).catch(() => 'eng');
+}
 function getOcrWorker() {
   if (ocrWorker) return ocrWorker;
-  ocrWorker = loadTesseract().then(T => {
+  ocrWorker = Promise.all([loadTesseract(), ocrLangs()]).then(a => {
+    const T = a[0], langs = a[1];
+    ocrLangsUsed = langs;
     const base = new URL(OCR_DIR, location.href).href;
-    return T.createWorker('eng', 1, {
+    return T.createWorker(langs, 1, {
       workerPath: base + 'worker.min.js', corePath: base, langPath: base.replace(/\/$/, ''), gzip: true,
       logger: m => { if (ocrProg && m.status === 'recognizing text') ocrProg(Math.round(m.progress * 100)); }
     }).then(w => { return Promise.resolve(w.setParameters && w.setParameters({ tessedit_pageseg_mode: '3', preserve_interword_spaces: '1' })).then(() => { return w; }, () => { return w; }); });

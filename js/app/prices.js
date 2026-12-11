@@ -48,32 +48,48 @@ function applySparkQuote(s, q) {
 }
 function sparkBatch(b) {
   const qs = `symbols=${b.map(encodeURIComponent).join(',')}&range=1d&interval=1d`;
-  return yahoo(`/v7/finance/spark?${qs}`).then(t => { return C.parseYahooSpark(t); }).catch(() => {
+  return yahoo(`/v7/finance/spark?${qs}`).then(t => { return C.parseYahooSpark(t); }).catch(e => {
+    // 6.52: do not waste another full timeout hitting /v8 when the relay itself is rate-limited, blocked, or timed out
+    if (e && (e.status === 429 || e.status === 403 || /relay busy|Timeout/i.test(String(e.message || '')))) throw e;
     return yahoo(`/v8/finance/spark?${qs}`).then(t => { return C.parseYahooSpark(t); });
   });
 }
 function fetchQuotesWeb(syms, onProgress) {
   const batches = [];for (let i = 0; i < syms.length; i += 20) batches.push(syms.slice(i, i + 20));
   const got = {};
-  const done = 0;
+  const seen = {};
   quoteProgress = { done: 0, total: syms.length, t: Date.now() };
-  function tick() { quoteProgress = { done: Object.keys(got).length, total: syms.length, t: quoteProgress ? quoteProgress.t : Date.now() }; if (onProgress) onProgress(quoteProgress); }
-  function round(list) {
+  function tick() { quoteProgress = { done: Math.min(syms.length, Object.keys(seen).length), total: syms.length, t: quoteProgress ? quoteProgress.t : Date.now() }; if (onProgress) onProgress(quoteProgress); }
+  function round(list, finalRound) {
     const failed = [];
-    return pool(list, 2, b => {
+    return pool(list, 3, b => {
       return sparkBatch(b).then(m => {
-        b.forEach(s => { if (m[s]) { applySparkQuote(s, m[s]); got[s] = 1; } });
+        b.forEach(s => { seen[s] = 1; if (m[s]) { applySparkQuote(s, m[s]); got[s] = 1; } });
         tick();
-      }, () => { failed.push(b); });
+      }, () => {
+        failed.push(b);
+        if (finalRound) { b.forEach(s => { seen[s] = 1; }); tick(); }
+      });
     }).then(() => { return failed; });
   }
-  return round(batches).then(f => { return f.length ? round(f) : f; }).then(f => { return f.length ? round(f) : f; }).then(() => {
+  // 6.52: 1 fast pass + at most 1 retry (skip retry storm if every batch in a multi-batch run failed because the relay is busy)
+  return round(batches, false).then(f => {
+    if (!f.length) return [];
+    if (f.length === batches.length && batches.length > 2) {
+      f.forEach(b => { b.forEach(s => { seen[s] = 1; }); });
+      tick();
+      return f;
+    }
+    return round(f, true);
+  }).then(() => {
     const dsy = debtSymbols();
     // 2.14.6: Yahoo has no SGB / bond quotes ("No data found"), so they get no one-by-one retry; NSE / BSE price them
     const missing = syms.filter(s => { return !got[s] && dsy.indexOf(s) < 0; });
+    // 6.52: only run one-by-one chart fallback when Yahoo is actually responding (or small list), capped to 8 so refresh stays fast
+    const singles = (Object.keys(got).length > 0 || syms.length <= 8) ? missing.slice(0, 8) : [];
     let errs = 0;
-    return pool(missing.slice(0, 25), 2, s => {
-      return fetchQuote(s).then(() => { got[s] = 1; delete CACHE.quotes[s].stale; tick(); }, () => { errs++; });
+    return pool(singles, 3, s => {
+      return fetchQuote(s).then(() => { got[s] = 1; seen[s] = 1; delete CACHE.quotes[s].stale; tick(); }, () => { seen[s] = 1; errs++; tick(); });
     }).then(() => {
       let still = syms.filter(s => { return !got[s]; });
       // 2.19.8: a quote NSE / BSE gave in the last 30 minutes is fresh, even when Yahoo failed for it
@@ -110,19 +126,17 @@ function processMfSips(notify) {
   sipLastCheckAt = Date.now();
   let added = 0;
   const failed = [];
-  sipUpdatePromise = codes.reduce((chain, code) => {
-    return chain.then(() => {
-      return httpGet(`https://api.mfapi.in/mf/${encodeURIComponent(code)}`).then(text => {
-        const response = JSON.parse(text);
-        const history = response && response.data;
-        if (!Array.isArray(history)) throw new Error('No historical NAV data returned');
-        active.filter(h => { return String(h.schemeCode) === code; }).forEach(h => {
-          const result = C.applyMfSipSchedule(h, history, istDayKey());
-          if (result.added) added += result.added;
-        });
-      }).catch(error => { failed.push({ code: code, message: error.message || 'NAV lookup failed' }); });
-    });
-  }, Promise.resolve()).then(() => {
+  sipUpdatePromise = pool(codes, 4, code => {
+    return httpGet(`https://api.mfapi.in/mf/${encodeURIComponent(code)}`).then(text => {
+      const response = JSON.parse(text);
+      const history = response && response.data;
+      if (!Array.isArray(history)) throw new Error('No historical NAV data returned');
+      active.filter(h => { return String(h.schemeCode) === code; }).forEach(h => {
+        const result = C.applyMfSipSchedule(h, history, istDayKey());
+        if (result.added) added += result.added;
+      });
+    }).catch(error => { failed.push({ code: code, message: error.message || 'NAV lookup failed' }); });
+  }).then(() => {
     sipUpdatePromise = null;
     if (added) {
       save();
@@ -681,7 +695,7 @@ function refreshAll(opts) {
   if (refreshing) return Promise.resolve();
   // 6.22: a progress counter left over from a failed or interrupted refresh used to sit at 0 / N for good.
   clearTimeout(refreshAll._pt);
-  refreshAll._pt = setTimeout(() => { if (quoteProgress) { quoteProgress = null; if (window.render) render(true); } }, 75000);
+  refreshAll._pt = setTimeout(() => { if (quoteProgress) { quoteProgress = null; if (window.render) render(true); } }, 25000);
   let syms = stockSymbols().concat(debtSymbols().filter(s => { return stockSymbols().indexOf(s) < 0; })); // 2.14.6: listed SGBs / bonds
   if (WEB) {
     // respect cache lifetimes: 5 min in market hours, 15 min otherwise; a manual refresh still skips quotes < 20 s old
@@ -702,12 +716,19 @@ function refreshAll(opts) {
   if (WEB) loadIndices(opts.force);
   // 6.19: the Upstox token first (one request for the whole portfolio), then the public route for whatever is left
   const p1 = refreshUpstox(opts.force, syms).then(priced => {
-    const rest = sourceWanted('yahoo') ? syms.filter(s => { return priced.indexOf(s) < 0; }) : [];
+    // 6.52: paint Upstox live prices immediately without waiting for slow Yahoo fallback symbols
+    if (priced.length) render(true);
+    let rest = sourceWanted('yahoo') ? syms.filter(s => { return priced.indexOf(s) < 0; }) : [];
+    // 6.52: on automatic refreshes, skip symbols that failed Yahoo within the last 10 minutes so dead/unmapped symbols do not stall every refresh
+    if (!opts.force && CACHE.noprice) {
+      const now = Date.now();
+      rest = rest.filter(s => { const np = CACHE.noprice[s]; return !np || !np.t || now - np.t > 10 * 60000; });
+    }
     if (!rest.length) { if (priced.length) refreshDashboardPriceStatus(); return 0; }
     return WEB ? fetchQuotesWeb(rest, onProg).then(n => { errs += n; }, () => { errs += rest.length; })
-      : pool(rest, 4, s => { return fetchQuote(s).catch(() => { errs++; }); });
+      : pool(rest, 6, s => { return fetchQuote(s).catch(() => { errs++; }); });
   });
-  const p2 = pool(navCodes, 4, c => { return fetchNav(c).catch(() => { return `fail:${c}`; }); }).then(res => {
+  const p2 = pool(navCodes, 6, c => { return fetchNav(c).catch(() => { return `fail:${c}`; }); }).then(res => {
     const failed = res.filter(r => { return typeof r === 'string'; }).map(r => { return r.slice(5); });
     if (failed.length) return fetchAmfi(failed).catch(() => { errs++; });
   }).then(() => {

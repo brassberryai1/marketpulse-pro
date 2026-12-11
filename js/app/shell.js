@@ -162,6 +162,12 @@ var THEMES = [
   ['royalplum', 'Royal Plum & Sunset Amber', true, '#3A0353', ['#3A0353', '#F8D299', '#F59E51']],
   ['satrana', 'Satrana Emerald & Brass', true, '#043934', ['#043934', '#C49A5B', '#FCECD5']],
   ['olivecitron', 'Olive Citron & Charcoal Stone', true, '#2A2621', ['#2A2621', '#C9C555', '#E8E6DC']],
+  // 6.51: 5 Hardware Matte + Glowing LED Slit themes (css/kits-6-51-hardware.css)
+  ['hwgunmetal', 'Gunmetal Amber LED', true, '#3A3B3F', ['#3A3B3F', '#FFE600', '#505258']],
+  ['hwcarboncyan', 'Carbon Cyan LED', true, '#282B30', ['#282B30', '#00E5FF', '#3C414A']],
+  ['hwtitanium', 'Titanium Emerald LED', true, '#303734', ['#303734', '#2BFF88', '#454F4A']],
+  ['hwobsidian', 'Obsidian Crimson LED', true, '#2E292B', ['#2E292B', '#FF3B5C', '#443D40']],
+  ['hwbronze', 'Bronze Warm Gold LED', true, '#3A342E', ['#3A342E', '#FFB830', '#524A42']],
 ];
 var FX3D = ['neon3d', 'dialglow', 'lav3d'];
 function themeInfo(id) { return THEMES.filter(t => { return t[0] === id; })[0] || THEMES[0]; }
@@ -199,8 +205,8 @@ function bindHomeLayout(root) { $$('[data-hl]', root).forEach(b => { b.onclick =
 
 // 6.02: a theme can bring its own layout (the five dial-type themes use the Dial layout). A layout the user picked in Settings always wins.
 var THEME_REPLACED = { mocha: 'onyxgold', gadget: 'slatenavy', dracula: 'dusksunset', sand: 'harborbeige', violet: 'prismdark', sunset: 'meadowcoral', embersolarrev: 'embersolar', kyotomatcharev: 'kyotomatcha' }; // 6.10: a saved old id moves to its replacement
-var THEME_LAYOUT = { embersolar: 'dial', kyotomatcha: 'dial', graphitelime: 'dial', midnightemerald: 'dial', royalplum: 'dial', satrana: 'dial', olivecitron: 'dial', cyberglass: 'hero', onyxgold: 'hero', slatenavy: 'hero', dusksunset: 'hero', harborbeige: 'hero', prismdark: 'hero', meadowcoral: 'hero', icedial: 'dial', sandring: 'dial', mintarc: 'dial', lavpill: 'dial', graphiteknob: 'dial', railday: 'hero', emberglass: 'hero', greenglass: 'hero', amber3d: 'hero', neoblocks: 'hero', icesquircle: 'hero', silveredge: 'strip', midnightdial: 'dial', rosedial: 'dial', emeralddial: 'dial' };
-var THEME_MENU = { embersolar: 'tabs', kyotomatcha: 'tabs', graphitelime: 'tabs', midnightemerald: 'tabs', royalplum: 'tabs', satrana: 'tabs', olivecitron: 'tabs', cyberglass: 'side', onyxgold: 'tabs', dusksunset: 'tabs', prismdark: 'tabs', slatenavy: 'tabs', harborbeige: 'tabs', meadowcoral: 'tabs', lavpill: 'tabs', amber3d: 'tabs', neoblocks: 'tabs', silveredge: 'side', icesquircle: 'tabs', railday: 'rail', emberglass: 'side', greenglass: 'side' };
+var THEME_LAYOUT = { hwgunmetal: 'dial', hwcarboncyan: 'dial', hwtitanium: 'dial', hwobsidian: 'dial', hwbronze: 'dial', embersolar: 'dial', kyotomatcha: 'dial', graphitelime: 'dial', midnightemerald: 'dial', royalplum: 'dial', satrana: 'dial', olivecitron: 'dial', cyberglass: 'hero', onyxgold: 'hero', slatenavy: 'hero', dusksunset: 'hero', harborbeige: 'hero', prismdark: 'hero', meadowcoral: 'hero', icedial: 'dial', sandring: 'dial', mintarc: 'dial', lavpill: 'dial', graphiteknob: 'dial', railday: 'hero', emberglass: 'hero', greenglass: 'hero', amber3d: 'hero', neoblocks: 'hero', icesquircle: 'hero', silveredge: 'strip', midnightdial: 'dial', rosedial: 'dial', emeralddial: 'dial' };
+var THEME_MENU = { hwgunmetal: 'tabs', hwcarboncyan: 'tabs', hwtitanium: 'tabs', hwobsidian: 'tabs', hwbronze: 'tabs', embersolar: 'tabs', kyotomatcha: 'tabs', graphitelime: 'tabs', midnightemerald: 'tabs', royalplum: 'tabs', satrana: 'tabs', olivecitron: 'tabs', cyberglass: 'side', onyxgold: 'tabs', dusksunset: 'tabs', prismdark: 'tabs', slatenavy: 'tabs', harborbeige: 'tabs', meadowcoral: 'tabs', lavpill: 'tabs', amber3d: 'tabs', neoblocks: 'tabs', silveredge: 'side', icesquircle: 'tabs', railday: 'rail', emberglass: 'side', greenglass: 'side' };
 function layoutName() { const st = S && S.settings; return layoutInfo((st && st.layout) || (st && THEME_LAYOUT[st.theme]) || '')[0]; }
 function isGridLayout() { return layoutName() === 'grid'; }
 // 2.13.0: eight styles like the reference sheet (grid menu, side menu, tab bar, FAB menu, bottom sheet,

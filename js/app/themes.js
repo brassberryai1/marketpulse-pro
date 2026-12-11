@@ -57,7 +57,7 @@ function themesPickerHtml() {
   const listed = THEME_KITS.filter(k => { return THEME_HIDDEN.indexOf(k[0]) < 0 || k[0] === cur; });
   const nw = listed.filter(k => { return NEW_THEMES.indexOf(k[0]) >= 0; });
   const old = listed.filter(k => { return NEW_THEMES.indexOf(k[0]) < 0; });
-  return blockHtml('newthemes', '✨ New themes', grid(nw), nw.length + ' sculpted 3D dial themes (pure matte 3D & deep shadow, zero glass)') + blockHtml('oldthemes', 'Older themes', grid(old), old.length + ' themes, Default first');
+  return blockHtml('newthemes', '✨ New themes', grid(nw), nw.length + ' themes: 5 Hardware LED + 7 Sculpted 3D Dial (pure matte 3D, zero glass)') + blockHtml('oldthemes', 'Older themes', grid(old), old.length + ' themes, Default first');
 }
 function themeSummary() {
   const T = window.ThemeOpts;

@@ -39,17 +39,17 @@
 
   // ---------- rate limiting ----------
   const LANES = {
-    relay: { perMin: 18, spacing: 400, hits: [], coolUntil: 0, max: 2, busy: 0 },
+    relay: { perMin: 28, spacing: 200, hits: [], coolUntil: 0, max: 3, busy: 0 },
     rss: { perMin: 8, spacing: 1500, hits: [], coolUntil: 0, max: 1, busy: 0 },
-    relay2: { perMin: 10, spacing: 1500, hits: [], coolUntil: 0, max: 1, busy: 0 },
-    custom: { perMin: 120, spacing: 50, hits: [], coolUntil: 0, max: 8, busy: 0 },
-    direct: { perMin: 120, spacing: 50, hits: [], coolUntil: 0, max: 6, busy: 0 }
+    relay2: { perMin: 12, spacing: 1000, hits: [], coolUntil: 0, max: 1, busy: 0 },
+    custom: { perMin: 160, spacing: 25, hits: [], coolUntil: 0, max: 8, busy: 0 },
+    direct: { perMin: 160, spacing: 25, hits: [], coolUntil: 0, max: 8, busy: 0 }
   };
-  const MAX_INFLIGHT = 10;
+  const MAX_INFLIGHT = 12;
   let inflight = 0;
   const queue = [];
   let lastStart = 0;
-  const GAP = 60;
+  const GAP = 30;
   let timer = null;
   function laneWait(l, now) {
     const L = LANES[l];
@@ -191,7 +191,7 @@
     if (cool > now) return Promise.reject(Object.assign(new Error((s.lane === 'rss' ? 'News' : 'Data') + ' relay busy, retry in ' + Math.ceil((cool - now) / 1000) + ' s'), { status: 429 }));
     if (hostBlocks[blockKey(s)] > now) return Promise.reject(Object.assign(new Error(s.lane + ' relay refuses ' + s.target), { status: 403 }));
     return schedule(s.lane, () => {
-      return fetchText(s.url, s.headers, s.lane === 'relay' ? 40000 : 30000).then(t => {
+      return fetchText(s.url, s.headers, s.lane === 'relay' ? 14000 : 10000).then(t => {
         if (s.rss2json) {
           const j = JSON.parse(t);
           if (j.status !== 'ok') { const e = new Error(`rss2json: ${String(j.message || 'error').slice(0, 90)}`); e.status = 429; throw e; }
@@ -199,7 +199,7 @@
         }
         return s.unwrap ? unwrapRelay(t, s.unwrap) : t;
       }).catch(e => {
-        if (e.status === 429 || /too many|short period|rate limit/i.test(e.message)) coolHosts[blockKey(s)] = Date.now() + 60000;
+        if (e.status === 429 || /too many|short period|rate limit/i.test(e.message)) coolHosts[blockKey(s)] = Date.now() + 25000;
         else if (e.status === 403 || e.status === 451 || /blocked|abuse/i.test(e.message)) hostBlocks[blockKey(s)] = Date.now() + 15 * 60000;
         throw e;
       });

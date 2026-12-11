@@ -70,9 +70,10 @@ function themesPickerHtml() {
   const nw = listed.filter(k => { return NEW_THEMES.indexOf(k[0]) >= 0; });
   const old = listed.filter(k => { return NEW_THEMES.indexOf(k[0]) < 0; });
   // 6.60: the ten hardware tiles fold into two Theme Plus entries; each one opens the five colours from his source
-  const rest = nw.filter(k => { return !/^hw/.test(k[0]); });
-  return blockHtml('themplus', '✦ Theme Plus', hwPlusHtml(cur), 'Two hardware layouts, five colours each. Tap one to choose its colour.') +
-    blockHtml('newthemes', '✨ New themes', grid(rest), rest.length + ' themes: ' + rest.length + ' Sculpted 3D Dial (pure matte 3D, zero glass)') +
+  // 6.64: the seven sculpted 3D dials fold into a third entry the same way, with a chooser of seven
+  const rest = nw.filter(k => { return !/^hw/.test(k[0]) && !isScTheme(k[0]); });
+  return blockHtml('themplus', '✦ Theme Plus', hwPlusHtml(cur) + scPlusHtml(cur), 'Two hardware layouts, five colours each, and the seven sculpted 3D dials. Tap one to choose its colour.') +
+    (rest.length ? blockHtml('newthemes', '✨ New themes', grid(rest), rest.length + ' themes from the last rounds') : '') +
     blockHtml('oldthemes', 'Older themes', grid(old), old.length + ' themes, Default first');
 }
 // ================= 6.60: Theme Plus = two hardware layouts x the five colours from his Assets Pie source =================
@@ -100,6 +101,28 @@ function openHwPaletteSheet(kind, root) {
     }).join('') + '</div>';
     $$('[data-hwpal]', body).forEach(b => {
       b.onclick = () => { setThemeChoice(b.getAttribute('data-hwpal'), root || document); try { closeTop(); } catch (e) { } };
+    });
+  }, '', { size: 'narrow' });
+}
+// ================= 6.64: Theme Plus = the seven sculpted 3D dials behind one entry =================
+// Same treatment as the hardware pair: one tile, one chooser, and the seven ids underneath untouched.
+var SC_PALETTES = [['embersolar', 'Ember Solar Dial', '#FFCB3B'], ['kyotomatcha', 'Kyoto Matcha & Lacquer', '#5A7D57'], ['graphitelime', 'Graphite Lime Dial', '#C6FF00'], ['midnightemerald', 'Midnight Emerald Dial', '#D4AF37'], ['royalplum', 'Royal Plum Dial', '#F8D299'], ['satrana', 'Satrana Emerald & Brass', '#C49A5B'], ['olivecitron', 'Olive Citron & Charcoal Stone', '#C9C555']];
+function scPaletteOf(id) { return SC_PALETTES.filter(p => { return p[0] === id; })[0] || null; }
+function isScTheme(id) { return !!scPaletteOf(id || ''); }
+function scPlusHtml(cur) {
+  const pal = scPaletteOf(cur);
+  return '<div class="thp-grid thp-grid-hw thp-grid-sc"><button type="button" class="thp thp-hw thp-sc' + (pal ? ' on' : '') + '" data-tpsc="sculpted" aria-pressed="' + !!pal + '">' +
+    '<span class="sc-ring" style="--sc:' + (pal ? pal[2] : '#7B7E85') + '"></span>' +
+    '<b>Sculpted 3D Dial' + (pal ? ' \u2713' : '') + '</b><small>' + (pal ? esc(pal[1]) : 'Seven colours to choose from') + '</small></button></div>';
+}
+function openScPaletteSheet(root) {
+  openSheet('Colour for Sculpted 3D Dial', body => {
+    body.innerHTML = '<p class="hint">Same layout, seven sculpted dials. The one in use is marked.</p><div class="hwp-grid">' + SC_PALETTES.map(p => {
+      const on = (S.settings.theme || '') === p[0];
+      return '<button type="button" class="hwp-cap' + (on ? ' on' : '') + '" data-scpal="' + p[0] + '" style="--sc:' + p[2] + '" aria-pressed="' + on + '"><i class="sc-ring"></i><b>' + esc(p[1]) + '</b><small>' + (on ? 'In use' : 'Tap to use') + '</small></button>';
+    }).join('') + '</div>';
+    $$('[data-scpal]', body).forEach(b => {
+      b.onclick = () => { setThemeChoice(b.getAttribute('data-scpal'), root || document); try { closeTop(); } catch (e) { } };
     });
   }, '', { size: 'narrow' });
 }
@@ -193,12 +216,16 @@ function setThemeChoice(v, root) {
     const now = $('#tpNow', root);
     if (now) now.textContent = v === 'auto' ? 'Default' : ti[1];
     const swEl = $('.th-sw', root);if (swEl) swEl.style.background = `linear-gradient(135deg,${ti[4][1]},${ti[4][2]})`;
+    // 6.64: the Theme Plus entries carry the colour in use, so they have to follow the choice too, not just the tiles
+    const plusBox = $('[data-blk="themplus"] .blk-b', root);
+    if (plusBox && typeof hwPlusHtml === 'function') { plusBox.innerHTML = hwPlusHtml(v) + scPlusHtml(v); bindThemesPicker(plusBox); }
   }
   toast((v === 'auto' ? 'Default' : themeInfo(v)[1]) + ' theme');
 }
 function bindThemesPicker(root) {
   $$('[data-thk]', root).forEach(b => { b.onclick = () => { setThemeChoice(b.getAttribute('data-thk'), root); }; });
   $$('[data-tphw]', root).forEach(b => { b.onclick = () => openHwPaletteSheet(b.getAttribute('data-tphw'), root); });
+  $$('[data-tpsc]', root).forEach(b => { b.onclick = () => openScPaletteSheet(root); });
 }
 function menuColorPickerHtml() {
   const cur = menuColorMode();

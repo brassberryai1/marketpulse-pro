@@ -665,3 +665,46 @@ body.layout-led .led-pal.on {
   box-shadow: inset 0 3px 6px rgba(0, 0, 0, .82), 0 1px 0 rgba(255, 255, 255, .10);
 }
 body.layout-led .led-pal:active { transform: translateY(1px); }
+
+/* ================= 6.63: the LED panel at laptop and desktop width =================
+   6.62 measured at 1280 and 1440: the panel stretched to 95% of the content area while the dial stayed 170 and the
+   switches stayed phone-sized, so the inside carried a dead band, and the rack had no grid area at the wide
+   breakpoint, so it auto-placed into a trailing row and its caps stretched into bars.
+   Here the panel runs the full content width so its right edge lines up with the cards under it, the rack takes the
+   first row of the grid so it stays directly above the header line with phone-sized caps, and the inside is fluid:
+   proportional columns, switches spanning their column, a dial that grows with it. Every rule sits inside the 900px
+   breakpoint, so the phone view is untouched. */
+@media (min-width: 900px) {
+  body.layout-led .led-panel {
+    width: 100%; justify-self: stretch; align-items: stretch;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    grid-template-areas: "rack rack" "head head" "ctrls ret" "orbs break" "dial break";
+    column-gap: 22px; row-gap: 12px; padding: 16px 18px 16px;
+  }
+  body.layout-led .led-rack { grid-area: rack; width: 334px; max-width: 100%; justify-self: start; grid-template-columns: repeat(5, 1fr); }
+  body.layout-led .led-head { grid-area: head; }
+  body.layout-led .led-top { display: contents; }
+  body.layout-led .led-ctrls { grid-area: ctrls; width: 100%; max-width: none; align-content: start; gap: 14px; }
+  body.layout-led .led-ctl { justify-items: stretch; }
+  /* the rocker keeps a knob-sized knob however long the slot gets: 54% of the phone pill is 69px, so this cap only bites at desktop */
+  body.layout-led .led-pill .led-knob { width: min(calc(54% - 5px), 96px); }
+  body.layout-led .led-pill.on .led-knob { left: calc(100% - 5px - min(calc(54% - 5px), 96px)); }
+  body.layout-led .led-orbs { grid-area: orbs; align-self: center; }
+  body.layout-led .led-dial { grid-area: dial; width: min(300px, 62%); justify-self: center; margin-top: 2px; }
+  /* both right-hand cards take the height the dial column gives them, and share the extra air between their own rows
+     instead of leaving a gap under a header or a hollow well */
+  body.layout-led .led-return { grid-area: ret; align-content: space-between; }
+  body.layout-led .led-break { grid-area: break; grid-template-rows: auto 1fr; }
+  body.layout-led .led-rows { align-content: space-evenly; }
+}
+
+/* ================= 6.64: the seven sculpted 3D dials behind one Theme Plus entry =================
+   Same shape as the hardware entries: one tile in the Theme Plus grid, opening a chooser of seven.
+   The tile shows a dial arc rather than an LED slit, so it does not read as another hardware kit. */
+.thp-grid.thp-grid-sc { grid-template-columns: 1fr; margin-top: 10px; }
+.sc-ring {
+  width: 18px; height: 18px; border-radius: 50%; display: inline-block; flex: 0 0 auto;
+  background: conic-gradient(var(--sc, #7B7E85) 0 78%, rgba(255, 255, 255, .16) 78% 100%);
+  box-shadow: 0 0 8px var(--sc, #7B7E85), inset 0 0 0 3px rgba(0, 0, 0, .5);
+}
+.hwp-cap i.sc-ring { width: 22px; height: 22px; box-shadow: 0 0 8px var(--sc, #7B7E85), inset 0 0 0 4px rgba(0, 0, 0, .5); }

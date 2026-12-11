@@ -7,7 +7,7 @@
  */
 'use strict';
 
-var DIAL7 = ['hwgunmetal', 'hwcarboncyan', 'hwtitanium', 'hwobsidian', 'hwbronze', 'embersolar', 'kyotomatcha', 'graphitelime', 'midnightemerald', 'royalplum', 'satrana', 'olivecitron'];
+var DIAL7 = ['hwgunmetal', 'hwcarboncyan', 'hwtitanium', 'hwobsidian', 'hwbronze', 'hwgunmetalmixed', 'hwcarboncyanmixed', 'hwtitaniummixed', 'hwobsidianmixed', 'hwbronzemixed', 'embersolar', 'kyotomatcha', 'graphitelime', 'midnightemerald', 'royalplum', 'satrana', 'olivecitron'];
 // 6.49: the ring as his own sheet draws it - one fat closed track with a round-capped value arc lying on top of it,
 // so the bare track shows in the gap between the two ends. One constant stroke width, matte, no bevel anywhere.
 // pct is 0-100; the arc starts at 12 o'clock and runs clockwise.
@@ -32,6 +32,10 @@ var DIAL_ORBS = [['', 'ALL', '\u25C9'], ['stock', 'EQ', '\u25B2'], ['mf', 'MF', 
 function dial7() {
   try { return DIAL7.indexOf(String((S.settings && S.settings.theme) || '')) >= 0; } catch (e) { return false; }
 }
+
+// 6.55: the five Mixed hardware themes draw no corner button; the dial face itself is the door to the same sheet
+var MIXED_THEMES = ['hwgunmetalmixed', 'hwcarboncyanmixed', 'hwtitaniummixed', 'hwobsidianmixed', 'hwbronzemixed'];
+function dialMixedTheme() { try { return MIXED_THEMES.indexOf(String((S.settings && S.settings.theme) || '')) >= 0; } catch (e) { return false; } }
 
 // the five orbs sit under the dial and are the dial's class selector: the chosen one stays sunk in its well
 function dialOrbsHtml() {
@@ -127,6 +131,15 @@ function bindDialOrbs(root) {
   });
   const ex = $('#ddExpand', el);
   if (ex) ex.onclick = e => { if (e) e.stopPropagation(); openDialSlice({ kind: 'cls', key: clsFilter || '' }); };
+  // 6.55: in a Mixed theme the face itself opens the same slice; the orbs and cards stay outside .dial-disc, so their taps are untouched
+  if (dialMixedTheme()) {
+    const disc = $('.dial-disc', el);
+    if (disc) {
+      const open = e => { if (e) e.stopPropagation(); openDialSlice({ kind: 'cls', key: clsFilter || '' }); };
+      disc.onclick = open;
+      disc.onkeydown = e => { if (e && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(e); } };
+    }
+  }
 }
 
 function bindDialEntries(root) {

@@ -7,7 +7,7 @@
  */
 
 /* ---------------- 1. Gunmetal Amber LED (Reference 161123.jpg) ---------------- */
-html[data-theme="hwgunmetal"] {
+html[data-theme="hwgunmetal"], html[data-theme="hwgunmetalmixed"] {
   --bg: #3A3B3F; --chassis-hi: #484A4F; --chassis-lo: #2E2F33;
   --well: #1D1E22; --well-mid: #25262B;
   --card: #34363A; --card2: #4A4C52; --line: #1E1F23;
@@ -25,7 +25,7 @@ html[data-theme="hwgunmetal"] {
 }
 
 /* ---------------- 2. Carbon Cyan LED ---------------- */
-html[data-theme="hwcarboncyan"] {
+html[data-theme="hwcarboncyan"], html[data-theme="hwcarboncyanmixed"] {
   --bg: #282B30; --chassis-hi: #343840; --chassis-lo: #1E2025;
   --well: #121418; --well-mid: #1A1C21;
   --card: #24272D; --card2: #383D46; --line: #14161A;
@@ -43,7 +43,7 @@ html[data-theme="hwcarboncyan"] {
 }
 
 /* ---------------- 3. Titanium Emerald LED ---------------- */
-html[data-theme="hwtitanium"] {
+html[data-theme="hwtitanium"], html[data-theme="hwtitaniummixed"] {
   --bg: #303734; --chassis-hi: #3D4642; --chassis-lo: #242A27;
   --well: #161B19; --well-mid: #1E2421;
   --card: #2A312E; --card2: #3E4843; --line: #171C1A;
@@ -61,7 +61,7 @@ html[data-theme="hwtitanium"] {
 }
 
 /* ---------------- 4. Obsidian Crimson LED ---------------- */
-html[data-theme="hwobsidian"] {
+html[data-theme="hwobsidian"], html[data-theme="hwobsidianmixed"] {
   --bg: #2E292B; --chassis-hi: #3B3538; --chassis-lo: #221E20;
   --well: #151214; --well-mid: #1D191B;
   --card: #282325; --card2: #3F383B; --line: #161315;
@@ -79,7 +79,7 @@ html[data-theme="hwobsidian"] {
 }
 
 /* ---------------- 5. Bronze Warm Gold LED ---------------- */
-html[data-theme="hwbronze"] {
+html[data-theme="hwbronze"], html[data-theme="hwbronzemixed"] {
   --bg: #3A342E; --chassis-hi: #48413A; --chassis-lo: #2D2823;
   --well: #1C1915; --well-mid: #25211C;
   --card: #332E28; --card2: #4B433B; --line: #1D1A16;
@@ -97,44 +97,44 @@ html[data-theme="hwbronze"] {
 }
 
 /* ================= Shared Hardware Matte + LED Chrome (5 ids only) ================= */
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) {
   --loss-lt: color-mix(in srgb, var(--loss) 62%, #fff 38%);
   --gain-lt: color-mix(in srgb, var(--gain) 62%, #fff 38%);
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) body {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) body {
   background: radial-gradient(circle at 50% 0%, var(--chassis-hi) 0%, var(--bg) 48%, var(--chassis-lo) 100%);
   color: var(--text);
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .topbar {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .topbar {
   background: var(--bg); border-bottom: 1px solid rgba(0, 0, 0, .5);
   box-shadow: 0 1px 0 rgba(255, 255, 255, .08); backdrop-filter: none; -webkit-backdrop-filter: none;
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .drawer,
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .sheet-box {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .drawer,
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .sheet-box {
   background: linear-gradient(180deg, var(--chassis-hi) 0%, var(--chassis-lo) 100%);
   border: 0; box-shadow: var(--shadow); backdrop-filter: none; -webkit-backdrop-filter: none;
 }
 
 /* Machined Hardware Cards + Recessed Wells */
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .card {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .card {
   background: linear-gradient(180deg, var(--chassis-hi) 0%, var(--chassis-lo) 100%);
   border-radius: var(--radius); border: 0; box-shadow: var(--shadow);
   backdrop-filter: none; -webkit-backdrop-filter: none;
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .hero .grid3 div,
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .nw-split > div {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .hero .grid3 div,
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .nw-split > div {
   background: var(--well); border-radius: 14px;
   box-shadow: var(--well-in); border-bottom: 1px solid rgba(0, 0, 0, .52);
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .di-tile {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .di-tile {
   background: linear-gradient(180deg, var(--cap-top) 0%, var(--cap-bot) 100%);
   color: var(--text); border-radius: 16px; border: 0; box-shadow: var(--cap-sh);
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .di-tile em { color: var(--led); }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .di-tile.dn em { color: var(--loss); }
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .di-tile em { color: var(--led); }
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .di-tile.dn em { color: var(--loss); }
 
 /* ================= Big Carved Rotary Dial Knob (161123.jpg CUSTOM button) ================= */
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) body.layout-dial .dial-disc {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) body.layout-dial .dial-disc {
   background: linear-gradient(180deg, var(--cap-top) 0%, var(--cap-bot) 100%);
   color: var(--text); padding: 0; grid-template-columns: minmax(0, 100%); justify-items: center;
   box-shadow:
@@ -143,108 +143,113 @@ html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwt
     0 0 0 12px var(--well),
     0 1px 0 13px rgba(255, 255, 255, .12);
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) body.layout-dial .dial-disc::after {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) body.layout-dial .dial-disc::after {
   content: ""; display: block; position: absolute; left: 50%; bottom: 13%;
   width: 20px; height: 4.5px; border-radius: 999px; transform: translateX(-50%);
   background: var(--led); z-index: 3; pointer-events: none; animation: none;
   box-shadow: 0 0 8px var(--led-glow), 0 0 18px var(--led-halo);
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .dring {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .dring {
   position: absolute; inset: -10px; width: calc(100% + 20px); height: calc(100% + 20px);
   z-index: 2; pointer-events: none; transform: rotate(-90deg); overflow: visible;
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .dring .dring-track {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .dring .dring-track {
   fill: none; stroke: var(--well); stroke-width: 5;
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .dring .dring-arc {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .dring .dring-arc {
   fill: none; stroke: var(--led); stroke-width: 4.5; stroke-linecap: round;
   filter: drop-shadow(0 0 5px var(--led-glow));
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) body.layout-dial .dial-disc .dd-nifty { width: 68%; }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) body.layout-dial .dial-disc .dn-price {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) body.layout-dial .dial-disc .dd-nifty { width: 68%; }
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) body.layout-dial .dial-disc .dn-price {
   color: var(--text); font-size: clamp(18px, 5.4vw, 23px); text-shadow: 0 2px 5px rgba(0, 0, 0, .62);
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) body.layout-dial .dial-disc .dn-lbl {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) body.layout-dial .dial-disc .dn-lbl {
   color: var(--led); font-size: 9px; letter-spacing: 1px;
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) body.layout-dial .dial-disc .dd-chart {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) body.layout-dial .dial-disc .dd-chart {
   color: var(--led); inset: 14% 18% auto 18%; height: 12%; opacity: .78;
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) body.layout-dial .dial-hero.up .dial-disc :is(.dn-chg, .dd-pct, .dd-big) { color: var(--gain-lt); }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) body.layout-dial .dial-hero.down .dial-disc :is(.dn-chg, .dd-pct, .dd-big) { color: var(--loss-lt); }
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) body.layout-dial .dial-hero.up .dial-disc :is(.dn-chg, .dd-pct, .dd-big) { color: var(--gain-lt); }
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) body.layout-dial .dial-hero.down .dial-disc :is(.dn-chg, .dd-pct, .dd-big) { color: var(--loss-lt); }
 
 /* ================= 5 Machined Hardware Orbs with Glowing LED Slits ================= */
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .dial-orb {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .dial-orb {
   position: relative; border-radius: 16px; width: 58px; height: 58px; padding-bottom: 6px;
   background: linear-gradient(180deg, var(--cap-top) 0%, var(--cap-bot) 100%);
   box-shadow: var(--cap-sh), 0 0 0 3px var(--well); color: var(--muted);
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .dial-orb::after {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .dial-orb::after {
   content: ""; position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%);
   width: 14px; height: 3.5px; border-radius: 999px; background: var(--led-off);
   box-shadow: inset 0 1px 1px rgba(0, 0, 0, .55);
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .dial-orb.on,
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .dial-orb:active {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .dial-orb.on,
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .dial-orb:active {
   background: linear-gradient(180deg, var(--well-mid) 0%, var(--cap-bot) 100%);
   box-shadow: var(--nf-in), 0 0 0 3px var(--well); color: #fff; transform: none;
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .dial-orb.on::after {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .dial-orb.on::after {
   background: var(--led); box-shadow: 0 0 7px var(--led-glow), 0 0 14px var(--led-halo);
 }
 
 /* Machined Buttons, Expand & FAB */
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .dd-expand,
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .fab {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .dd-expand,
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .fab {
   background: linear-gradient(180deg, var(--cap-top) 0%, var(--cap-bot) 100%);
   box-shadow: var(--cap-sh), 0 0 0 3px var(--well); color: var(--led); border: 0;
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .sw3d {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .sw3d {
   background: var(--well); box-shadow: var(--well-in); border: 0;
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .sw3d .sw3d-knob {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .sw3d .sw3d-knob {
   background: linear-gradient(180deg, var(--cap-top) 0%, var(--cap-bot) 100%); box-shadow: var(--cap-sh);
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .sw3d.on .sw3d-knob b {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .sw3d.on .sw3d-knob b {
   background: var(--led); box-shadow: 0 0 8px var(--led-glow), 0 0 16px var(--led-halo);
 }
 
 /* Big Dial Detail Sheet */
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .dds-disc {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .dds-disc {
   background: var(--well); box-shadow: var(--well-in);
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .dds-face {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .dds-face {
   inset: 12%; background: linear-gradient(180deg, var(--cap-top) 0%, var(--cap-bot) 100%);
   box-shadow: 0 10px 20px rgba(0, 0, 0, .8), inset 0 1.5px 1.5px rgba(255, 255, 255, .22);
 }
 
 /* ================= Machined Bottom Dock with Active LED Slits ================= */
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .bottom-nav {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .bottom-nav {
   background: var(--well); border: 0; border-radius: 22px; padding: 6px;
   box-shadow: var(--well-in); backdrop-filter: none; -webkit-backdrop-filter: none;
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .bottom-nav button {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .bottom-nav button {
   position: relative; border-radius: 15px; padding-bottom: 9px;
   background: linear-gradient(180deg, var(--cap-top) 0%, var(--cap-bot) 100%);
   box-shadow: 0 4px 8px rgba(0, 0, 0, .70), inset 0 1px 1px rgba(255, 255, 255, .18);
   color: var(--muted);
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .bottom-nav button::after {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .bottom-nav button::after {
   content: ""; position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%);
   width: 14px; height: 3px; border-radius: 999px; background: var(--led-off);
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .bottom-nav button.on {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .bottom-nav button.on {
   background: linear-gradient(180deg, var(--well-mid) 0%, var(--cap-bot) 100%);
   box-shadow: var(--nf-in); color: #fff;
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .bottom-nav button.on::after {
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .bottom-nav button.on::after {
   background: var(--led); box-shadow: 0 0 7px var(--led-glow), 0 0 14px var(--led-halo);
 }
-html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"]) .hero .pstat.warn { color: var(--well); }
+html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwtitanium"], [data-theme="hwobsidian"], [data-theme="hwbronze"], [data-theme="hwgunmetalmixed"], [data-theme="hwcarboncyanmixed"], [data-theme="hwtitaniummixed"], [data-theme="hwobsidianmixed"], [data-theme="hwbronzemixed"]) .hero .pstat.warn { color: var(--well); }
 
 /* Painted previews on the 5 Hardware LED theme picker cards */
 .thp-hwgunmetal .thp-m { background: #3A3B3F; } .thp-hwgunmetal .h { background: #1D1E22; height: 18px; } .thp-hwgunmetal .c { background: #4A4C52; border-radius: 12px; top: 28px; height: 40px; box-shadow: 0 6px 12px rgba(0,0,0,.65); } .thp-hwgunmetal .l1, .thp-hwgunmetal .l2 { background: #FFE600; opacity: .85; border-radius: 6px; } .thp-hwgunmetal .s { background: #FFE600; box-shadow: 0 0 8px rgba(255,230,0,.85); border-radius: 999px; }
+.thp-hwgunmetalmixed .thp-m { background: #3A3B3F; } .thp-hwgunmetalmixed .h { background: #1D1E22; height: 18px; } .thp-hwgunmetalmixed .c { background: #4A4C52; border-radius: 12px; top: 28px; height: 40px; box-shadow: 0 6px 12px rgba(0,0,0,.65); } .thp-hwgunmetalmixed .l1, .thp-hwgunmetalmixed .l2 { background: #FFE600; opacity: .85; border-radius: 6px; } .thp-hwgunmetalmixed .s { background: #FFE600; box-shadow: 0 0 8px rgba(255,230,0,.85); border-radius: 999px; }
 .thp-hwcarboncyan .thp-m { background: #282B30; } .thp-hwcarboncyan .h { background: #121418; height: 18px; } .thp-hwcarboncyan .c { background: #383D46; border-radius: 12px; top: 28px; height: 40px; box-shadow: 0 6px 12px rgba(0,0,0,.7); } .thp-hwcarboncyan .l1, .thp-hwcarboncyan .l2 { background: #00E5FF; opacity: .85; border-radius: 6px; } .thp-hwcarboncyan .s { background: #00E5FF; box-shadow: 0 0 8px rgba(0,229,255,.85); border-radius: 999px; }
+.thp-hwcarboncyanmixed .thp-m { background: #282B30; } .thp-hwcarboncyanmixed .h { background: #121418; height: 18px; } .thp-hwcarboncyanmixed .c { background: #383D46; border-radius: 12px; top: 28px; height: 40px; box-shadow: 0 6px 12px rgba(0,0,0,.7); } .thp-hwcarboncyanmixed .l1, .thp-hwcarboncyanmixed .l2 { background: #00E5FF; opacity: .85; border-radius: 6px; } .thp-hwcarboncyanmixed .s { background: #00E5FF; box-shadow: 0 0 8px rgba(0,229,255,.85); border-radius: 999px; }
 .thp-hwtitanium .thp-m { background: #303734; } .thp-hwtitanium .h { background: #161B19; height: 18px; } .thp-hwtitanium .c { background: #3E4843; border-radius: 12px; top: 28px; height: 40px; box-shadow: 0 6px 12px rgba(0,0,0,.65); } .thp-hwtitanium .l1, .thp-hwtitanium .l2 { background: #2BFF88; opacity: .85; border-radius: 6px; } .thp-hwtitanium .s { background: #2BFF88; box-shadow: 0 0 8px rgba(43,255,136,.85); border-radius: 999px; }
+.thp-hwtitaniummixed .thp-m { background: #303734; } .thp-hwtitaniummixed .h { background: #161B19; height: 18px; } .thp-hwtitaniummixed .c { background: #3E4843; border-radius: 12px; top: 28px; height: 40px; box-shadow: 0 6px 12px rgba(0,0,0,.65); } .thp-hwtitaniummixed .l1, .thp-hwtitaniummixed .l2 { background: #2BFF88; opacity: .85; border-radius: 6px; } .thp-hwtitaniummixed .s { background: #2BFF88; box-shadow: 0 0 8px rgba(43,255,136,.85); border-radius: 999px; }
 .thp-hwobsidian .thp-m { background: #2E292B; } .thp-hwobsidian .h { background: #151214; height: 18px; } .thp-hwobsidian .c { background: #3F383B; border-radius: 12px; top: 28px; height: 40px; box-shadow: 0 6px 12px rgba(0,0,0,.68); } .thp-hwobsidian .l1, .thp-hwobsidian .l2 { background: #FF3B5C; opacity: .85; border-radius: 6px; } .thp-hwobsidian .s { background: #FF3B5C; box-shadow: 0 0 8px rgba(255,59,92,.85); border-radius: 999px; }
+.thp-hwobsidianmixed .thp-m { background: #2E292B; } .thp-hwobsidianmixed .h { background: #151214; height: 18px; } .thp-hwobsidianmixed .c { background: #3F383B; border-radius: 12px; top: 28px; height: 40px; box-shadow: 0 6px 12px rgba(0,0,0,.68); } .thp-hwobsidianmixed .l1, .thp-hwobsidianmixed .l2 { background: #FF3B5C; opacity: .85; border-radius: 6px; } .thp-hwobsidianmixed .s { background: #FF3B5C; box-shadow: 0 0 8px rgba(255,59,92,.85); border-radius: 999px; }
 .thp-hwbronze .thp-m { background: #3A342E; } .thp-hwbronze .h { background: #1C1915; height: 18px; } .thp-hwbronze .c { background: #4B433B; border-radius: 12px; top: 28px; height: 40px; box-shadow: 0 6px 12px rgba(0,0,0,.65); } .thp-hwbronze .l1, .thp-hwbronze .l2 { background: #FFB830; opacity: .85; border-radius: 6px; } .thp-hwbronze .s { background: #FFB830; box-shadow: 0 0 8px rgba(255,184,48,.85); border-radius: 999px; }
+.thp-hwbronzemixed .thp-m { background: #3A342E; } .thp-hwbronzemixed .h { background: #1C1915; height: 18px; } .thp-hwbronzemixed .c { background: #4B433B; border-radius: 12px; top: 28px; height: 40px; box-shadow: 0 6px 12px rgba(0,0,0,.65); } .thp-hwbronzemixed .l1, .thp-hwbronzemixed .l2 { background: #FFB830; opacity: .85; border-radius: 6px; } .thp-hwbronzemixed .s { background: #FFB830; box-shadow: 0 0 8px rgba(255,184,48,.85); border-radius: 999px; }

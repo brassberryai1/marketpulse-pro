@@ -42,6 +42,12 @@ var THEME_KITS = [['auto', 'Default', 'Classic look, light or dark with your pho
   ['hwtitanium', 'Titanium Emerald LED', 'Hardware matte: titanium chassis, machined caps, emerald LED slits'],
   ['hwobsidian', 'Obsidian Crimson LED', 'Hardware matte: obsidian chassis, carved sockets, crimson LED slits'],
   ['hwbronze', 'Bronze Warm Gold LED', 'Hardware matte: bronze chassis, warm machined caps, gold LED slits'],
+  // 6.55: the five Mixed variants: same chassis and colours, no corner button, the dial face is the door
+  ['hwgunmetalmixed', 'Gunmetal Amber LED Mixed', 'Hardware matte: anodized gunmetal chassis, carved wells, amber LED slits, dial face opens the big dial'],
+  ['hwcarboncyanmixed', 'Carbon Cyan LED Mixed', 'Hardware matte: carbon chassis, deep recessed wells, cyan LED slits, dial face opens the big dial'],
+  ['hwtitaniummixed', 'Titanium Emerald LED Mixed', 'Hardware matte: titanium chassis, machined caps, emerald LED slits, dial face opens the big dial'],
+  ['hwobsidianmixed', 'Obsidian Crimson LED Mixed', 'Hardware matte: obsidian chassis, carved sockets, crimson LED slits, dial face opens the big dial'],
+  ['hwbronzemixed', 'Bronze Warm Gold LED Mixed', 'Hardware matte: bronze chassis, warm machined caps, gold LED slits, dial face opens the big dial'],
   // 6.48: the seven sculpted 3D dials from his own sheet, and the two reverse-colour variants of them
   ['embersolar', 'Ember Solar Dial', 'Sculpted 3D dial: matte charcoal base, raised plates, gold-to-red carved arc'],
   ['kyotomatcha', 'Kyoto Matcha & Lacquer', 'Sculpted 3D dial: deep matcha base, sage-to-lacquer arc, cream ink'],
@@ -63,7 +69,7 @@ function themesPickerHtml() {
   const listed = THEME_KITS.filter(k => { return THEME_HIDDEN.indexOf(k[0]) < 0 || k[0] === cur; });
   const nw = listed.filter(k => { return NEW_THEMES.indexOf(k[0]) >= 0; });
   const old = listed.filter(k => { return NEW_THEMES.indexOf(k[0]) < 0; });
-  return blockHtml('newthemes', '✨ New themes', grid(nw), nw.length + ' themes: 5 Hardware LED + 7 Sculpted 3D Dial (pure matte 3D, zero glass)') + blockHtml('oldthemes', 'Older themes', grid(old), old.length + ' themes, Default first');
+  return blockHtml('newthemes', '✨ New themes', grid(nw), (function(){ const hwN = nw.filter(k => { return /^hw/.test(k[0]) && !/mixed$/.test(k[0]); }).length; const mixN = nw.filter(k => { return /mixed$/.test(k[0]); }).length; return nw.length + ' themes: ' + hwN + ' Hardware LED + ' + mixN + ' Hardware Mixed + ' + (nw.length - hwN - mixN) + ' Sculpted 3D Dial (pure matte 3D, zero glass)'; })()) + blockHtml('oldthemes', 'Older themes', grid(old), old.length + ' themes, Default first');
 }
 function themeSummary() {
   const T = window.ThemeOpts;

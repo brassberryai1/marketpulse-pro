@@ -1,11 +1,18 @@
 {
-  "version": "6.54",
+  "version": "6.55",
   "notes": [
+    "6.55 adds five Mixed hardware LED themes: Gunmetal Amber LED Mixed, Carbon Cyan LED Mixed, Titanium Emerald LED Mixed, Obsidian Crimson LED Mixed and Bronze Warm Gold LED Mixed. Each is its parent theme with the same chassis, carving, arc and colours, minus the small corner button: the dial face itself opens the big dial sheet, and every other theme keeps its button.",
     "6.54 lists the five Hardware Matte LED themes in the theme picker: the New group now shows all twelve cards its caption names, and Gunmetal Amber LED, Carbon Cyan LED, Titanium Emerald LED, Obsidian Crimson LED and Bronze Warm Gold LED can be selected again.",
-    "6.53 fixes Reports under the Viewing filter: the Top gainers card now names the scope (mutual fund gainers when funds are selected, and one \"nothing to rank here\" card with a Show all assets button for FDs, SGBs and Bonds instead of a stocks message), and the status line counts stocks, funds and folders from the rows in view, with the count noun following the view (1 FD, 2 FDs, 1 bond, 1 SGB) and singular/plural wording throughout.",
-    "6.52 speeds up price refresh and fixes Reports under Mutual funds filter: tighter 14s/10s timeouts, higher safe concurrency, instant Upstox render, no 0/N stuck progress bar or retry storm on unpriced symbols, parallel MF SIP/NAV fetches, and Mutual Fund Top Gainers / Losers & Biggest Holdings in Reports."
+    "6.53 fixes Reports under the Viewing filter: the Top gainers card now names the scope (mutual fund gainers when funds are selected, and one \"nothing to rank here\" card with a Show all assets button for FDs, SGBs and Bonds instead of a stocks message), and the status line counts stocks, funds and folders from the rows in view, with the count noun following the view (1 FD, 2 FDs, 1 bond, 1 SGB) and singular/plural wording throughout."
   ],
   "history": [
+    {
+      "version": "6.55",
+      "date": "2026-12-11",
+      "notes": [
+        "6.55 adds five Mixed hardware LED themes: Gunmetal Amber LED Mixed, Carbon Cyan LED Mixed, Titanium Emerald LED Mixed, Obsidian Crimson LED Mixed and Bronze Warm Gold LED Mixed. Each is its parent theme with the same chassis, carving, arc and colours, minus the small corner button: the dial face itself opens the big dial sheet, and every other theme keeps its button."
+      ]
+    },
     {
       "version": "6.54",
       "date": "2026-12-11",

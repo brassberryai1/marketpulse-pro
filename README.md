@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.102
+# MarketPulse Pro (web app) v6.103
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.103
+
+6.103 answers the holdings question with one tap. He asked which companies in the app are not his, and the list lives on his device, where nothing outside it can read it. The Data check screen now has a Copy the list button: it puts every stored row on the clipboard as plain text - name, symbol, type, ISIN, quantity, price, value and where the row came from - so he can paste it in the chat and the mismatch is settled by name. A blank prints as blank, never as zero, and copying changes nothing on the device.
 
 ## New in 6.102
 

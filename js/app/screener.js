@@ -1424,10 +1424,33 @@ function dcList(list, extra) {
     return '<div class="scr-row"><span class="scr-sym">' + esc(r.symbol || r.name) + '</span><span class="scr-nm">' + esc(r.name) + '</span><span class="small">' + esc(extra(r)) + '</span></div>';
   }).join('');
 }
+// 6.103: he asked which companies in the app are not his. The list lives on his device and cannot be read from
+// outside it, so this screen hands it over as plain text - every row with its ISIN, its quantity and where it came
+// from. Nothing is changed, and a blank prints as blank so a missing figure can never look like a zero.
+function dcCopyText(rep) {
+  var L = [];
+  L.push('MarketPulse Pro holdings list');
+  L.push(rep.n + ' rows stored on this device, ' + C.fmtNum(rep.shares, 0) + ' shares');
+  L.push('');
+  (rep.rows || []).forEach(function (r, i) {
+    var bits = [r.name || 'Unnamed entry'];
+    if (r.symbol) bits.push(r.symbol);
+    if (r.type) bits.push(r.type);
+    bits.push(r.isin ? r.isin : 'ISIN blank');
+    bits.push(dcBlank(r.qty) ? 'quantity blank' : C.fmtNum(r.qty, 0) + ' shares');
+    bits.push(r.price === null ? 'no price' : 'price ' + C.fmtINR(r.price));
+    bits.push(r.value === null ? 'value blank' : 'value ' + C.fmtINR(r.value));
+    bits.push('source ' + (r.source || 'not recorded'));
+    L.push((i + 1) + '. ' + bits.join(' \u00b7 '));
+  });
+  L.push('');
+  L.push('Copying this list changed nothing on the device.');
+  return L.join('\n');
+}
 function dcDraw(main) {
   var master = dcMaster();
   var rep = dcReport((S && S.holdings) || [], master, CACHE && CACHE.quotes);
-  var x = '<div class="card scr-head"><div class="row between"><div><b>' + bi('Data check', 'डेटा जाँच') + '</b><div class="hint">' + bi('What is stored on this device, what is missing, by name. Nothing on this screen changes anything.', 'इस डिवाइस पर क्या सहेजा है, क्या नहीं मिला, नाम के साथ। यह स्क्रीन कुछ बदलती नहीं।') + '</div></div><button type="button" class="btn" id="dcAgain">' + bi('Check again', 'फिर जाँचें') + '</button></div></div>';
+  var x = '<div class="card scr-head"><div class="row between"><div><b>' + bi('Data check', 'डेटा जाँच') + '</b><div class="hint">' + bi('What is stored on this device, what is missing, by name. Nothing on this screen changes anything.', 'इस डिवाइस पर क्या सहेजा है, क्या नहीं मिला, नाम के साथ। यह स्क्रीन कुछ बदलती नहीं।') + '</div></div><div class="row gap"><button type="button" class="btn sm ghost" id="dcCopy">' + bi('Copy the list', 'सूची कॉपी करें') + '</button><button type="button" class="btn" id="dcAgain">' + bi('Check again', 'फिर जाँचें') + '</button></div></div></div>';
 
   // totals first, with the blanks named rather than filled in
   var stocksAll = rep.rows.filter(function (r) { return r.type === 'stock'; });
@@ -1505,6 +1528,17 @@ function dcDraw(main) {
   main.innerHTML = x;
   var b = document.getElementById('dcAgain');
   if (b) b.onclick = function () { renderDataCheck(); };
+  var cp = document.getElementById('dcCopy');
+  if (cp) cp.onclick = function () {
+    var t = dcCopyText(rep);
+    var done = function () { toast(bi('The list is on your clipboard. Paste it in the chat.', 'सूची क्लिपबोर्ड पर है। चैट में पेस्ट कर दीजिए।')); };
+    var fallback = function () {
+      var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) { }
+      ta.remove(); done();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
+  };
 }
 function renderDataCheck(main) {
   main = main || document.getElementById('main');

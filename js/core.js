@@ -583,6 +583,29 @@
     const m = pnum(h && h.maturityAmount);
     return m > 0 ? m : Math.round(f.maturity || pnum(h && h.principal) || 0);
   }
+  // 6.81: the same FD must not go in twice. A deposit advice is identified by its own deposit number; a receipt that
+  // prints none is identified by the company, the principal and the deposit date together. Nothing is merged or
+  // overwritten here - the caller shows him the FD that is already there and lets him decide.
+  function fdKey(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function fdDuplicateIn(list, h) {
+    if (!h || h.type !== 'fd') return null;
+    const no = fdKey(h.fdNo);
+    const others = (list || []).filter(x => { return x && x.type === 'fd' && x.id !== h.id; });
+    if (no) {
+      const same = others.filter(x => { return fdKey(x.fdNo) === no; });
+      if (same.length) return same[0];
+      return null;
+    }
+    // no deposit number on the new one: company + principal + deposit date
+    const bank = fdKey(h.bank);
+    const prin = Math.round((+h.principal || 0) * 100);
+    const date = String(h.startDate || '');
+    if (!bank || !(prin > 0) || !date) return null;
+    const same = others.filter(x => {
+      return fdKey(x.bank) === bank && Math.round((+x.principal || 0) * 100) === prin && String(x.startDate || '') === date;
+    });
+    return same.length ? same[0] : null;
+  }
   function fdMaturedUncredited(h) {
     if (!h || h.type !== 'fd' || fdInactive(h)) return false;
     return !!fdValue(h).matured;
@@ -2757,7 +2780,7 @@
     cleanSymbol: cleanSymbol, cleanCoName: cleanCoName, guessType: guessType, FIELD_ALIASES: FIELD_ALIASES,
     isSgb: isSgb, isBond: isBond, isDebt: isDebt, debtRedeemed: debtRedeemed, holdingInactive: holdingInactive, soldOut: soldOut, avgCost: avgCost, buyMore: buyMore, sellUnits: sellUnits, fdCloseEarly: fdCloseEarly,
     normIsinSym: normIsinSym, isinWhyText: isinWhyText,
-    fyOf: fyOf, fyLabel: fyLabel, realizedLedger: realizedLedger, realizedThisFy: realizedThisFy, fdMaturityValueOf: fdMaturityValueOf,
+    fyOf: fyOf, fyLabel: fyLabel, realizedLedger: realizedLedger, realizedThisFy: realizedThisFy, fdMaturityValueOf: fdMaturityValueOf, fdDuplicateIn: fdDuplicateIn,
     fdMaturedUncredited: fdMaturedUncredited, fdPendingCredit: fdPendingCredit, fdMature: fdMature, debtRedeem: debtRedeem, debtCost: debtCost, coverOk: coverOk, coverShort: coverShort, debtKind: debtKind, sgbSeriesInfo: sgbSeriesInfo, sgbInterest: sgbInterest, sgbMaturityDate: sgbMaturityDate, bondCoupon: bondCoupon, sgbMetrics: sgbMetrics, bondMetrics: bondMetrics, toDebt: toDebt, undoDebt: undoDebt, reclassifyDebt: reclassifyDebt, hasDebt: hasDebt, couponText: couponText, SGB_RATE: SGB_RATE, SGB_NAME: SGB_NAME, BOND_FREQ: BOND_FREQ,
     uid: uid, viewClass: viewClass, emptyState: emptyState, validateBackup: validateBackup, migrate: migrate, STATE_VERSION: STATE_VERSION, suggestOrganise: suggestOrganise, orgBase: orgBase, brokerCanon: brokerCanon, sameSource: sameSource,
     detectSource: detectSource, brokerLabels: brokerLabels, setCustomBrokers: setCustomBrokers, brokerKind: brokerKind, sheetMeta: sheetMeta, textMeta: textMeta, parseHoldingReport: parseHoldingReport, parseClientHoldingReport: parseClientHoldingReport, pickByPrice: pickByPrice, looksLikeClientHoldingReport: looksLikeClientHoldingReport, parseDematStatement: parseDematStatement, looksLikeHoldingStatement: looksLikeHoldingStatement, isinCheck: isinCheck, cleanSecName: cleanSecName, personNameGuess: personNameGuess, folderKindGuess: folderKindGuess, folderBrokerGuess: folderBrokerGuess,

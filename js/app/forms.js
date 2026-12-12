@@ -338,6 +338,21 @@ function openForm(type, h, fopts) {
           mergedInto = ex;
         }
       }
+      // 6.81: a receipt scanned twice must not become two FDs. The deposit number identifies it; a receipt with no
+      // number is identified by company + principal + deposit date. Nothing is merged or overwritten - he is shown the
+      // FD that is already there, because a duplicate he never notices is worse than a missing one.
+      if (type === 'fd' && isNew && !h.renewedFrom) {
+        const dup = C.fdDuplicateIn(S.holdings, h);
+        if (dup) {
+          while (sheetStack.length) closeTop();
+          const what = [dup.bank || 'FD', dup.fdNo ? '#' + dup.fdNo : '', (+dup.principal > 0 ? C.fmtINR(dup.principal, 0) : ''), dup.startDate ? C.fmtDate(dup.startDate) : ''].filter(Boolean).join(' · ');
+          picker(bi('This FD is already in the app: ' + what + '. Nothing was added.', 'यह FD ऐप में पहले से है: ' + what + '। कुछ नहीं जोड़ा गया।'),
+            [{ label: bi('Open the existing FD', 'मौजूदा FD खोलें'), value: true }, { label: bi('Close', 'बंद करें'), value: false }],
+            v => { if (v) openHolding(dup.id); });
+          render(true);
+          return;
+        }
+      }
       const i = S.holdings.findIndex(x => { return x.id === h.id; });
       if (i >= 0) S.holdings[i] = h; else if (!mergedInto) S.holdings.push(h);
       save();

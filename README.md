@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.80
+# MarketPulse Pro (web app) v6.81
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.81
+
+6.81 stops the same FD going in twice. He asked what happens if he scans one receipt twice, and the honest answer was that nothing stopped it: a second scan made a second card and every FD total counted both - the FDs screen, the portfolio breakdown, net worth and the interest at maturity - with nothing on screen to say so. An FD is now identified by its own deposit number, and a receipt that prints none by the company, the principal and the deposit date together. A match adds nothing, merges nothing and overwrites nothing: it says the FD is already in the app, naming it, and offers to open the one that is there. A renewal is exempt, because a renewal is a new FD on purpose.
 
 ## New in 6.80
 

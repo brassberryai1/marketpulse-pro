@@ -8,7 +8,7 @@
   'use strict';
   const DAYMS = 86400000;
   const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, sept: 8, oct: 9, nov: 10, dec: 11 };
-  const DATE_RE = /(\d{1,2})[\/\-. ](\d{1,2}|jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*[\/\-., ]+(\d{4}|\d{2})\b|\b(\d{4})-(\d{2})-(\d{2})\b/ig;
+  const DATE_RE = /(\d{1,2})(?:[\/\-.]| (?=[a-z]{3}))(\d{1,2}|jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*(?:[\/\-.]| (?=\d{4}\b))(\d{4}|\d{2})\b|\b(\d{4})-(\d{2})-(\d{2})\b/ig;
   function mkDate(d, m, y) {
     y = +y; if (y < 100) y += 2000;
     let mm = isNaN(+m) ? MONTHS[String(m).toLowerCase().slice(0, 4)] : (+m - 1);
@@ -173,6 +173,8 @@
     // label column read apart from the values (Union Bank 'FIXED DEPOSIT DETAILS'): first ': NAME ... Mobile No' line
     if (!m) { const c = /^[ \t]*[:;][ \t]*([A-Z][A-Z .]{3,45}?)[ \t]+(?:mobile|nominee|customer|cif|branch)\b/im.exec(s); if (c) m = [c[0], '', c[1]]; }
     if (!m) return '';
+    // 6.79: OCR turns the label's colon into a letter ("Name of Depositor t MS …"); a one-character first token is that
+    if (/^[A-Za-z]\s+/.test(m[2])) m[2] = m[2].replace(/^[A-Za-z]\s+/, '');
     const n = m[2].replace(/\s+\d\s*\).*$/, '').replace(/\s{2,}.*$/, '').replace(/\b(mode|cif|scheme|mobile|address|nominee|branch|joint|relation|pan|date|dob|age|customer|id|no)\b.*$/i, '').replace(/!/g, 'I').trim();
     return n.split(' ').length >= 2 || n.length >= 4 ? n : '';
   }
@@ -181,14 +183,46 @@
     const s = String(raw || '').replace(/\r/g, '').replace(/[ \t]+/g, ' ');
     let flat = s.replace(/\n/g, ' ');
     const r = { raw: s };
-    for (let i = 0; i < BANKS.length; i++) { const b = BANKS[i]; const re = new RegExp(`\\b${b.replace(/[.*+?^${}()|[\]\\&]/g, c => { return c === '&' ? '(?:&|and)' : `\\${c}`; })}\\b`, 'i'); if (re.test(flat)) { r.bank = b === 'SBI' ? 'State Bank of India' : (b === 'PNB' ? 'Punjab National Bank' : b); break; } }
-    if (!r.bank) { const AL = [[/\bunion\s*bank\b|\bubin0?\d|\bvyom\b|\bdric[\s-]*dep/i, 'Union Bank of India'], [/\bsbin0?\d|\bstate\s*bank\b/i, 'State Bank of India'], [/\bbarb0?\d|\bbob\b/i, 'Bank of Baroda'], [/\bhdfc0?\d/i, 'HDFC Bank'], [/\bicic0?\d/i, 'ICICI Bank'], [/\bpunb0?\d/i, 'Punjab National Bank'], [/\bcnrb0?\d/i, 'Canara Bank'], [/\bkkbk0?\d/i, 'Kotak Mahindra Bank'], [/\butib0?\d/i, 'Axis Bank']];
-      for (let ai = 0; ai < AL.length; ai++) if (AL[ai][0].test(flat)) { r.bank = AL[ai][1]; break; }
-      if (!r.bank) { const gb = flat.match(/\b([A-Z][A-Za-z]{2,20}(?:\s+[A-Z][A-Za-z]{1,20}){0,2}\s+Bank(?:\s+of\s+[A-Z][a-z]+)?)\b/); if (gb && !/^(the|your|our|nominee|branch)\b/i.test(gb[1])) r.bank = gb[1]; } }
+    // 6.79: the issuer is the letterhead or the field that names the deposit company. It is NEVER read from a
+    // Bank/Branch, Bank A/c, IFSC, MICR or branch field: a deposit advice names the bank the money moves through, and
+    // taking that as the institution puts a wrong asset on the books. When the two cannot be told apart the field is
+    // left blank, with a reason, instead of guessing.
+    const BANK_FIELD = /(bank\s*\/?\s*(branch|name)|^\W*branch\b|bank\s*a\/?c|a\/c\s*(no|number)|ifsc|micr|neft|rtgs|payable\s*at|collection\s*branch|home\s*branch|servicing\s*branch)/i;
+    const hadBankField = s.split('\n').some(l => BANK_FIELD.test(l));
+    // blank the value part of every bank field, keeping every position and line break where it was
+    const noBank = s.split('\n').map(l => BANK_FIELD.test(l) ? l.replace(/([:(\-|]).*$/, (m, c) => { return c + blank(m.slice(1)); }) : l).join('\n');
+    const flatNoBank = noBank.replace(/\n/g, ' ');
+    const cands = [];
+    BANKS.forEach(b => {
+      const re = new RegExp(`\\b${b.replace(/[.*+?^${}()|[\]\\&]/g, c => { return c === '&' ? '(?:&|and)' : `\\${c}`; })}\\b`, 'i');
+      const m = re.exec(flatNoBank);
+      if (m) cands.push({ name: b === 'SBI' ? 'State Bank of India' : (b === 'PNB' ? 'Punjab National Bank' : b), i: m.index, raw: b });
+    });
+    // a name in the letterhead (the first few lines) is the issuer, whatever else the page mentions
+    const headEnd = noBank.split('\n').slice(0, 6).join('\n').length;
+    const inHead = cands.filter(c => { return c.i <= headEnd; }).sort((a, b) => { return a.i - b.i; });
+    const earliest = cands.slice().sort((a, b) => { return a.i - b.i; });
+    if (inHead.length) r.bank = inHead[0].name;
+    else if (earliest.length) r.bank = earliest[0].name;
+    if (!r.bank) {
+      // the same inferences as before, but on the text with every bank field blanked: an IFSC or a branch name can
+      // only identify the issuer when it is printed outside the field that belongs to the customer's own bank
+      const AL = [[/\bunion\s*bank\b|\bubin0?\d|\bvyom\b|\bdric[\s-]*dep/i, 'Union Bank of India'], [/\bsbin0?\d|\bstate\s*bank\b/i, 'State Bank of India'], [/\bbarb0?\d|\bbob\b/i, 'Bank of Baroda'], [/\bhdfc0?\d/i, 'HDFC Bank'], [/\bicic0?\d/i, 'ICICI Bank'], [/\bpunb0?\d/i, 'Punjab National Bank'], [/\bcnrb0?\d/i, 'Canara Bank'], [/\bkkbk0?\d/i, 'Kotak Mahindra Bank'], [/\butib0?\d/i, 'Axis Bank']];
+      for (let ai = 0; ai < AL.length; ai++) if (AL[ai][0].test(flatNoBank)) { r.bank = AL[ai][1]; break; }
+      if (!r.bank) {
+        // per line, so a name cannot be stitched together across two unrelated lines once the bank fields are blanked
+        const lines = noBank.split('\n');
+        for (let li = 0; li < lines.length && !r.bank; li++) {
+          const gb = lines[li].match(/\b([A-Z][A-Za-z]{2,20}(?:\s+[A-Z][A-Za-z]{1,20}){0,2}\s+Bank(?:\s+of\s+[A-Z][a-z]+)?)\b/);
+          if (gb && !/^(the|your|our|nominee|branch|deposit|advice)\b/i.test(gb[1])) r.bank = gb[1];
+        }
+      }
+    }
+    if (!r.bank && hadBankField) r.bankWhy = 'bankFieldOnly';
     r.maturityAmount = findAmount(s, MAT_LABEL);
     // table read column by column (labels first, values later): the only amount written with INR / Rs / ₹
     // 2.19.16: OCR slips around the currency ('1NR', 'INR1085320.00', '1085320,00')
-    const fx = flat.replace(/\b[1lI|]NR\b/g, 'INR').replace(/\b(INR|Rs\.?|₹)\s*(?=\d)/gi, '$1 ').replace(/(INR |Rs\.? |₹ )(\d{4,}),(\d{2})(?!\d)/gi, '$1$2.$3');
+    const fx = flat.replace(/\b[1lI|]NR\b/g, 'INR').replace(/\b(INR|Rs|₹)\s*[,.]\s*(?=\d)/gi, '$1 ').replace(/\b(INR|Rs\.?|₹)\s*(?=\d)/gi, '$1 ').replace(/(INR |Rs\.? |₹ )(\d{4,}),(\d{2})(?!\d)/gi, '$1$2.$3');
     if (!(r.maturityAmount > 0) && (MAT_LABEL.test(flat) || (/fixed\s*deposit\s*details|maturity|dric[\s-]*dep|reinvest/i.test(flat) && !PRIN_LABEL.test(flat)))) {
       flat = fx;
       const cur = amountsIn(maskNonAmounts(flat)).filter(a => { return a.cur; });
@@ -204,6 +238,13 @@
     const noMat = s.replace(new RegExp(MAT_LABEL.source + '[^\\n\\d]{0,25}(rs\\.?|inr|₹)?\\s*[\\d,]+(\\.\\d+)?', 'ig'), m => { return blank(m); })
       .replace(/interest\s*(amount|amt|earned|payable)?\s*[:\-|]?\s*(rs\.?|inr|₹)?\s*[\d,]+(\.\d+)?/ig, m => { return blank(m); });
     r.principal = findAmount(noMat, PRIN_LABEL);
+    // 6.79: a deposit advice also states the amount in its covering sentence ("your Deposit No. X for Rs 93514.00");
+    // on a photographed receipt that line often survives when the table cell does not
+    if (!(r.principal > 0)) {
+      const fa = fx.match(/(?:deposit\s*(?:no|number|slip)|fdr?\s*(?:no|number))[\s\S]{0,80}?\bfor\s*(?:rs\.?|inr|₹)\s*([\d,]+(?:\.\d{1,2})?)/i);
+      const fv = fa ? plausible(fa[1], 'rs') : NaN;
+      if (isFinite(fv) && !(r.maturityAmount > 0 && fv === r.maturityAmount)) r.principal = fv;
+    }
     if (r.principal > 0 && r.maturityAmount > 0 && r.principal === r.maturityAmount) r.principal = NaN;
     const rm = flat.match(/(rate\s*of\s*interest|interest\s*rate|\broi\b|int\.?\s*rate|\brate)\s*(\(\s*%?\s*p\.?\s*a\.?\s*\))?\s*(%|p\.?a\.?)?\s*[:\-|]?\s*(\d{1,2}(?:\.\d{1,3})?)\s*%?/i);
     if (rm && +rm[4] > 0 && +rm[4] < 20) r.rate = +rm[4];
@@ -215,10 +256,22 @@
     const ds = allDates(flat).map(x => { return x.d; }).filter(d => { return !letter[+d]; }).sort((a, b) => { return a - b; });
     if (!r.startDate && ds.length >= 2) r.startDate = ds[0];
     if (!r.maturityDate && ds.length >= 2) r.maturityDate = ds[ds.length - 1];
+    // 6.79: a photo of a table gives the label row and the value row apart, so a label can end up paired with the wrong
+    // number. When the page carries exactly two dates and both labels are printed, the earlier one is the deposit date
+    // and the later one the maturity date - true on every deposit advice - so that pairing wins.
+    if (ds.length === 2 && /date\s*of\s*(deposit|issue|opening|investment)|deposit\s*date/i.test(flat) && /maturity\s*date|date\s*of\s*maturity/i.test(flat)) { r.startDate = ds[0]; r.maturityDate = ds[1]; }
     if (r.startDate && r.maturityDate && r.maturityDate <= r.startDate) { if (ds.length >= 2) { r.startDate = ds[0]; r.maturityDate = ds[ds.length - 1]; } }
-    const tm = flat.match(/(?:period|tenure|term)\s*[:\-|]?\s*(?:(\d{1,3})\s*(?:years?|yrs?|y)\b)?\s*(?:(\d{1,3})\s*(?:months?|mths?|m)\b)?\s*(?:(\d{1,4})\s*(?:days?|d)\b)?/i);
+    // 6.79: "Tenure (Months) 12" - the unit sits in brackets and the value may be on the line below it
+    const tmb = flat.match(/(?:period|tenure|term)\s*\(\s*(years?|yrs?|months?|mths?|days?)\s*\)\s*[:\-|]?\s*(\d{1,4})\b/i);
+    const tm = tmb
+      ? [tmb[0], /^y/i.test(tmb[1]) ? tmb[2] : '', /^m/i.test(tmb[1]) ? tmb[2] : '', /^d/i.test(tmb[1]) ? tmb[2] : '']
+      : flat.match(/(?:period|tenure|term)\s*[:\-|]?\s*(?:(\d{1,3})\s*(?:years?|yrs?|y)\b)?\s*(?:(\d{1,3})\s*(?:months?|mths?|m)\b)?\s*(?:(\d{1,4})\s*(?:days?|d)\b)?/i);
     if (tm && (tm[1] || tm[2] || tm[3])) { r.tenureMonths = (+tm[1] || 0) * 12 + (+tm[2] || 0); r.tenureDays = +tm[3] || 0; }
-    const fm = flat.match(/(fdr?|deposit|term\s*deposit|account|a\/c|receipt|certificate|td)\s*(no|number|num|#)\.?\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-\/]{4,24})/i);
+    // 6.79: the deposit's own number wins; the account number is only used when the page prints no deposit number, and
+    // never when it is masked (00XXXXXXXXXX4085 is the bank account the money moves through, not this deposit)
+    const fmOwn = flat.match(/(fdr?|deposit|term\s*deposit|receipt|certificate|td)\s*(no|number|num|#)\.?\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-\/]{4,24})/i);
+    const fmAcct = flat.match(/(fdr?|deposit|term\s*deposit|account|a\/c|receipt|certificate|td)\s*(no|number|num|#)\.?\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-\/]{4,24})/i);
+    const fm = fmOwn || (fmAcct && !/X{2,}/i.test(fmAcct[3]) ? fmAcct : null);
     if (fm) r.fdNo = fm[3];
     if (/monthly\s*(compound|interest\s*compound)/i.test(flat)) r.compounding = 'monthly';
     else if (/half[\s-]*yearly/i.test(flat)) r.compounding = 'half-yearly';

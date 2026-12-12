@@ -276,7 +276,10 @@ function bindFdScan(body, h, st) {
     fdFileToText(file, msg => { out.textContent = `⏳ ${msg}`; }).then(text => {
       const r = parseFdText(text);
       const got = [];
+      let bankMissing = false;
       if (r.bank) { setV('f_bank', r.bank); got.push('bank'); }
+      // 6.79: a page that names a bank only in its Bank/Branch field gets no institution - say so instead of guessing
+      else if (r.bankWhy === 'bankFieldOnly') { bankMissing = true; }
       if (r.principal) { setV('f_p', r.principal); got.push((r.principalDerived ? 'principal (calculated, edit if different) ' : 'principal ') + C.fmtINR(r.principal, 0)); }
       if (r.rate) { setV('f_rate', r.rate); got.push(r.rate + '%'); }
       if (r.startDate) { setV('f_start', isoDay(r.startDate)); got.push(`start ${fmtLocal(r.startDate)}`); }
@@ -295,6 +298,7 @@ function bindFdScan(body, h, st) {
       if (nb && !nb.value) { const extra = [r.renewal ? 'Renewal' : '', r.firstValueDate ? `first deposit ${isoDay(r.firstValueDate)}` : '', r.cif ? `CIF ${r.cif}` : '', r.payoutAccount ? `proceeds to a/c ${r.payoutAccount}` : ''].filter(Boolean).join(' · '); if (extra) setV('f_notes', extra); }
       out.innerHTML = got.length ? `✅ Found: ${esc(got.join(' · '))}. <b>Please check the fields before saving.</b>` :
         '⚠️ Could not read FD details from this file. The file will still be saved with the FD; fill the fields by hand.';
+      if (bankMissing) out.innerHTML += '<div class="warn-t small mt">Bank / institution left blank: the page names a bank only as the bank or branch the money moves through, not as the company the deposit is with. Type the company on the receipt rather than accepting that bank.</div>';
       out.innerHTML += `<details class="mt"><summary>Text read from the file</summary><div class="pre small">${esc(text.slice(0, 3000))}</div></details>`;
       // 2.8.2: the holder name on the receipt picks the person (fuzzy, OCR slips tolerated); unsure -> ask
       if (r.holder) { setV('f_holder', r.holder); if (st.matchHolder) st.matchHolder(r.holder, true); }

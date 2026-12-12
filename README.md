@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.78
+# MarketPulse Pro (web app) v6.80
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.80
+
+6.80 fixes the FD scan on a photographed deposit advice. His Shriram Finance receipt came back with the wrong institution: the page names HDFC only as the bank the money moves through, in the Bank/Branch field, and the scan read that as the company the deposit is with. The institution now comes from the letterhead or from the field that names the deposit company, never from a bank or branch field, and when a page names a bank only there the field is left blank with a sentence saying why, because a wrong institution is a wrong asset. The tenure cell reads "Tenure (Months) 12" now - the unit sits in brackets and the number was being missed - and the principal comes from the covering sentence when the table cell does not survive the photo. Two smaller faults on the same receipt are fixed with it: the FD number was being read as the masked bank account instead of the deposit's own number, and a date pattern that allowed a space between its parts was reading the rate and the maturity value as dates and losing the real maturity date. His receipt now reads: Shriram Finance, Rs 93,514, 12 months, 7.70%, maturity Rs 1,00,714, 09-12-2026 to 09-12-2027.
 
 ## New in 6.78
 

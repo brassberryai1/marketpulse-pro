@@ -19,11 +19,12 @@ var tableSrc = SRC.match(/function scrCoverageTableHtml\(rows, ids\) \{[\s\S]*?\
 var runSrc = SRC.match(/function scrRunCoverage\(rows, ids\) \{[\s\S]*?\n\}/)[0];
 var namesSrc = SRC.match(/function scrCovNames\(list, lang, max\) \{[\s\S]*?\n\}/)[0];
 var htmlSrc = SRC.match(/function scrRunCoverageHtml\(rows, ids\) \{[\s\S]*?\n\}/)[0];
+var donutSrc = SRC.match(/function chartDonut\(parts, size\) \{[\s\S]*?\n\}/)[0];   // 6.97: the split is a donut
 
 function build() {
   var bi = function (en, hi) { return en; };
   var esc = function (s) { return String(s); };
-  return new Function('bi', 'esc', condsSrc + '\n' + covSrc + '\n' + tableSrc + '\n' + runSrc + '\n' + namesSrc + '\n' + htmlSrc +
+  return new Function('bi', 'esc', condsSrc + '\n' + covSrc + '\n' + tableSrc + '\n' + runSrc + '\n' + donutSrc + '\n' + namesSrc + '\n' + htmlSrc +
     '; return {table: scrCoverageTableHtml, card: scrRunCoverageHtml, cov: scrRunCoverage};')(bi, esc);
 }
 var M = build();

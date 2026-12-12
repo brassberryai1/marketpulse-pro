@@ -536,14 +536,18 @@ function scrRunCoverageHtml(rows, ids) {
   var noPrice = rowsAll.filter(function (r) { return r && r.qualified && !(r.ctx && +r.ctx.price > 0); }).length;
   var seg = function (n, cls) { return n > 0 ? '<i class="' + cls + '" style="width:' + (Math.round((n / c.total) * 1000) / 10) + '%"></i>' : ''; };
   // 6.95: the same counts, as one bar you read in a glance, with the colours keyed underneath and every name kept
-  var x = '<div class="scr-covbar" role="img" aria-label="' + esc(bi(c.all + ' checks ran for all ' + c.n + ' companies, ' + c.some + ' for some only, ' + c.none + ' for none, ' + c.struct + ' no free source can answer', c.all + ' जाँचें सभी कंपनियों पर, ' + c.some + ' कुछ पर, ' + c.none + ' किसी पर नहीं, ' + c.struct + ' मुफ़्त आँकड़ों से नहीं')) + '">'
-    + seg(c.all, 's') + seg(c.some, 'a') + seg(c.none, 'n') + seg(c.struct, 'x') + '</div>';
+  var x = '<div class="scr-covtop-row">' + chartDonut([
+      { n: c.all, cls: 's', label: bi('ran for every company', 'सभी कंपनियों पर चलीं') },
+      { n: c.some, cls: 'a', label: bi('ran for some only', 'सिर्फ़ कुछ पर चलीं') },
+      { n: c.none, cls: 'n', label: bi('ran for none', 'किसी पर नहीं चलीं') },
+      { n: c.struct, cls: 'x', label: bi('no free source can answer', 'मुफ़्त आँकड़ों से नहीं') }
+    ], 64) + '<div class="scr-covkey-wrap">';
   x += '<div class="scr-covkey">'
     + '<span><i class="s"></i><b>' + c.all + '</b> ' + esc(bi('ran for every company', 'सभी कंपनियों पर चलीं')) + '</span>'
     + '<span><i class="a"></i><b>' + c.some + '</b> ' + esc(bi('ran for some only', 'सिर्फ़ कुछ पर चलीं')) + '</span>'
     + '<span><i class="n"></i><b>' + c.none + '</b> ' + esc(bi('ran for none', 'किसी पर नहीं चलीं')) + '</span>'
     + '<span><i class="x"></i><b>' + c.struct + '</b> ' + esc(bi('no free source can answer', 'मुफ़्त आँकड़ों से नहीं')) + '</span>'
-    + '</div>';
+    + '</div></div></div>';
   x += '<div class="scr-stats">'
     + '<div class="scr-stat"><b>' + passAll + '</b><span>' + esc(bi('PASS EVERY CHECK', 'हर जाँच पास')) + '</span></div>'
     + '<div class="scr-stat"><b>' + noneAll + '</b><span>' + esc(bi('NO CHECK POSSIBLE', 'कोई जाँच संभव नहीं')) + '</span></div>'
@@ -567,6 +571,27 @@ function uiRing(pct, label, size) {
 }
 // 6.95: a score group is an object, not a row with a chevron. The ring is the fraction as an arc, the count is the
 // loud line, what it missed is the quiet line, and a check that could not be read is called out in amber.
+// 6.97: the four-way split of a run, drawn as a donut. It replaces the stacked bar, whose widths were computed by
+// hand and could leave a segment invisible - a 3-of-14 slice that read as empty track under a legend that promised a
+// colour. An arc cannot go missing: every non-zero part is drawn, and the counts are printed beside it.
+function chartDonut(parts, size) {
+  var total = (parts || []).reduce(function (a, p) { return a + (+p.n || 0); }, 0);
+  var sz = size || 64, r = (sz / 2) - 5, C = 2 * Math.PI * r, off = 0;
+  var x = '<svg class="ui-donut" width="' + sz + '" height="' + sz + '" viewBox="0 0 ' + sz + ' ' + sz + '" role="img" aria-label="' + esc((parts || []).map(function (p) { return p.n + ' ' + (p.label || p.cls); }).join(', ')) + '">';
+  x += '<circle cx="' + (sz / 2) + '" cy="' + (sz / 2) + '" r="' + r + '" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="9"/>';
+  if (total > 0) {
+    (parts || []).forEach(function (p) {
+      var n = +p.n || 0;
+      if (!(n > 0)) return;                     // a zero is simply not drawn; it is still printed in the key
+      var len = (n / total) * C;
+      x += '<circle cx="' + (sz / 2) + '" cy="' + (sz / 2) + '" r="' + r + '" fill="none" class="dg-' + p.cls + '" stroke-width="9"'
+        + ' stroke-dasharray="' + len.toFixed(2) + ' ' + (C - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '"'
+        + ' transform="rotate(-90 ' + (sz / 2) + ' ' + (sz / 2) + ')"/>';
+      off += len;
+    });
+  }
+  return x + '</svg>';
+}
 function scrGroupPct(g) {
   if (!g || g.none || !(g.checked > 0)) return 0;
   return Math.max(0, Math.min(100, Math.round((g.pass / g.checked) * 100)));

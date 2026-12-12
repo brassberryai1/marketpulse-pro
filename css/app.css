@@ -3217,3 +3217,18 @@ body:has(.tp-sec) .topbar { background: var(--bg); -webkit-backdrop-filter: none
 .scr-ring i { display: flex; flex-direction: row; align-items: baseline; justify-content: center; gap: 1px; line-height: 1; }
 .scr-ring i small { font-size: 10px; line-height: 1; }
 .ui-ring i { display: flex; align-items: center; justify-content: center; line-height: 1; }
+
+/* 6.97: the four-way split is a donut now. The stacked bar's hand-computed widths could leave a real slice reading as
+   empty track, so a 3-of-14 part looked like nothing while the legend promised its colour. An arc is drawn from the
+   counts themselves. */
+.scr-covtop-row { display: flex; align-items: center; gap: 14px; }
+.scr-covkey-wrap { flex: 1; min-width: 0; }
+.ui-donut { flex: 0 0 auto; display: block; }
+.ui-donut .dg-s { stroke: #3fe0c8; }
+.ui-donut .dg-a { stroke: #8aa2ff; }
+.ui-donut .dg-n { stroke: #ffb35c; }
+.ui-donut .dg-x { stroke: #a58bff; }
+.scr-covkey i.x, .scr-covbar i.x { background: repeating-linear-gradient(135deg, #a58bff 0 4px, rgba(165,139,255,.45) 4px 8px); }
+@media (max-width: 720px) {
+  .scr-covtop-row { gap: 10px; align-items: flex-start; }
+}

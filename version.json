@@ -1,6 +1,7 @@
 {
-  "version": "6.96",
+  "version": "6.97",
   "notes": [
+    "6.97 fixes the coverage bar and starts the charts. The bar drew its four parts from hand-computed widths, and a 3-of-14 part read as empty track while the legend promised its colour; the split is now a donut drawn from the counts themselves, so every non-zero part is visible, with the same counts and names printed beside it and a violet tone given to the checks no free source can answer so the key and the drawing match.",
     "6.96 fixes two things the first render of 6.95 showed: the coverage bar collapsed to nothing, and a score ring's fraction wrapped onto a second line instead of sitting beside the number. Layout only, no logic.",
     "6.95 is the Screener redesigned, on a phone as well as on a wide screen. The coverage card is one segmented bar you read in a glance - ran for every company, ran for some only, ran for none, no free source can answer - with the counts keyed under it, the checks that cannot be answered named, and three figures beside it (pass every check, no check possible, with a blank price). Score groups are objects now: a ring showing the fraction as an arc, the company count as the loud line, what was missed as the quiet line, and a check that could not be read in amber; the best group sits forward; the group with no check at all is a dashed ghost card that is neither a pass nor a fail. The per-check table is a thin meter with its fraction and a reason only where a check fell short. The ring is one shared element, used only where there is a whole behind the number: the score groups, the running market scan, and the Data check's ISIN resolution. On a phone the cards stack two across, the ring shrinks, the meters move under their names, every control is at least 44px, and nothing needs a hover. No logic changed: the same counts, the same names, the same denominators, nothing folded into a pass.",
     "6.94 adds the Data check screen: what is stored on this device and what is missing, by name. It shows the totals (holdings, shares, invested, current value) with the rows that could not be valued named underneath rather than folded in, where each row came from, and then four checks - every stock holding's ISIN against the exchange instrument list, with a blank ISIN, a malformed one and one not in the list each named; every holding with no price, named, with its value left blank rather than zero; every entry with no quantity or a quantity of zero; and every holding stored twice, using the app's own duplicate rule. Nothing is repaired on the screen: it says what it found and waits. A blank stays blank, and when the exchange list fails to load the check says the ISIN test could not be made instead of passing it.",
@@ -33,6 +34,13 @@
     "6.65 makes the Portfolio Breakdown on the LED panel a real breakdown: every class he holds gets its own row with its value and change, even when the dial is filtered to one class, and tapping a row opens that class as a portfolio of its own holdings, each with quantity, value and change, with a way back."
   ],
   "history": [
+    {
+      "version": "6.97",
+      "date": "2026-12-12",
+      "notes": [
+        "6.97 fixes the coverage bar and starts the charts. The bar drew its four parts from hand-computed widths, and a 3-of-14 part read as empty track while the legend promised its colour; the split is now a donut drawn from the counts themselves, so every non-zero part is visible, with the same counts and names printed beside it and a violet tone given to the checks no free source can answer so the key and the drawing match."
+      ]
+    },
     {
       "version": "6.96",
       "date": "2026-12-12",

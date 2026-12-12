@@ -22,12 +22,13 @@ var covSrc = SRC.match(/function scrCheckCoverage\(rows, ids\) \{[\s\S]*?\n\}/)[
 var runSrc = SRC.match(/function scrRunCoverage\(rows, ids\) \{[\s\S]*?\n\}/)[0];
 var namesSrc = SRC.match(/function scrCovNames\(list, lang, max\) \{[\s\S]*?\n\}/)[0];
 var htmlSrc = SRC.match(/function scrRunCoverageHtml\(rows, ids\) \{[\s\S]*?\n\}/)[0];
+var donutSrc = SRC.match(/function chartDonut\(parts, size\) \{[\s\S]*?\n\}/)[0];   // 6.97: the split is a donut
 var fatalSrc = SRC.match(/function scrFatalLine\(kind, done, total\) \{[\s\S]*?\n\}/)[0];
 
 function build() {
   var bi = function (en, hi) { return en; };
   var esc = function (s) { return String(s); };
-  return new Function('bi', 'esc', condsSrc + '\n' + covSrc + '\n' + runSrc + '\n' + namesSrc + '\n' + htmlSrc + '\n' + fatalSrc +
+  return new Function('bi', 'esc', condsSrc + '\n' + covSrc + '\n' + runSrc + '\n' + donutSrc + '\n' + namesSrc + '\n' + htmlSrc + '\n' + fatalSrc +
     '; return {cov: scrRunCoverage, html: scrRunCoverageHtml, fatal: scrFatalLine};')(bi, esc);
 }
 var M = build();

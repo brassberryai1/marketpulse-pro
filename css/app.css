@@ -3232,3 +3232,36 @@ body:has(.tp-sec) .topbar { background: var(--bg); -webkit-backdrop-filter: none
 @media (max-width: 720px) {
   .scr-covtop-row { gap: 10px; align-items: flex-start; }
 }
+
+/* 6.98: a close-only day on the candle chart is a tick, never a candle */
+.cdl-svg .co line { stroke: #8b96a8; stroke-width: 1.5; stroke-dasharray: 2 2; }
+.cdl-range { margin-top: 4px; }
+
+/* 6.98: the comparison bars, and the holdings weight donut */
+.cmpc { margin-top: 10px; }
+.cmpbars { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+.cmprow { display: grid; grid-template-columns: 84px 1fr 40px 44px; align-items: center; gap: 8px; font-size: 12px; }
+.cmpsym { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmpbar { height: 9px; border-radius: 5px; background: rgba(255,255,255,.07); overflow: hidden; }
+.cmpbar i { display: block; height: 100%; border-radius: 5px; background: var(--accent); }
+.cmppc { text-align: right; font-variant-numeric: tabular-nums; }
+.cmpfr { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wcard { margin: 10px 0; }
+.wcard-h { display: flex; flex-direction: column; gap: 2px; }
+.wcard-b { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+.wring { flex: 0 0 auto; }
+.wkey { list-style: none; margin: 0; padding: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.wkey li { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 7px; }
+.wkey .wnm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wdot { width: 9px; height: 9px; border-radius: 50%; background: #6b7280; }
+.wdot.dg-w1, .ui-donut .dg-w1 { background: #3fe0c8; stroke: #3fe0c8; }
+.wdot.dg-w2, .ui-donut .dg-w2 { background: #8aa2ff; stroke: #8aa2ff; }
+.wdot.dg-w3, .ui-donut .dg-w3 { background: #ffc861; stroke: #ffc861; }
+.wdot.dg-w4, .ui-donut .dg-w4 { background: #ff8fa3; stroke: #ff8fa3; }
+.wdot.dg-w5, .ui-donut .dg-w5 { background: #7ee08a; stroke: #7ee08a; }
+.wdot.dg-w6, .ui-donut .dg-w6 { background: #b48bff; stroke: #b48bff; }
+.wdot.dg-w7, .ui-donut .dg-w7 { background: #6b7280; stroke: #6b7280; }
+@media (max-width: 520px) {
+  .cmprow { grid-template-columns: 66px 1fr 36px 40px; font-size: 11px; }
+  .wcard-b { gap: 10px; }
+}

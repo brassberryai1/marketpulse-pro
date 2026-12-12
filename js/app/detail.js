@@ -518,15 +518,47 @@ function detTrackText(t, bias) {
   const avg = t.sum / t.done * 100;
   return `worked ${t.win} of ${t.done} (${Math.round(t.win / t.done * 100)}%), avg ${(avg >= 0 ? '+' : '')}${avg.toFixed(1)}% in 5 sessions${(t.done < 20 ? ' · small sample' : '')}`;
 }
+// 6.98: the candle chart is drawn on a real trading-day grid, not on the index of the bars it happens to have.
+// A day with no stored candle therefore leaves a visible gap instead of being closed over, a day that carries only a
+// close is drawn as a tick and never as a candle, and the range is stated in words under the chart.
+function cdlSlots(t0, t1) {
+  var out = [], d = new Date(t0), end = new Date(t1);
+  if (!isFinite(d.getTime()) || !isFinite(end.getTime())) return out;
+  var guard = 0;
+  while (d <= end && guard++ < 4000) {
+    var wd = d.getUTCDay(), key = d.toISOString().slice(0, 10);
+    if (wd !== 0 && wd !== 6 && !(window.Holidays && window.Holidays.isHoliday(key))) out.push(key);
+    d.setUTCDate(d.getUTCDate() + 1);
+  }
+  return out;
+}
+function cdlFull(o, h, l, c) { return isFinite(o) && o > 0 && isFinite(h) && h > 0 && isFinite(l) && l > 0 && isFinite(c) && c > 0; }
 function candleSvg(b, hist, cur) {
   const N = Math.min(60, b.c.length), from = b.c.length - N;
   const W = 360, H = 200, pl = 4, pr = 46, pt = 10, pb = 20;
   const e20 = Signals._ema(b.c, 20), e50 = Signals._ema(b.c, 50);
+  // 6.98: the grid is the trading days between the first and last bar drawn, so a missing day is empty space
+  const firstT = b.t[from], lastT = b.t[b.c.length - 1];
+  const slots = (firstT && lastT) ? cdlSlots(firstT, lastT) : [];
+  const slotOf = {};
+  slots.forEach((k, i) => { slotOf[k] = i; });
+  const pos = [];                                  // bar index -> slot index (or -1 when the grid is unknown)
+  for (let i = from; i < b.c.length; i++) { pos[i] = slots.length ? slotOf[istDay(b.t[i])] : (i - from); }
+  const nSlots = slots.length ? slots.length : N;
+  const missing = slots.length ? (slots.length - (b.c.length - from)) : 0;
   let lo = Infinity, hi = -Infinity;
-  for (let i = from; i < b.c.length; i++) { lo = Math.min(lo, b.l[i]); hi = Math.max(hi, b.h[i]); [e20[i], e50[i]].forEach(v => { if (isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }); }
+  for (let i = from; i < b.c.length; i++) {
+    const has = cdlFull(b.o[i], b.h[i], b.l[i], b.c[i]);
+    const l = has ? b.l[i] : b.c[i], h = has ? b.h[i] : b.c[i];
+    if (isFinite(l)) lo = Math.min(lo, l);
+    if (isFinite(h)) hi = Math.max(hi, h);
+    [e20[i], e50[i]].forEach(v => { if (isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
+  }
+  if (!isFinite(lo) || !isFinite(hi)) { lo = 0; hi = 1; }
   const padv = (hi - lo) * 0.06 || 1; lo -= padv; hi += padv;
-  const cw = (W - pl - pr) / N;
-  const X = i => { return pl + (i - from) * cw + cw / 2; };
+  const cw = (W - pl - pr) / nSlots;
+  const X = i => { return pl + ((pos[i] === undefined ? -1 : pos[i]) + 0.5) * cw; };
+  const XS = k => { return pl + (k + 0.5) * cw; };
   const Y = v => { return pt + (hi - v) / (hi - lo) * (H - pt - pb); };
   let s = `<svg class="cdl-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily candles for the last ${N} sessions with detected patterns marked">`;
   for (let g = 0; g <= 3; g++) { const v = lo + (hi - lo) * g / 3; s += `<line x1="${pl}" x2="${W - pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="gl"/><text x="${W - pr + 3}" y="${(Y(v) + 3).toFixed(1)}" class="ax">${esc(C.fmtNum(v, v >= 1000 ? 0 : 1))}</text>`; }
@@ -537,11 +569,20 @@ function candleSvg(b, hist, cur) {
     s += `<rect x="${x0.toFixed(1)}" y="${pt}" width="${(n * cw - 1).toFixed(1)}" height="${H - pt - pb}" class="band ${p.bias === 'bull' ? 'bu' : p.bias === 'bear' ? 'be' : 'ne'}"/>`;
   });
   for (let i = from; i < b.c.length; i++) {
-    const up = b.c[i] >= b.o[i]; const x = X(i);
-    const t = `${b.t[i] ? new Date(b.t[i]).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : ''}  O ${C.fmtNum(b.o[i], 2)}  H ${C.fmtNum(b.h[i], 2)}  L ${C.fmtNum(b.l[i], 2)}  C ${C.fmtNum(b.c[i], 2)}`;
+    const x = X(i);
+    const day = b.t[i] ? new Date(b.t[i]).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '';
+    if (!cdlFull(b.o[i], b.h[i], b.l[i], b.c[i])) {
+      // 6.98: a close-only day is a tick on the close, never a candle - an invented open or high would be a made-up shape
+      if (isFinite(b.c[i]) && b.c[i] > 0) s += `<g class="co"><title>${esc(day + '  close only  C ' + C.fmtNum(b.c[i], 2))}</title><line x1="${(x - cw * 0.28).toFixed(1)}" x2="${(x + cw * 0.28).toFixed(1)}" y1="${Y(b.c[i]).toFixed(1)}" y2="${Y(b.c[i]).toFixed(1)}"/></g>`;
+      continue;
+    }
+    const up = b.c[i] >= b.o[i];
+    const t = `${day}  O ${C.fmtNum(b.o[i], 2)}  H ${C.fmtNum(b.h[i], 2)}  L ${C.fmtNum(b.l[i], 2)}  C ${C.fmtNum(b.c[i], 2)}`;
     const top = Y(Math.max(b.o[i], b.c[i])), bot = Y(Math.min(b.o[i], b.c[i]));
     s += `<g class="${up ? 'up' : 'dn'}"><title>${esc(t)}</title><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${Y(b.h[i]).toFixed(1)}" y2="${Y(b.l[i]).toFixed(1)}"/><rect x="${(x - cw * 0.32).toFixed(1)}" y="${top.toFixed(1)}" width="${(cw * 0.64).toFixed(1)}" height="${Math.max(1, bot - top).toFixed(1)}"/></g>`;
   }
+  // 6.98: the days on the grid with nothing stored are left as empty space, and counted in words under the chart
+  s += `<text x="${pl}" y="${H - 5}" text-anchor="start" class="ax">${esc(missing > 0 ? missing + ' day' + (missing === 1 ? '' : 's') + ' with no stored candle left as a gap' : '')}</text>`;
   [[e20, 'ma20'], [e50, 'ma50']].forEach(m => { const pts = []; for (let i = from; i < b.c.length; i++) if (isFinite(m[0][i])) pts.push(X(i).toFixed(1) + ',' + Y(m[0][i]).toFixed(1)); if (pts.length > 1) s += `<polyline points="${pts.join(' ')}" class="${m[1]}"/>`; });
   // earlier occurrences of any bullish / bearish candle
   hist.filter(x => { return x.i >= from && x.i < b.c.length - 1 && x.bias !== 'neutral'; }).forEach(x => {
@@ -566,6 +607,11 @@ function fillCandleCard(box, ys, h) {
     const cur = Signals.patterns(b);
     const real = b.real && b.real[b.c.length - 1];
     let x = candleSvg(b, hist, cur);
+    // 6.98: the range is on the screen, so a short candle window can never read as a short history
+    const drawn = Math.min(60, b.c.length);
+    x += '<p class="hint cdl-range">' + esc('Last ' + drawn + ' sessions from exchange daily candles'
+      + (b.c.length > 60 ? ' (the chart shows 60 of ' + b.c.length + ' stored)' : '')
+      + '. A day with only a close is a tick, not a candle; a day with nothing stored is a gap.') + '</p>';
     x += '<div class="cdl-leg"><span><i class="lg up"></i>Up</span><span><i class="lg dn"></i>Down</span><span><i class="lg l20"></i>20-day</span><span><i class="lg l50"></i>50-day</span><span><i class="lg tb"></i>Earlier bullish</span><span><i class="lg tr"></i>Earlier bearish</span></div>';
     const show = cur.filter(p => { return p.bias === 'bull' || p.bias === 'bear' || p.k === 'candle' || p.k === 'wkcandle'; });
     if (!real) x += '<p class="hint">Today\'s candle has no open / high / low yet (price only), so single candles are not tested.</p>';

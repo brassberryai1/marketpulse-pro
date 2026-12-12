@@ -596,6 +596,33 @@ function scrGroupPct(g) {
   if (!g || g.none || !(g.checked > 0)) return 0;
   return Math.max(0, Math.min(100, Math.round((g.pass / g.checked) * 100)));
 }
+/* 6.98: the same result, company against company, on one measure: the share of the checks that could actually be run
+ * for that company that it passes. Bar length is that share, and the fraction is printed next to the name so the bar
+ * is never the only place the number lives. Nothing is recomputed here - these are the same pass/checked numbers the
+ * cards above are built from, so a company cannot appear better here than it is there. */
+function scrCompareBarsHtml(rows) {
+  var list = (rows || []).filter(function (r) {
+    return r && !r.failed && typeof r.pass === 'number' && typeof r.checked === 'number' && r.checked > 0;
+  }).map(function (r) {
+    return { sym: String(r.symbol || r.name || ''), nm: String(r.name || ''), pass: r.pass, checked: r.checked, pct: (r.pass / r.checked) * 100 };
+  });
+  if (list.length < 2) return '';
+  list.sort(function (a, b) { return (b.pct - a.pct) || (b.checked - a.checked) || a.sym.localeCompare(b.sym); });
+  var shown = list.slice(0, 12), more = list.length - shown.length;
+  var bars = shown.map(function (r) {
+    var w = Math.max(1, Math.round(r.pct * 10) / 10);
+    return '<div class="cmprow"><span class="cmpsym">' + esc(r.sym) + '</span>'
+      + '<span class="cmpbar"><i style="width:' + w + '%"></i></span>'
+      + '<b class="cmppc">' + Math.round(r.pct) + '%</b>'
+      + '<span class="cmpfr">' + esc(r.pass + '/' + r.checked) + '</span></div>';
+  }).join('');
+  return '<div class="card cmpc"><b>' + bi('Company against company', 'कंपनी बनाम कंपनी') + '</b>'
+    + '<div class="small muted">' + esc(bi('One measure: the share of the checks that could be run for that company that it passes. The fraction after each bar is checks passed / checks that could be run.',
+      'एक ही माप: उस कंपनी के लिए जो जाँचें चल सकीं, उनमें से कितनी पास हुईं। हर बार के बाद अंश = पास / चल सकीं।')) + '</div>'
+    + '<div class="cmpbars">' + bars + '</div>'
+    + '<p class="hint">' + esc(bi('Top ' + shown.length + ' of ' + list.length + ' scored companies' + (more > 0 ? ', ' + more + ' more not drawn' : '') + '. A company with more checks that could not be run is measured on fewer checks, so read the fraction, not only the percentage.',
+      'जाँची गई ' + list.length + ' कंपनियों में से ऊपर की ' + shown.length + (more > 0 ? ', ' + more + ' नहीं बनीं' : '') + '। जिस कंपनी की ज़्यादा जाँचें नहीं हो सकीं, वह कम जाँचों पर नापी गई है, इसलिए प्रतिशत के साथ अंश भी देखें।')) + '</p></div>';
+}
 function scrGroupCardHtml(g, gk, open, top) {
   var pct = scrGroupPct(g);
   var missed = (g.checked > 0) ? (g.checked - g.pass) : 0;
@@ -680,6 +707,7 @@ function renderScreener(main) {
     x += '</div>';
     if (!scored.length) x += '<div class="hint mt">' + bi('No company could be scored in this preset. That is a result, not an error.', 'इस कसौटी में कोई कंपनी जाँची नहीं जा सकी। यह भी नतीजा है, गड़बड़ नहीं।') + '</div>';
     x += '</div>';
+    x += scrCompareBarsHtml(rows);   // 6.98: the comparison bars
     // 6.87: a company with no applicable check is not a zero score - it gets its own group, named for what happened
     var noneG = groups.filter(function (g) { return g.none; })[0];
     if (noneG) {

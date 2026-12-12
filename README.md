@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.97
+# MarketPulse Pro (web app) v6.98
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.98
+
+6.98 puts the charts on the screen and leaves the gaps alone. The company screen now draws real candles on the 60-day window, built from the exchange's daily open, high, low and close: a day the exchange did not trade is not drawn, so a gap stays a gap and is never closed over, and a day stored with only a close is a small tick marked 'close only', never a candle with an invented open. The line still takes over beyond that window, and the screen says both things in plain words under the chart. Holdings gets a weight donut: the six biggest holdings and everything past them folded into one 'others' slice, with each name's weight printed beside the ring and the denominator stated - it is the value of the rows the screen is showing, so changing the chips changes the weights. The Screener gets comparison bars: companies drawn against each other on one measure, the share of the checks that could actually be run for that company that it passes, with the fraction printed after every bar because a percentage on three checks is not the same as a percentage on fourteen. No logic changed anywhere: the same counts, the same denominators, nothing folded into a pass.
 
 ## New in 6.97
 

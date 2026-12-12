@@ -228,6 +228,39 @@ function soldSectionHtml(lock) {
 }).join(''), `Realised <b class="${cls(tot)}">${sgn(tot, money0)}</b> · tap one for its trades`)}</div>`;
 }
 // opts (v2.5): { lock: 'stock' | 'mf', filter, top: html above the list, after: fn } for the Stocks / Mutual funds menus
+/* 6.98: what the list is actually made of. A weight donut of the biggest holdings, with everything past the
+ * sixth folded into "others" so the ring stays readable, and the percentage printed next to each name so the
+ * ring is never the only place a number lives. The denominator is stated in words under it: it is the value of
+ * the rows this screen is showing right now, not of the whole portfolio, because the chips above can filter. */
+function weightDonutHtml(rows, total) {
+  if (!(total > 0) || !rows || !rows.length) return '';
+  var named = rows.slice().sort(function (a, b) { return (+b.value || 0) - (+a.value || 0); });
+  var top = named.slice(0, 6);
+  var rest = named.slice(6);
+  var restVal = rest.reduce(function (a, r) { return a + (+r.value || 0); }, 0);
+  var parts = top.map(function (r, i) {
+    return { label: holdLabel(r), n: +r.value || 0, cls: 'w' + (i + 1) };
+  });
+  if (restVal > 0) parts.push({ label: rest.length + ' others', n: restVal, cls: 'w7' });
+  var ring = chartDonut(parts, 104);
+  var key = parts.map(function (p) {
+    var pc = (p.n / total) * 100;
+    return '<li><i class="wdot dg-' + p.cls + '"></i><span class="wnm">' + esc(p.label) + '</span>'
+      + '<b>' + (pc < 0.05 ? '<0.1' : pc.toFixed(1)) + '%</b></li>';
+  }).join('');
+  return '<div class="card wcard"><div class="wcard-h"><b>What the portfolio is made of</b>'
+    + '<span class="small muted">weight of each holding in the value shown below</span></div>'
+    + '<div class="wcard-b"><div class="wring">' + ring + '</div><ul class="wkey">' + key + '</ul></div>'
+    + '<p class="hint">Weight = that holding\'s value ÷ ' + C.fmtShort(total) + ', the value of the '
+    + rows.length + ' row' + (rows.length === 1 ? '' : 's') + ' this screen is showing. Change the chips above and these weights follow.</p></div>';
+}
+function holdLabel(r) {
+  if (!r) return 'Holding';
+  if (r.name) return r.name;
+  var h = r.h || {};
+  return h.name || h.symbol || h.sym || r.sym || r.label || 'Holding';
+}
+
 function renderHoldings(el, opts) {
   opts = opts || {};
   holdFilter = opts.filter || mainHoldFilter;
@@ -273,6 +306,7 @@ function renderHoldings(el, opts) {
   if (missIsin && !comb) h += `<div class="row wrap gap" style="margin:8px 0"><button type="button" class="btn sm ghost" data-fillisin="1">🔖 Fill ${missIsin} missing ISIN${(missIsin === 1 ? '' : 's')}</button><span class="small muted">the Screener reads a company by ISIN</span></div>`;
   if (comb) h += renderCombined(t);
   else h += `<div class="sum-strip"><div><span class="muted">Value</span><b>${C.fmtShort(val)}</b></div><div><span class="muted">Invested</span><b>${C.fmtShort(inv)}</b></div><div><span class="muted">P&amp;L</span><b class="${cls(pnl)}">${sgn(pnl, C.fmtShort)}</b></div><div><span class="muted">${dayWord()}</span><b class="${cls(day)}">${sgn(day, C.fmtShort)}</b></div></div>`;
+  if (!comb && rows.length > 1 && holdFilter.cls !== 'dead') h += weightDonutHtml(rows, val);   // 6.98: the weight donut
   if (comb) { }
   else if (!rows.length) h += `<div class="card empty"><div class="em">📭</div>${(S.holdings.length ? 'No holdings match these filters.' : 'No holdings yet. Tap + to add one, or use Import.')}</div>`;
   else if (foldersOn || S.settings.sort === 'member') h += foldTreeHtml(rows);

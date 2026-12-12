@@ -38,10 +38,15 @@ check('FD / PPF never move today; summary adds only real moves', function () {
   var t = C.summarize(st, { quotes: quotes, navs: {} });
   assert.strictEqual(t.dayChange, 2000);
 });
-check('matured FD stays in net worth at receipt maturity amount', function () {
+check('a matured FD leaves net worth on its maturity date (6.75) and waits as credit pending', function () {
   var st = { members: [{ id: 'm', name: 'A' }], holdings: [{ id: 'f', type: 'fd', principal: 410000, rate: 7.1, startDate: '2023-02-05', tenureMonths: 24, maturityAmount: 471968, memberId: 'm' }] };
   var t = C.summarize(st, { quotes: {}, navs: {} });
-  assert.strictEqual(t.value, 471968); assert.ok(t.rows[0].m.fd.matured);
-  st.holdings[0].fdStatus = 'closed'; assert.strictEqual(C.summarize(st, { quotes: {}, navs: {} }).value, 0);
+  // 6.75: it is money in the bank, not money invested, so it leaves net worth by itself on the maturity date and
+  // waits as credit pending until the amount received is recorded
+  assert.strictEqual(t.value, 0); assert.strictEqual(t.rows.length, 0);
+  assert.strictEqual(C.fdPendingCredit(st.holdings[0]), 471968, 'and the amount waiting is the maturity amount');
+  var all = C.summarize(st, { quotes: {}, navs: {} }, { includeClosed: true });
+  assert.strictEqual(all.rows.length, 1, 'it is still in the data');
+  assert.ok(all.rows[0].m.fd.matured);
 });
 console.log(fails ? fails + ' check(s) failed' : 'all checks passed'); process.exit(fails ? 1 : 0);

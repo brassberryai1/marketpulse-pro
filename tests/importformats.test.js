@@ -69,7 +69,11 @@ assert.strictEqual(C.mapHeader('Avg.Price '), 'avg');
 assert.strictEqual(C.mapHeader('Average Cost'), 'avg');
 assert.strictEqual(C.mapHeader('Scrip'), 'symbol');
 assert.strictEqual(C.mapHeader('CMP'), 'ltp');
-assert.strictEqual(C.mapHeader('P&L'), 'statementUnrealisedPnl');
+// 6.76: a bare P&L / Profit/Loss column is the broker's own arithmetic, so it is not imported at all; only a column
+// that names itself unrealised is kept
+assert.strictEqual(C.mapHeader('P&L'), null);
+assert.strictEqual(C.mapHeader('Profit/Loss'), null);
+assert.strictEqual(C.mapHeader('Unrealised P&L'), 'statementUnrealisedPnl');
 assert.strictEqual(C.mapHeader('Day\'s P&L'), null);
 assert.strictEqual(C.mapHeader('% change over prev close'), null);
 assert.strictEqual(C.mapHeader('Unrealized Profit / Loss %'), null);

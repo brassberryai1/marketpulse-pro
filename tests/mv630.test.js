@@ -146,9 +146,13 @@ check('no check is silently dropped: every condition in a preset has a result', 
 // ---------------- nothing scraped, token untouched ----------------
 check('the screen reads Upstox fundamentals only, and never scrapes a site', function () {
   assert.ok(/fundamentals\(one\.isin/.test(src), 'it asks the Upstox module for fundamentals by ISIN');
-  ['screener.in', 'trendlyne', 'moneycontrol', 'nseindia', 'bseindia'].forEach(function (host) {
-    assert.ok(src.toLowerCase().indexOf(host) < 0 || src.indexOf('http') < 0, host + ' is not called');
+  // 6.78: the market scope reads NSE's own published Nifty 500 constituent CSV - a data file, not a scraped page.
+  // Every other third-party site stays forbidden, and the fundamentals still come only from Upstox.
+  ['screener.in', 'trendlyne', 'moneycontrol', 'bseindia'].forEach(function (host) {
+    assert.ok(!new RegExp('https?://[^\\s\'"]*' + host.replace(/\./g, '\\.')).test(src), host + ' is not called');
   });
+  var nseUrls = (src.match(/https?:\/\/[^'"\s)]*nseindia[^'"\s)]*/g) || []);
+  nseUrls.forEach(function (u) { assert.ok(/ind_nifty500list\.csv$/.test(u), 'the only NSE address is the constituent list: ' + u); });
   assert.ok(!/fetch\(/.test(src), 'screener.js does no network of its own');
   assert.ok(/Upstox\.fundamentals|window\.Upstox/.test(src), 'the token stays inside the Upstox module');
 });
@@ -334,18 +338,18 @@ check('6.69: the market cap row prints the arithmetic behind it', function () {
 });
 
 // ---------------- version ----------------
-check('version 6.77 everywhere, with this build in the notes', function () {
+check('version 6.78 everywhere, with this build in the notes', function () {
   var v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '6.77');
-  assert.strictEqual(v.history[0].version, '6.77');
+  assert.strictEqual(v.version, '6.78');
+  assert.strictEqual(v.history[0].version, '6.78');
   var notes = v.notes.join(' ');
   assert.ok(notes.indexOf('Screener') >= 0, 'the notes say what changed');
   assert.ok(/mutual funds/i.test(notes) || /other domestic institutions/i.test(notes), 'and name the category fix');
   // 6.30's own note stays in the history: the screen itself was built then, this build fixes it
   var h = v.history.filter(function (x) { return x.version === '6.30'; })[0];
   assert.ok(h && h.notes.join(' ').indexOf('Screener screen') > 0, '6.30 still records the screen being added');
-  assert.ok(/APP_VERSION = '6\.77'/.test(rd('js/app.js')), 'APP_VERSION');
-  assert.ok(/b2-web-v6\.77/.test(rd('sw.js')), 'service worker version');
+  assert.ok(/APP_VERSION = '6\.78'/.test(rd('js/app.js')), 'APP_VERSION');
+  assert.ok(/b2-web-v6\.78/.test(rd('sw.js')), 'service worker version');
 });
 
 process.exit(fails ? 1 : 0);

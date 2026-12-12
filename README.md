@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.77
+# MarketPulse Pro (web app) v6.78
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.78
+
+6.78 turns the Screener into something he can run. A scope control now sits at the top with two choices: My holdings, which is the default and answers in a second, and Market, which is the Nifty 500 and takes fifteen to twenty minutes. The market scan saves each company to the device as it reads it, so a second run the same day costs nothing, and a run stopped half way keeps everything it read and says PARTIAL with the count of companies it got - stopping never throws away twenty minutes of quota. While it runs the screen shows a count of companies read, not a spinner, and every company it could not read says why in two words: token refused, rate limit, no fundamentals, could not read. Full NSE is a separate button, never the default, and it resumes where it left off. Any scan that is partial, or from an earlier day, says so on the face of the screen with its date, so market results are never shown as complete when they are not. Screens can now be saved by name and run on either scope with the same rules. And the rows: a company is scored the moment its data arrives, so no row shows undefined; a row that cannot be scored shows a dash with the reason instead of a fraction built from missing numbers; and a row is named by its symbol, never by an ISIN.
 
 ## New in 6.77
 

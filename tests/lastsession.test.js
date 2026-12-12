@@ -96,13 +96,17 @@ function fdState(status) {
   if (status !== undefined) h.fdStatus = status;
   return { members: [{ id: 'm', name: 'A' }], holdings: [h, { id: 'p', type: 'other', subtype: 'ppf', invested: 50000, currentValue: 60000, memberId: 'm' }] };
 }
-check('matured FD with no status counts in net worth at its maturity value', function () {
+check('a matured FD with no status leaves net worth at its maturity value (6.75)', function () {
+  // 6.75: a matured FD is out of net worth from its maturity date, and its amount waits as credit pending
   var t = C.summarize(fdState(), { quotes: {}, navs: {} });
-  var fd = t.rows.filter(function (r) { return r.type === 'fd'; })[0];
-  assert.ok(fd && fd.m.fd.matured); assert.strictEqual(fd.value, 107186);
-  assert.strictEqual(t.value, 167186); assert.strictEqual(t.byClass.fd, 107186);
-  assert.strictEqual(C.summarize(fdState(), { quotes: {}, navs: {} }, { cls: 'fd' }).value, 107186);
-  assert.strictEqual(C.fdInactive(fdState().holdings[0]), false);
+  assert.strictEqual(t.rows.filter(function (r) { return r.type === 'fd'; }).length, 0);
+  assert.strictEqual(t.value, 60000, 'only the PPF is still invested');
+  assert.strictEqual(C.summarize(fdState(), { quotes: {}, navs: {} }, { cls: 'fd' }).value, 0);
+  assert.strictEqual(C.fdPendingCredit(fdState().holdings[0]), 107186, 'the maturity amount is waiting to be recorded');
+  var all = C.summarize(fdState(), { quotes: {}, navs: {} }, { includeClosed: true });
+  var fd = all.rows.filter(function (r) { return r.type === 'fd'; })[0];
+  assert.ok(fd && fd.m.fd.matured, 'and it is still in the data');
+  assert.strictEqual(C.fdInactive(fdState().holdings[0]), false, 'not closed - it is waiting for the credit');
 });
 check('redeemed FD (stored as "closed" or "redeemed") leaves net worth', function () {
   ['closed', 'redeemed'].forEach(function (st) {

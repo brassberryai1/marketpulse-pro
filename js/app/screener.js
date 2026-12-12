@@ -17,7 +17,7 @@
  */
 'use strict';
 
-var SCR_STATE = { preset: 'a', running: false, rows: [], at: 0, err: '', open: {}, done: 0, total: 0, note: '' };
+var SCR_STATE = { preset: 'a', scope: 'mine', customId: '', running: false, rows: [], at: 0, err: '', open: {}, done: 0, total: 0, note: '' };   // 6.78: scope = mine | market | nse
 
 // ---------------- the conditions, written once ----------------
 // kind: 'solid' | 'approx' | 'na'.  val(ctx) returns a number, or null when it could not be worked out.
@@ -307,12 +307,18 @@ function scrHoldings() {
     var isin = String(h.isin || '').toUpperCase();
     if (!isin || seen[isin]) return;
     seen[isin] = 1;
-    out.push({ isin: isin, symbol: C.cleanSymbol ? C.cleanSymbol(h.symbol) : h.symbol, name: h.name || h.symbol, exchange: h.exchange || 'NSE' });
+    // 6.78: a holding whose "symbol" is really its ISIN used to lead the row with INE735G01010. The ISIN is the key
+    // for the fundamentals call, not a name to show.
+    var sym = C.cleanSymbol ? C.cleanSymbol(h.symbol) : String(h.symbol || '');
+    if (/^IN[A-Z0-9]{9}\d$/.test(String(sym || '').toUpperCase())) sym = '';
+    out.push({ isin: isin, symbol: sym, name: h.name || h.symbol, exchange: h.exchange || 'NSE' });
   });
   return out;
 }
 function scrRun() {
   if (SCR_STATE.running) return;
+  if (SCR_STATE.scope !== 'mine') { SCR_STATE.rows = []; return scrMarketScan(); }   // 6.78: market / all NSE
+  if (SCR_STATE.preset === 'custom') return scrCustomRun();
   var list = scrHoldings();
   var P = SCR_PRESETS.filter(function (p) { return p.id === SCR_STATE.preset; })[0] || SCR_PRESETS[0];
   SCR_STATE.err = ''; SCR_STATE.note = ''; SCR_STATE.rows = []; SCR_STATE.open = {};
@@ -331,9 +337,10 @@ function scrRun() {
     }
     var one = list[i];
     scrFetchOne(one).then(function (row) {
+      scrRowResult(row, P.ids);   // 6.78: scored BEFORE it is drawn - an unscored row printed "undefined/undefined"
       out.push(row);
     }, function (e) {
-      out.push({ symbol: one.symbol, name: one.name, isin: one.isin, failed: true, reason: scrErrText(e), ctx: scrEmptyCtx() });
+      out.push({ symbol: one.symbol, name: one.name, isin: one.isin, failed: true, why: (e && e.kind) || 'err', reason: scrErrText(e), ctx: scrEmptyCtx() });
     }).then(function () {
       SCR_STATE.done = i + 1; SCR_STATE.rows = out.slice(); renderScreener();
       setTimeout(function () { step(i + 1); }, 220);   // be gentle with the API: one company at a time
@@ -342,6 +349,13 @@ function scrRun() {
   step(0);
 }
 function scrEmptyCtx() { return scrCtxFrom({}); }
+// 6.78: "not read" alone tells him nothing and reads like a broken app. The badge names the actual reason.
+function scrWhyShort(why) {
+  if (why === 'token') return bi('token refused', 'टोकन अस्वीकार');
+  if (why === 'rate') return bi('rate limit', 'सीमा पूरी');
+  if (why === 'empty') return bi('no fundamentals', 'आँकड़े नहीं');
+  return bi('could not read', 'नहीं पढ़ा');
+}
 function scrErrText(e) {
   var k = e && e.kind;
   if (k === 'token') return bi('Upstox did not accept the token', 'Upstox ने टोकन स्वीकार नहीं किया');
@@ -396,15 +410,24 @@ function scrCoverageLine() {
 function renderScreener(main) {
   main = main || document.getElementById('main');
   if (!main) return;
-  var P = SCR_PRESETS.filter(function (p) { return p.id === SCR_STATE.preset; })[0] || SCR_PRESETS[0];
+  var CUSTOM = SCR_STATE.preset === 'custom' ? scrCustomById(SCR_STATE.customId) : null;
+  var P = CUSTOM ? { id: 'custom', en: CUSTOM.name, hi: CUSTOM.name, mode: 'filter', ids: (CUSTOM.rules || []).map(function (r) { return r.id; }) } : (SCR_PRESETS.filter(function (p) { return p.id === SCR_STATE.preset; })[0] || SCR_PRESETS[0]);
   var pc = scrPresetCoverage(P);
   var x = '';
   x += '<div class="card scr-head">';
   x += '<div class="row between"><div><b>' + bi('Screener', 'स्क्रीनर') + '</b><div class="hint">' + bi('Runs your two screener.in formulas and one of ours on your own holdings, from the free Upstox fundamentals data.', 'आपकी दोनों स्क्रीनर.इन कसौटियाँ और हमारी एक, आपकी अपनी होल्डिंग्स पर, Upstox के मुफ़्त बुनियादी आँकड़ों से।') + '</div></div></div>';
+  // 6.78: the scope is the first control, because it decides what the whole screen means
+  x += '<div class="row wrap gap mt scr-scopes">' + [['mine', bi('My holdings', 'मेरी होल्डिंग्स')], ['market', bi('Market · Nifty 500', 'बाज़ार · निफ्टी 500')], ['nse', bi('All NSE', 'सारा NSE')]].map(function (sc) {
+    return '<button type="button" class="chip scr-scope' + (SCR_STATE.scope === sc[0] ? ' on' : '') + '" data-scrscope="' + sc[0] + '" aria-pressed="' + (SCR_STATE.scope === sc[0]) + '">' + esc(sc[1]) + '</button>';
+  }).join('') + '</div>';
+  if (SCR_STATE.scope !== 'mine') x += scrMarketCardHtml();
   x += '<div class="row wrap gap mt scr-presets">' + SCR_PRESETS.map(function (p) {
     return '<button type="button" class="chip scr-preset' + (p.id === SCR_STATE.preset ? ' on' : '') + '" data-scrpreset="' + p.id + '" aria-pressed="' + (p.id === SCR_STATE.preset) + '">' + esc(bi(p.en, p.hi)) + '</button>';
-  }).join('') + '</div>';
-  x += '<div class="row between mt"><button type="button" class="btn" id="scrRun"' + (SCR_STATE.running ? ' disabled' : '') + '>' + (SCR_STATE.running ? bi('Checking…', 'जाँच चल रही है…') : bi('Run', 'चलाएँ')) + '</button>';
+  }).join('') + scrCustomList().map(function (sc) {
+    return '<button type="button" class="chip scr-preset' + (SCR_STATE.preset === 'custom' && SCR_STATE.customId === sc.id ? ' on' : '') + '" data-scrcustom="' + esc(sc.id) + '">' + esc(sc.name) + '</button>';
+  }).join('') + '<button type="button" class="chip scr-new" data-scrnew="1">＋ ' + bi('My own screen', 'अपना स्क्रीन') + '</button></div>';
+  var runLabel = SCR_STATE.running ? bi('Checking…', 'जाँच चल रही है…') : (SCR_STATE.scope === 'mine' ? bi('Run', 'चलाएँ') : bi('Scan now', 'स्कैन करें'));
+  x += '<div class="row between mt"><button type="button" class="btn" id="scrRun"' + (SCR_STATE.running || SCR_MKT.busy ? ' disabled' : '') + '>' + runLabel + '</button>' + (SCR_MKT.busy ? '<button type="button" class="btn ghost" id="scrStop">' + bi('Stop', 'रोकें') + '</button>' : '');
   x += '<span class="small muted">' + (SCR_STATE.running ? bi(SCR_STATE.done + ' of ' + SCR_STATE.total + ' companies', SCR_STATE.done + ' में से ' + SCR_STATE.total + ' कंपनियाँ') : (SCR_STATE.at ? bi('Checked ' + scrWhen(SCR_STATE.at), scrWhenHi(SCR_STATE.at) + ' को जाँचा') : bi('Not run yet', 'अभी नहीं चला'))) + '</span></div>';
   x += '</div>';
 
@@ -421,7 +444,7 @@ function renderScreener(main) {
     var qualified = rows.filter(function (r) { return r.qualified; });
     var rest = rows.filter(function (r) { return !r.qualified; });
     if (P.mode === 'rank') { rows.sort(function (a, b) { return (b.qualified - a.qualified) || (b.score - a.score); }); qualified = rows.filter(function (r) { return r.qualified; }); rest = rows.filter(function (r) { return !r.qualified; }); }
-    x += '<div class="card"><b>' + bi('Passes ' + P.en, P.hi + ' में पास') + '</b> <span class="small muted">' + esc(bi(qualified.length + ' of ' + rows.length + ' companies', rows.length + ' में से ' + qualified.length + ' कंपनियाँ')) + '</span>';
+    x += '<div class="card"><b>' + bi('Passes ' + P.en, P.hi + ' में पास') + '</b> <span class="small muted">' + (SCR_STATE.scope !== 'mine' ? esc(scrMarketStamp()) + ' · ' : '') + esc(bi(qualified.length + ' of ' + rows.length + ' companies', rows.length + ' में से ' + qualified.length + ' कंपनियाँ')) + '</span>';
     x += qualified.length ? qualified.map(function (r, i) { return scrRowHtml(r, i, P); }).join('') : '<div class="hint mt">' + bi('None of your holdings clears every check in this preset. That is a result, not an error.', 'इस कसौटी की हर जाँच आपकी कोई होल्डिंग नहीं पार करती। यह भी नतीजा है, गड़बड़ नहीं।') + '</div>';
     x += '</div>';
     if (rest.length) {
@@ -432,7 +455,22 @@ function renderScreener(main) {
   }
   main.innerHTML = x;
   var runBtn = document.getElementById('scrRun');
-  if (runBtn) runBtn.onclick = function () { scrRun(); };
+  if (runBtn) runBtn.onclick = function () { if (SCR_STATE.scope !== 'mine') { scrMarketScan().then(function () { scrMarketRun(); }); } else scrRun(); };
+  var stopBtn = document.getElementById('scrStop');
+  if (stopBtn) stopBtn.onclick = function () { SCR_MKT.stop = true; toast(bi('Stopping after the current batch', 'मौजूदा बैच के बाद रुकेगा')); };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-scrscope]'), function (b) {
+    b.onclick = function () {
+      SCR_STATE.scope = b.getAttribute('data-scrscope'); SCR_STATE.rows = []; SCR_STATE.err = ''; SCR_STATE.at = 0;
+      if (SCR_STATE.scope !== 'mine') { scrMarketRun(); return; }
+      renderScreener();
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-scrcustom]'), function (b) {
+    b.onclick = function () { SCR_STATE.preset = 'custom'; SCR_STATE.customId = b.getAttribute('data-scrcustom'); SCR_STATE.rows = []; SCR_STATE.open = {}; renderScreener(); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-scrnew]'), function (b) {
+    b.onclick = function () { openScreenBuilder(''); };
+  });
   Array.prototype.forEach.call(document.querySelectorAll('[data-scrpreset]'), function (b) {
     b.onclick = function () { SCR_STATE.preset = b.getAttribute('data-scrpreset'); SCR_STATE.open = {}; renderScreener(); };
   });
@@ -444,8 +482,15 @@ function scrWhen(ms) { return new Date(ms).toLocaleString('en-IN', { day: 'numer
 function scrWhenHi(ms) { return new Date(ms).toLocaleString('hi-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }); }
 function scrRowHtml(r, i, P) {
   var open = !!SCR_STATE.open[i];
-  var head = '<button type="button" class="scr-row" data-scrrow="' + i + '" aria-expanded="' + open + '"><span class="scr-sym">' + esc(r.symbol) + '</span><span class="scr-nm">' + esc(r.name) + '</span>';
-  if (r.failed) head += '<span class="scr-badge na">' + esc(bi('not read', 'नहीं पढ़ा')) + '</span>';
+  var symTxt = String(r.symbol || '');
+  if (/^IN[A-Z0-9]{9}\d$/.test(symTxt.toUpperCase())) symTxt = '';   // an ISIN is never the leading label
+  var head = '<button type="button" class="scr-row" data-scrrow="' + i + '" aria-expanded="' + open + '"><span class="scr-sym">' + esc(symTxt || r.name || '') + '</span><span class="scr-nm">' + esc(symTxt ? (r.name || '') : '') + '</span>';
+  if (r.failed) head += '<span class="scr-badge na" title="' + esc(r.reason || '') + '">' + esc(scrWhyShort(r.why)) + '</span>';
+  else if (!(typeof r.pass === 'number' && typeof r.checked === 'number' && isFinite(r.pass) && isFinite(r.checked))) {
+    // 6.78: a row that was never scored shows a dash and says why. A fraction made of two missing numbers is the
+    // exact kind of plausible wrong output this screen must never print.
+    head += '<span class="scr-badge na" title="' + esc(bi('this company has not been scored yet', 'यह कंपनी अभी जाँची नहीं गई')) + '">— ' + esc(bi('not scored', 'जाँच नहीं हुई')) + '</span>';
+  }
   else head += '<span class="scr-badge ' + (r.qualified ? 'pass' : 'fail') + '">' + (r.qualified ? '✓' : '✗') + ' ' + esc(bi(r.pass + '/' + r.checked, r.pass + '/' + r.checked)) + (r.na ? ' · ' + r.na + ' —' : '') + '</span>';
   head += '<span class="scr-chev">' + (open ? '▾' : '▸') + '</span></button>';
   if (!open) return head;
@@ -463,4 +508,302 @@ function scrRowHtml(r, i, P) {
   }).join('');
   body += '</div>';
   return head + body;
+}
+
+// ======================= 6.78: market scope, the cached scan, and his own screens =======================
+// Scope is his choice and it is visible: 'mine' (his holdings, instant), 'market' (Nifty 500, a cached scan) or
+// 'nse' (every NSE-listed share, a deliberate, resumable, stoppable scan). The rule this section must never break:
+// a partial or old scan is never shown as if it were a complete, current one. Every result card carries the scan's
+// own date and its counts.
+var SCR_MKT = { scope: 'market', items: [], at: 0, src: '', busy: false, stop: false, done: 0, total: 0, missing: 0, err: '' };
+var SCR_MKT_KEY = 'scr_market_meta_v1';
+
+function scrScopeLabel(s) {
+  return s === 'mine' ? bi('My holdings', 'मेरी होल्डिंग्स') : (s === 'nse' ? bi('All NSE', 'सारा NSE') : bi('Market · Nifty 500', 'बाज़ार · निफ्टी 500'));
+}
+
+// --- the two universes ---
+function scrParseCsvLine(line) {
+  var out = [], cur = '', q = false;
+  for (var i = 0; i < line.length; i++) {
+    var ch = line.charAt(i);
+    if (ch === '"') { if (q && line.charAt(i + 1) === '"') { cur += '"'; i++; } else q = !q; }
+    else if (ch === ',' && !q) { out.push(cur); cur = ''; }
+    else cur += ch;
+  }
+  out.push(cur);
+  return out.map(function (s) { return String(s).trim(); });
+}
+// Nifty 500: NSE's own published constituent list (company, industry, symbol, series, ISIN)
+function scrUniverseNifty500() {
+  var URL = 'https://nsearchives.nseindia.com/content/indices/ind_nifty500list.csv';
+  var via = (typeof httpGet === 'function') ? httpGet(URL) : Promise.reject(new Error('no reader for the Nifty 500 list'));
+  return Promise.resolve(via).then(function (txt) {
+    var lines = String(txt || '').split(/\r?\n/).filter(function (l) { return l.trim(); });
+    if (lines.length < 50) throw new Error('the Nifty 500 list came back short (' + lines.length + ' lines)');
+    var hdr = scrParseCsvLine(lines[0]).map(function (h) { return h.toLowerCase(); });
+    var iSym = hdr.findIndex(function (h) { return h === 'symbol'; });
+    var iIsin = hdr.findIndex(function (h) { return h.indexOf('isin') >= 0; });
+    var iName = hdr.findIndex(function (h) { return h.indexOf('company') >= 0 || h === 'name'; });
+    if (iSym < 0 || iIsin < 0) throw new Error('the Nifty 500 list has no symbol / ISIN column');
+    var items = [];
+    for (var i = 1; i < lines.length; i++) {
+      var c = scrParseCsvLine(lines[i]);
+      var sym = (c[iSym] || '').toUpperCase(), isin = (c[iIsin] || '').toUpperCase();
+      if (!sym || !/^IN[A-Z0-9]{9}\d$/.test(isin)) continue;
+      items.push({ symbol: sym, isin: isin, name: c[iName] || sym, exchange: 'NSE' });
+    }
+    if (items.length < 400) throw new Error('the Nifty 500 list parsed to only ' + items.length + ' companies');
+    return { items: items, src: 'NSE Nifty 500 constituent list' };
+  });
+}
+// every NSE-listed share: the instrument list the app already carries (js/stocklist.js)
+function scrUniverseNse() {
+  if (!window.StockList || !window.StockList.load) return Promise.reject(new Error('the exchange list is not available'));
+  return window.StockList.load().then(function (SL) {
+    var st = SL.status ? SL.status() : null;
+    var rows = (st && st.meta && st.meta.rows) || null;   // not exposed; fall through to the search index
+    var items = [];
+    var seen = {};
+    // StockList.search('') returns nothing, so the list is walked through its own index when it exposes one
+    var all = (SL.allRows && SL.allRows()) || null;
+    if (all && all.length) {
+      all.forEach(function (r) {
+        var sym = (r[0] || '').toUpperCase(), isin = (r[2] || '').toUpperCase();
+        if (!sym || !/^IN[A-Z0-9]{9}\d$/.test(isin) || seen[isin]) return;
+        seen[isin] = 1;
+        items.push({ symbol: sym, isin: isin, name: r[1] || sym, exchange: 'NSE' });
+      });
+    }
+    if (items.length < 500) throw new Error('the exchange list did not give a full NSE universe (' + items.length + ' companies)');
+    return { items: items, src: 'the app\'s NSE instrument list' };
+  });
+}
+
+// --- the scan ---
+function scrQuoteCtx(item) {
+  var U = window.Upstox;
+  var get = function (what) { return U.fundamentals(item.isin, what); };
+  return Promise.all([get('income-statement'), get('key-ratios'), get('balance-sheet')]).then(function (a) {
+    var ctx = scrCtxFrom({ inc: a[0], rat: a[1], bs: a[2] });
+    var sym = C.yahooSymbol(item.symbol, item.exchange);
+    var q = (CACHE.quotes || {})[sym];
+    if (q && isFinite(q.price)) ctx.price = +q.price;
+    return scrLoadPrices(sym).then(function (px) {
+      if (px && px.length) {
+        if (!(ctx.price > 0)) ctx.price = px[px.length - 1][1];
+        ctx.ma50 = scrMa(px, 50); ctx.ma200 = scrMa(px, 200);
+      }
+      return ctx;
+    });
+  });
+}
+function scrScanOne(item) {
+  return scrQuoteCtx(item).then(function (ctx) {
+    delete ctx.px;                       // 5 years of prices are not kept: only the two averages are needed
+    return { ts: Date.now(), c: ctx, symbol: item.symbol, name: item.name, isin: item.isin, scope: SCR_MKT.scope };
+  });
+}
+// paced: 3 in flight, a short pause between batches, so the run stays under Upstox's 500-a-minute standard budget
+function scrMarketScan() {
+  if (SCR_MKT.busy) return Promise.resolve();
+  if (!window.Upstox || !window.Upstox.hasToken()) { SCR_MKT.err = bi('The Upstox token is locked or not saved, so the market cannot be scanned. Open API keys and unlock it first.', 'Upstox टोकन लॉक है या सहेजा नहीं गया, इसलिए बाज़ार स्कैन नहीं हो सकता। पहले API keys खोलकर टोकन अनलॉक करें।'); renderScreener(); return Promise.resolve(); }
+  SCR_MKT.busy = true; SCR_MKT.stop = false; SCR_MKT.err = ''; SCR_MKT.done = 0; SCR_MKT.missing = 0;
+  var uni = SCR_MKT.scope === 'nse' ? scrUniverseNse() : scrUniverseNifty500();
+  return uni.then(function (u) {
+    SCR_MKT.items = u.items; SCR_MKT.src = u.src; SCR_MKT.at = Date.now(); SCR_MKT.total = u.items.length;
+    return window.ScrCache.all();
+  }).then(function (cache) {
+    var todo = SCR_MKT.items.filter(function (it) { return !(cache[it.isin] && cache[it.isin].ts > Date.now() - 20 * 3600 * 1000); });
+    SCR_MKT.total = SCR_MKT.items.length;
+    SCR_MKT.cached = SCR_MKT.items.length - todo.length;
+    var i = 0;
+    function step() {
+      if (SCR_MKT.stop || i >= todo.length) return Promise.resolve();
+      var batch = todo.slice(i, i + 3);
+      i += 3;
+      return Promise.all(batch.map(function (it) {
+        return scrScanOne(it).then(function (rec) { return window.ScrCache.put(it.isin, rec); }, function () { SCR_MKT.missing++; return null; });
+      })).then(function () {
+        SCR_MKT.done = Math.min(todo.length, i);
+        if (SCR_MKT.done % 15 === 0 || SCR_MKT.done >= todo.length) { renderScreener(); }
+        return new Promise(function (r) { setTimeout(r, 220); }).then(step);
+      });
+    }
+    return step();
+  }).then(function () {
+    SCR_MKT.busy = false;
+    // 6.78: a stopped scan keeps every company it already read - that quota is not thrown away - and the meta records
+    // that it was stopped so the card can call itself PARTIAL instead of complete.
+    var meta = { scope: SCR_MKT.scope, at: SCR_MKT.at, total: SCR_MKT.total, missing: SCR_MKT.missing, stopped: !!SCR_MKT.stop, src: SCR_MKT.src };
+    try { localStorage.setItem(SCR_MKT_KEY, JSON.stringify(meta)); } catch (e) { }
+    if (window.ScrCache) window.ScrCache.setMeta('last', meta);
+    scrMarketRun();
+  }).catch(function (e) {
+    SCR_MKT.busy = false;
+    SCR_MKT.err = bi('The scan could not start: ' + ((e && e.message) || 'no connection') + '. Nothing was changed.', 'स्कैन शुरू नहीं हो सका: ' + ((e && e.message) || 'कनेक्शन नहीं') + '। कुछ नहीं बदला।');
+    renderScreener();
+  });
+}
+
+// --- results, from the cache, always labelled with the scan's date and counts ---
+function scrMarketRun() {
+  var ids = SCR_STATE.preset === 'custom' ? null : (SCR_PRESETS.filter(function (p) { return p.id === SCR_STATE.preset; })[0] || SCR_PRESETS[0]).ids;
+  var custom = SCR_STATE.preset === 'custom' ? scrCustomById(SCR_STATE.customId) : null;
+  return window.ScrCache.all().then(function (cache) {
+    var rows = [];
+    var keys = Object.keys(cache);
+    if (SCR_MKT.items.length) { keys = SCR_MKT.items.map(function (it) { return it.isin; }); }
+    keys.forEach(function (k) {
+      var rec = cache[k];
+      if (!rec || !rec.c) return;
+      if (!SCR_MKT.items.length && rec.scope && rec.scope !== SCR_STATE.scope) return;
+      var row = { symbol: rec.symbol || k, name: rec.name || rec.symbol || k, isin: rec.isin || k, ctx: rec.c, at: rec.ts };
+      if (custom) { row = scrCustomResult(row, custom); row.qualified = row.passed; row.checked = row.rules.length; row.pass = row.rules.filter(function (r) { return r.state === 'pass'; }).length; row.na = row.rules.filter(function (r) { return r.state === 'na'; }).length; }
+      else row = scrRowResult(row, ids);
+      rows.push(row);
+    });
+    SCR_STATE.rows = rows;
+    SCR_MKT.cached = rows.length;
+    SCR_STATE.at = SCR_MKT.at;
+    renderScreener();
+    return rows;
+  });
+}
+
+// --- his own screens: conditions he picks, thresholds he sets, saved by name ---
+var SCR_CUSTOM_KEY = 'fp_scr_custom_v1';
+function scrCustomList() { try { var a = JSON.parse(localStorage.getItem(SCR_CUSTOM_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function scrCustomSaveAll(a) { try { localStorage.setItem(SCR_CUSTOM_KEY, JSON.stringify(a)); } catch (e) { } }
+function scrCustomById(id) { return scrCustomList().filter(function (s) { return s.id === id; })[0] || null; }
+function scrCmpOk(v, op, x) {
+  if (op === '>') return v > x;
+  if (op === '>=') return v >= x;
+  if (op === '<') return v < x;
+  if (op === '<=') return v <= x;
+  return false;
+}
+// same rule as the presets: a condition that could not be worked out is a dash, never a pass
+function scrCustomResult(row, screen) {
+  var rules = (screen.rules || []).map(function (r) {
+    var d = SCR_CONDS[r.id] || {};
+    var v = null;
+    try { v = d.val(row.ctx); } catch (e) { v = null; }
+    if (v === null || v === undefined || !isFinite(v)) return { id: r.id, state: 'na', value: null, op: r.op, want: r.value, why_en: d.miss_en || 'the data for this check did not arrive for this company', why_hi: d.miss_hi };
+    if (d.unit === 'pp') v = Math.round(v * 100) / 100;
+    return { id: r.id, state: scrCmpOk(v, r.op, +r.value) ? 'pass' : 'fail', value: v, op: r.op, want: +r.value, unit: d.unit, kind: d.kind, pairText: scrFmt(v, d.unit) + ' ' + r.op + ' ' + r.value };
+  });
+  var pass = rules.filter(function (r) { return r.state === 'pass'; }).length;
+  var na = rules.filter(function (r) { return r.state === 'na'; }).length;
+  row.rules = rules;
+  row.passed = rules.length > 0 && pass === rules.length;
+  return row;
+}
+function scrCustomRun() {
+  var screen = scrCustomById(SCR_STATE.customId);
+  if (!screen) { SCR_STATE.err = bi('Pick one of your saved screens first.', 'पहले अपना सहेजा हुआ स्क्रीन चुनें।'); renderScreener(); return; }
+  if (SCR_STATE.scope !== 'mine') { scrMarketRun(); return; }
+  var rows = scrHoldings().map(function (one) { return { symbol: one.symbol, name: one.name, isin: one.isin }; });
+  var U = window.Upstox;
+  if (!U || !U.hasToken()) { SCR_STATE.err = bi('The Upstox token is locked or not saved, so the fundamentals cannot be read.', 'Upstox टोकन लॉक है या सहेजा नहीं गया।'); renderScreener(); return; }
+  SCR_STATE.running = true; SCR_STATE.rows = []; SCR_STATE.err = ''; SCR_STATE.done = 0; SCR_STATE.total = rows.length;
+  renderScreener();
+  var out = [];
+  var i = 0;
+  function step() {
+    if (i >= rows.length) { SCR_STATE.running = false; SCR_STATE.rows = out; SCR_STATE.at = Date.now(); renderScreener(); return; }
+    var one = rows[i++];
+    return scrQuoteCtx(one).then(function (ctx) {
+      var r = { symbol: one.symbol, name: one.name, isin: one.isin, ctx: ctx };
+      r = scrCustomResult(r, screen);
+      r.qualified = r.passed;
+      r.checked = r.rules.length;
+      r.pass = r.rules.filter(function (x) { return x.state === 'pass'; }).length;
+      r.na = r.rules.filter(function (x) { return x.state === 'na'; }).length;
+      out.push(r);
+    }, function () {
+      out.push({ symbol: one.symbol, name: one.name, failed: true, reason: bi('Upstox has no fundamentals for this company', 'इस कंपनी के लिए Upstox के पास बुनियादी आँकड़े नहीं हैं'), qualified: false, checked: 0, pass: 0, na: 0, rules: [] });
+    }).then(function () { SCR_STATE.done = out.length; renderScreener(); return new Promise(function (r) { setTimeout(r, 120); }).then(step); });
+  }
+  return step();
+}
+function openScreenBuilder(id) {
+  var existing = id ? scrCustomById(id) : null;
+  var draft = existing ? JSON.parse(JSON.stringify(existing)) : { id: 's' + Date.now().toString(36), name: '', rules: [] };
+  var condIds = Object.keys(SCR_CONDS);
+  openSheet(existing ? bi('Edit screen', 'स्क्रीन बदलें') : bi('New screen', 'नया स्क्रीन'), body => {
+    function draw() {
+      var x = '<div class="card">';
+      x += fld(bi('Name', 'नाम'), inp('sc_name', draft.name, 'text', 'placeholder="' + esc(bi('e.g. Cheap quality', 'जैसे सस्ती अच्छी कंपनी')) + '"'));
+      x += '<div class="hint">' + bi('Every condition you add must pass. A condition the data cannot answer shows a dash and never counts as a pass.', 'आपकी जोड़ी हर शर्त पूरी होनी चाहिए। जिस शर्त का आँकड़ा नहीं मिला वह डैश दिखाती है और कभी पास नहीं गिनी जाती।') + '</div>';
+      x += draft.rules.map(function (r, i) {
+        var d = SCR_CONDS[r.id] || {};
+        return '<div class="row gap mt" data-rule="' + i + '"><select data-rk="id" data-i="' + i + '" style="flex:2">' + condIds.map(function (cid) {
+          var dd = SCR_CONDS[cid] || {};
+          return '<option value="' + cid + '"' + (cid === r.id ? ' selected' : '') + '>' + esc(dd.en || cid) + '</option>';
+        }).join('') + '</select><select data-rk="op" data-i="' + i + '" style="flex:0 0 64px">' + ['>', '>=', '<', '<='].map(function (o) { return '<option value="' + o + '"' + (o === r.op ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select><input data-rk="value" data-i="' + i + '" type="number" step="any" value="' + esc(r.value) + '" style="flex:1" aria-label="' + esc(bi('Value', 'मान')) + '"><button type="button" class="btn sm ghost" data-rdel="' + i + '">✕</button></div>' + (d.unit ? '<div class="hint" style="margin:-4px 0 6px 4px">' + esc(bi('in ', 'में ') + (d.unit === '%' ? '%' : d.unit === 'x' ? 'x' : d.unit === 'Cr' ? '₹ Cr' : d.unit)) + '</div>' : '');
+      }).join('');
+      x += '<button type="button" class="btn sm ghost mt" id="sc_add">＋ ' + bi('Add a condition', 'शर्त जोड़ें') + '</button>';
+      x += '<div class="row gap mt"><button type="button" class="btn grow" id="sc_save">' + bi('Save screen', 'स्क्रीन सहेजें') + '</button>' + (existing ? '<button type="button" class="btn ghost" id="sc_del">' + bi('Delete', 'हटाएँ') + '</button>' : '') + '</div>';
+      x += '</div>';
+      body.innerHTML = x;
+      $('#sc_add', body).onclick = function () { draft.rules.push({ id: condIds[0], op: '>', value: 0 }); draw(); };
+      $$('[data-rdel]', body).forEach(function (b) { b.onclick = function () { draft.rules.splice(+b.getAttribute('data-rdel'), 1); draw(); }; });
+      $$('[data-rk]', body).forEach(function (el) {
+        el.onchange = el.oninput = function () { var i = +el.getAttribute('data-i'), k = el.getAttribute('data-rk'); draft.rules[i][k] = (k === 'value' ? +el.value : el.value); };
+      });
+      $('#sc_save', body).onclick = function () {
+        draft.name = ($('#sc_name', body).value || '').trim();
+        if (!draft.name) return toast(bi('Give the screen a name', 'स्क्रीन को नाम दें'));
+        if (!draft.rules.length) return toast(bi('Add at least one condition', 'कम से कम एक शर्त जोड़ें'));
+        var all = scrCustomList().filter(function (s) { return s.id !== draft.id; });
+        all.push(draft);
+        scrCustomSaveAll(all);
+        SCR_STATE.customId = draft.id; SCR_STATE.preset = 'custom'; SCR_STATE.rows = [];
+        closeTop(); renderScreener();
+      };
+      var del = $('#sc_del', body);
+      if (del) del.onclick = function () {
+        scrCustomSaveAll(scrCustomList().filter(function (s) { return s.id !== draft.id; }));
+        if (SCR_STATE.customId === draft.id) { SCR_STATE.customId = ''; SCR_STATE.preset = 'a'; SCR_STATE.rows = []; }
+        closeTop(); renderScreener();
+      };
+    }
+    draw();
+  }, '', { size: 'form' });
+}
+
+// --- what the screen says about its own scan, on its face, every time ---
+function scrMarketMeta() { try { return JSON.parse(localStorage.getItem(SCR_MKT_KEY) || 'null'); } catch (e) { return null; } }
+function scrMarketStamp() {
+  var m = scrMarketMeta();
+  if (!m || !m.at) return bi('no scan yet', 'अभी स्कैन नहीं');
+  return bi('from the scan of ' + scrWhen(m.at), scrWhenHi(m.at) + ' के स्कैन से');
+}
+function scrMarketCardHtml() {
+  var m = scrMarketMeta();
+  var scope = SCR_STATE.scope;
+  var mine = m && m.scope === scope ? m : null;
+  var cached = SCR_MKT.cached || 0;
+  var rows = SCR_STATE.rows.length;
+  var read = cached || rows;
+  var total = (mine && mine.total) || (scope === 'nse' ? 0 : 500);
+  var ageH = mine && mine.at ? (Date.now() - mine.at) / 3600000 : null;
+  var partial = !!(mine && (mine.stopped || (total && read && read < total)));
+  var stale = ageH !== null && ageH > 24;
+  var x = '<div class="card scr-mkt' + ((partial || stale) ? ' warn-t' : '') + '">';
+  if (SCR_MKT.busy) {
+    x += '<b>' + bi('Scanning ' + (scope === 'nse' ? 'all NSE' : 'the Nifty 500') + '…', 'स्कैन चल रहा है…') + '</b> <span class="small muted">' + esc(SCR_MKT.done + ' / ' + (SCR_MKT.total || '?')) + '</span>';
+    x += '<div class="hint">' + bi('It keeps every company it reads, so stopping and starting again continues where it left off. Upstox allows 2,000 requests per half hour, and each company costs 3 - that is the pace you are watching.', 'जो कंपनी पढ़ी जाती है वह सहेजी जाती है, इसलिए रोककर फिर शुरू करने पर वहीं से चलेगा। Upstox की सीमा हर आधे घंटे में 2,000 अनुरोध है और हर कंपनी पर 3 लगते हैं।') + '</div>';
+  } else if (!mine && !rows) {
+    x += '<b>' + bi('No market scan yet on this device', 'इस डिवाइस पर अभी बाज़ार स्कैन नहीं हुआ') + '</b>';
+    x += '<div class="hint">' + bi((scope === 'nse' ? 'All NSE is about 2,800 companies and roughly 2 to 4 hours on the Upstox budget. It runs in the background, keeps what it reads, and can be stopped at any time.' : 'The Nifty 500 scan reads 500 companies, about 15 to 20 minutes on the Upstox budget. What it reads is kept, so a second run the same day is instant.'), (scope === 'nse' ? 'सारा NSE लगभग 2,800 कंपनियाँ और 2-4 घंटे। यह पृष्ठभूमि में चलता है, जो पढ़ा जाता है वह सहेजा जाता है और कभी भी रोका जा सकता है।' : 'निफ्टी 500 में 500 कंपनियाँ, लगभग 15-20 मिनट। जो पढ़ा जाता है वह सहेजा जाता है, इसलिए उसी दिन दूसरी बार तुरंत।')) + '</div>';
+  } else {
+    x += '<b>' + esc(bi('Scanned ' + scrWhen((mine && mine.at) || SCR_STATE.at), scrWhenHi((mine && mine.at) || SCR_STATE.at) + ' को स्कैन')) + '</b>';
+    x += '<div class="small">' + esc(bi(read + ' of ' + (total || read) + ' companies read', (total || read) + ' में से ' + read + ' कंपनियाँ पढ़ी गईं')) + (mine && mine.missing ? esc(bi(' · ' + mine.missing + ' had no fundamentals', ' · ' + mine.missing + ' के आँकड़े नहीं मिले')) : '') + '</div>';
+    if (partial) x += '<div class="small"><b>' + bi('PARTIAL', 'अधूरा') + '</b> — ' + bi('this is not the whole ' + (scope === 'nse' ? 'NSE' : 'Nifty 500') + '. Results below only cover what was read. Scan again to fill the rest.', 'यह पूरा ' + (scope === 'nse' ? 'NSE' : 'निफ्टी 500') + ' नहीं है। नीचे सिर्फ़ पढ़ी गई कंपनियाँ हैं। बाकी के लिए फिर स्कैन करें।') + '</div>';
+    if (stale) x += '<div class="small"><b>' + bi('OLD', 'पुराना') + '</b> — ' + bi('this scan is more than a day old; fundamentals move when companies report.', 'यह स्कैन एक दिन से पुराना है; कंपनियों के नतीजों पर आँकड़े बदलते हैं।') + '</div>';
+  }
+  x += '</div>';
+  return x;
 }

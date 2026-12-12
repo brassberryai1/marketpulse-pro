@@ -105,6 +105,8 @@
   }
 
   function count() { return rows.length; }
+  // 6.78: the whole index, for the Screener's all-NSE universe ([nseSymbol, name, isin, bseCode, bseTicker])
+  function allRows() { return rows; }
   function status() { return { ready: ready, count: rows.length, meta: meta, lastOk: num(LS_OK), lastTry: num(LS_TRY) }; }
 
   // one row of the master -> our five fields, or null when the row is not an exchange-traded equity
@@ -203,7 +205,7 @@
 
   const api = {
     load: load, search: search, info: info, refresh: refresh, maybeWeekly: maybeWeekly,
-    count: count, status: status, ready: function () { return ready; }, MASTER: MASTER, FILE: FILE
+    count: count, status: status, allRows: allRows, ready: function () { return ready; }, MASTER: MASTER, FILE: FILE
   };
   root.StockList = api;
   if (typeof module === 'object' && module.exports) module.exports = api;

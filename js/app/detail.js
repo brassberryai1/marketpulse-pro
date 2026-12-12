@@ -583,7 +583,9 @@ function candleSvg(b, hist, cur) {
     s += `<g class="${up ? 'up' : 'dn'}"><title>${esc(t)}</title><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${Y(b.h[i]).toFixed(1)}" y2="${Y(b.l[i]).toFixed(1)}"/><rect x="${(x - cw * 0.32).toFixed(1)}" y="${top.toFixed(1)}" width="${(cw * 0.64).toFixed(1)}" height="${Math.max(1, bot - top).toFixed(1)}"/></g>`;
   }
   // 6.98: the days on the grid with nothing stored are left as empty space, and counted in words under the chart
-  s += `<text x="${pl}" y="${H - 5}" text-anchor="start" class="ax">${esc(missing > 0 ? missing + ' day' + (missing === 1 ? '' : 's') + ' with no stored candle left as a gap' : '')}</text>`;
+  // 6.100: this note used to sit on the same baseline as the date labels, so "12 Oct" came out as "Vol2 Oct" - two
+  // strings printed on top of each other. It now sits inside the plot, above the candles, and the axis belongs to dates.
+  if (missing > 0) s += `<text x="${pl}" y="${pt + 8}" text-anchor="start" class="ax gapn">${esc(missing + ' day' + (missing === 1 ? '' : 's') + ' with no stored candle left as a gap')}</text>`;
   [[e20, 'ma20'], [e50, 'ma50']].forEach(m => { const pts = []; for (let i = from; i < b.c.length; i++) if (isFinite(m[0][i])) pts.push(X(i).toFixed(1) + ',' + Y(m[0][i]).toFixed(1)); if (pts.length > 1) s += `<polyline points="${pts.join(' ')}" class="${m[1]}"/>`; });
   // earlier occurrences of any bullish / bearish candle
   hist.filter(x => { return x.i >= from && x.i < b.c.length - 1 && x.bias !== 'neutral'; }).forEach(x => {

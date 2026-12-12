@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.99
+# MarketPulse Pro (web app) v6.100
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.100
+
+6.100 is the three faults his own photos showed. The candle axis printed the gap note on the same baseline as the first date, so 12 Oct came out as a jumble - the note now sits inside the plot above the candles and the axis belongs to dates. The APPROX badge on a check row is never allowed to break its own word again, and a check row now wraps its value under the label instead of squeezing the label into a sliver when the window is narrow, with the long reason text wrapping inside its own column. On the Home ring, the grey disc inside the glowing ring was a fixed 132 pixels inside a dial that grows to 172, which left a wide dark hole between the two; it is now 84% of the dial, sized to sit just inside the ring's inner edge so the disc and the ring read as one object. No count, no check and no figure changed.
 
 ## New in 6.99
 

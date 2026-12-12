@@ -3265,3 +3265,15 @@ body:has(.tp-sec) .topbar { background: var(--bg); -webkit-backdrop-filter: none
   .cmprow { grid-template-columns: 66px 1fr 36px 40px; font-size: 11px; }
   .wcard-b { gap: 10px; }
 }
+
+/* 6.100: a badge is never allowed to break its own word ("APPR / OX"), and a check row may wrap its value under the
+   label instead of squeezing the label into a sliver when the window is narrow. */
+.scr-tag { white-space: nowrap; }
+.scr-item { flex-wrap: wrap; }
+.scr-item .scr-lb { flex: 1 1 220px; }
+.scr-item .scr-vl { margin-left: auto; }
+.scr-cname, .scr-cwhy, .scr-frac { min-width: 0; }
+.scr-cwhy { overflow-wrap: anywhere; }
+.scr-gwrap, .scr-gcard, .scr-crow, .scr-list, .scr-item { min-width: 0; }
+.scr-crow { grid-template-columns: minmax(0, 250px) minmax(48px, 1fr) auto; }
+@media (max-width: 760px) { .scr-crow { grid-template-columns: minmax(0, 1fr) auto; } }

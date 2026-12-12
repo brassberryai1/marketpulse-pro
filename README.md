@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.93
+# MarketPulse Pro (web app) v6.94
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.94
+
+6.94 adds the Data check screen: what is stored on this device and what is missing, by name. It shows the totals (holdings, shares, invested, current value) with the rows that could not be valued named underneath rather than folded in, where each row came from, and then four checks - every stock holding's ISIN against the exchange instrument list, with a blank ISIN, a malformed one and one not in the list each named; every holding with no price, named, with its value left blank rather than zero; every entry with no quantity or a quantity of zero; and every holding stored twice, using the app's own duplicate rule. Nothing is repaired on the screen: it says what it found and waits. A blank stays blank, and when the exchange list fails to load the check says the ISIN test could not be made instead of passing it.
 
 ## New in 6.93
 

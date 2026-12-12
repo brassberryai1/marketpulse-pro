@@ -1249,3 +1249,156 @@ function scrMarketCardHtml() {
   x += '</div>';
   return x;
 }
+
+// ================= 6.94: Data check - what is stored, what is missing, by name =================
+// The rule this screen exists for: a problem is named, never counted in the abstract; a blank is shown as blank and
+// never as zero; and nothing here is repaired. If something can be fixed, the row says what it would do and waits.
+function dcMaster() {
+  var SL = window.StockList, all = (SL && SL.allRows && SL.allRows()) || [];
+  var isins = {}, syms = {};
+  all.forEach(function (r) {
+    var isin = String((r && r[2]) || '').toUpperCase();
+    if (/^IN[A-Z0-9]{9}\d$/.test(isin)) isins[isin] = 1;
+    var sy = String((r && r[0]) || '').toUpperCase();
+    if (sy) syms[sy] = 1;
+    var bse = String((r && r[4]) || '').toUpperCase();
+    if (bse) syms[bse] = 1;
+  });
+  return { isins: isins, syms: syms, ok: Object.keys(isins).length > 500 };
+}
+function dcBlank(v) { return v === null || v === undefined || v === ''; }
+function dcRowOf(h, quotes) {
+  var price = null;
+  if (h && h.type === 'stock' && h.symbol && quotes) {
+    var q = quotes[window.C.yahooSymbol(h.symbol, h.exchange)];
+    if (q && +q.price > 0) price = +q.price;
+  }
+  var qty = dcBlank(h && h.qty) ? null : +h.qty;
+  return {
+    id: (h && h.id) || '', type: (h && h.type) || '', name: (h && (h.name || h.symbol || h.bank)) || 'Unnamed entry',
+    symbol: (h && h.symbol) || '', isin: String((h && h.isin) || '').toUpperCase(),
+    qty: qty, price: price,
+    value: (price !== null && qty !== null && qty > 0) ? price * qty : null,
+    invested: dcBlank(h && h.invested) ? null : +h.invested,
+    source: (h && (h.src || h.source || h.broker)) || ''
+  };
+}
+// pure: holdings + the exchange master + the quotes already on the device -> the whole report
+function dcReport(holdings, master, quotes) {
+  var rows = (holdings || []).map(function (h) { return dcRowOf(h, quotes); });
+  var stocks = rows.filter(function (r) { return r.type === 'stock'; });
+  var rep = {
+    n: rows.length, rows: rows,
+    blankIsin: stocks.filter(function (r) { return !r.isin; }),
+    badIsin: stocks.filter(function (r) { return r.isin && !/^IN[A-Z0-9]{9}\d$/.test(r.isin); }),
+    notInMaster: stocks.filter(function (r) { return r.isin && master && master.ok && !master.isins[r.isin]; }),
+    symbolUnknown: stocks.filter(function (r) { return r.symbol && master && master.ok && !master.syms[String(r.symbol).toUpperCase()] && !(r.isin && master.isins[r.isin]); }),
+    noPrice: stocks.filter(function (r) { return r.price === null; }),
+    noQty: rows.filter(function (r) { return r.qty === null || r.qty === 0; }),
+    valued: rows.filter(function (r) { return r.value !== null; }),
+    shares: rows.reduce(function (a, r) { return a + ((r.type === 'stock' && r.qty) ? r.qty : 0); }, 0),
+    invested: rows.reduce(function (a, r) { return a + (r.invested || 0); }, 0),
+    value: rows.reduce(function (a, r) { return a + (r.value || 0); }, 0),
+    sources: {}, masterOk: !!(master && master.ok)
+  };
+  rows.forEach(function (r) { var k = r.source || 'not recorded'; rep.sources[k] = (rep.sources[k] || 0) + 1; });
+  // duplicates: the app's own rule (js/datacheck.js) when it is loaded, otherwise two rows on one ISIN
+  var groups = [];
+  if (window.DataCheck && window.DataCheck.findDuplicates) {
+    try { groups = window.DataCheck.findDuplicates({ holdings: holdings || [], persons: [] }, { canon: function (x) { return x; }, ok: [] }) || []; } catch (e) { groups = []; }
+  }
+  if (!groups.length) {
+    var by = {};
+    stocks.forEach(function (r) { if (r.isin) { (by[r.isin] = by[r.isin] || []).push(r); } });
+    Object.keys(by).forEach(function (k) { if (by[k].length > 1) groups.push({ holdings: by[k], isin: k }); });
+  }
+  rep.dupes = groups;
+  return rep;
+}
+function dcList(list, extra) {
+  if (!list.length) return '';
+  return list.map(function (r) {
+    return '<div class="scr-row"><span class="scr-sym">' + esc(r.symbol || r.name) + '</span><span class="scr-nm">' + esc(r.name) + '</span><span class="small">' + esc(extra(r)) + '</span></div>';
+  }).join('');
+}
+function dcDraw(main) {
+  var master = dcMaster();
+  var rep = dcReport((S && S.holdings) || [], master, CACHE && CACHE.quotes);
+  var x = '<div class="card scr-head"><div class="row between"><div><b>' + bi('Data check', 'डेटा जाँच') + '</b><div class="hint">' + bi('What is stored on this device, what is missing, by name. Nothing on this screen changes anything.', 'इस डिवाइस पर क्या सहेजा है, क्या नहीं मिला, नाम के साथ। यह स्क्रीन कुछ बदलती नहीं।') + '</div></div><button type="button" class="btn" id="dcAgain">' + bi('Check again', 'फिर जाँचें') + '</button></div></div>';
+
+  // totals first, with the blanks named rather than filled in
+  x += '<div class="card"><b>' + bi('Totals', 'कुल') + '</b>';
+  x += '<div class="small mt">' + esc(bi(rep.n + ' holdings stored · ' + C.fmtNum(rep.shares, 0) + ' shares · invested ₹' + C.fmtNum(rep.invested, 0) + ' · current value ₹' + C.fmtNum(rep.value, 0),
+    rep.n + ' होल्डिंग्स सहेजी · ' + C.fmtNum(rep.shares, 0) + ' शेयर · लगाया ₹' + C.fmtNum(rep.invested, 0) + ' · आज की कीमत ₹' + C.fmtNum(rep.value, 0))) + '</div>';
+  if (rep.valued.length < rep.n) x += '<div class="small warn-t">' + esc(bi((rep.n - rep.valued.length) + ' of the ' + rep.n + ' have no value, so the current value above is the sum of the ' + rep.valued.length + ' that do. They are named below.',
+    rep.n + ' में से ' + (rep.n - rep.valued.length) + ' की कीमत नहीं है, इसलिए ऊपर की कीमत सिर्फ़ ' + rep.valued.length + ' का जोड़ है। नीचे नाम हैं।')) + '</div>';
+  var srcKeys = Object.keys(rep.sources);
+  x += '<div class="small mt">' + esc(bi('Where the rows came from: ', 'पंक्तियाँ कहाँ से आईं: ') + srcKeys.map(function (k) { return k + ' (' + rep.sources[k] + ')'; }).join(' · ')) + '</div>';
+  x += '</div>';
+
+  // exchange list
+  x += '<div class="card"><b>' + bi('Exchange list', 'एक्सचेंज सूची') + '</b>';
+  x += '<div class="small">' + esc(rep.masterOk
+    ? bi('The exchange instrument list loaded, so every stock ISIN was checked against it.', 'एक्सचेंज की सूची खुल गई, इसलिए हर शेयर का ISIN उससे जाँचा गया।')
+    : bi('The exchange list did not load, so the ISIN check could not be made. That is a gap in this check, not a pass.', 'एक्सचेंज सूची नहीं खुली, इसलिए ISIN की जाँच नहीं हो सकी। यह जाँच में कमी है, पास नहीं।')) + '</div>';
+  if (rep.blankIsin.length) {
+    x += '<div class="small mt warn-t">' + esc(bi(rep.blankIsin.length + ' with no ISIN stored - the delisted filter cannot check these, and one of them is how a real share goes missing:', rep.blankIsin.length + ' में ISIN सहेजा ही नहीं है - इन्हें delisted फ़िल्टर जाँच नहीं सकता, और असली शेयर ऐसे ही गायब होता है:')) + '</div>';
+    x += dcList(rep.blankIsin, function (r) { return bi('ISIN blank', 'ISIN खाली'); });
+  }
+  if (rep.badIsin.length) {
+    x += '<div class="small mt warn-t">' + esc(bi(rep.badIsin.length + ' with an ISIN that is not the right shape:', rep.badIsin.length + ' का ISIN सही रूप में नहीं है:')) + '</div>';
+    x += dcList(rep.badIsin, function (r) { return r.isin; });
+  }
+  if (rep.notInMaster.length) {
+    x += '<div class="small mt warn-t">' + esc(bi(rep.notInMaster.length + ' whose ISIN is not in the exchange list - the delisted filter would leave these out:', rep.notInMaster.length + ' का ISIN एक्सचेंज सूची में नहीं है - delisted फ़िल्टर इन्हें हटा देगा:')) + '</div>';
+    x += dcList(rep.notInMaster, function (r) { return r.isin; });
+  }
+  if (!rep.blankIsin.length && !rep.badIsin.length && !rep.notInMaster.length && rep.masterOk) {
+    x += '<div class="small mt">' + esc(bi('Every stock holding has an ISIN and every one is in the exchange list. Nothing of yours would be left out.', 'हर शेयर का ISIN है और सब एक्सचेंज सूची में हैं। आपका कुछ भी बाहर नहीं जाएगा।')) + '</div>';
+  }
+  if (rep.symbolUnknown.length) {
+    x += '<div class="small mt">' + esc(bi(rep.symbolUnknown.length + ' whose symbol is not in the exchange list either:', rep.symbolUnknown.length + ' का सिंबल भी एक्सचेंज सूची में नहीं:')) + '</div>';
+    x += dcList(rep.symbolUnknown, function (r) { return r.symbol; });
+  }
+  x += '</div>';
+
+  // price
+  x += '<div class="card"><b>' + bi('Price', 'भाव') + '</b>';
+  if (rep.noPrice.length) {
+    x += '<div class="small mt warn-t">' + esc(bi(rep.noPrice.length + ' with no price from the source - their value is blank, not zero:', rep.noPrice.length + ' का भाव स्रोत से नहीं आया - इनकी कीमत खाली है, शून्य नहीं:')) + '</div>';
+    x += dcList(rep.noPrice, function (r) { return bi('no price', 'भाव नहीं'); });
+  } else {
+    x += '<div class="small mt">' + esc(bi('Every stock holding has a price.', 'हर शेयर का भाव मिला।')) + '</div>';
+  }
+  x += '</div>';
+
+  // incomplete
+  x += '<div class="card"><b>' + bi('Incomplete entries', 'अधूरी एंट्री') + '</b>';
+  if (rep.noQty.length) {
+    x += '<div class="small mt warn-t">' + esc(bi(rep.noQty.length + ' with no quantity, or a quantity of zero:', rep.noQty.length + ' में संख्या नहीं है, या शून्य है:')) + '</div>';
+    x += dcList(rep.noQty, function (r) { return dcBlank(r.qty) ? bi('quantity blank', 'संख्या खाली') : bi('quantity 0', 'संख्या 0'); });
+  }
+  if (rep.dupes.length) {
+    x += '<div class="small mt warn-t">' + esc(bi(rep.dupes.length + ' duplicate group' + (rep.dupes.length === 1 ? '' : 's') + ' - the same holding stored more than once:', rep.dupes.length + ' डुप्लिकेट - एक ही होल्डिंग एक से ज़्यादा बार सहेजी गई:')) + '</div>';
+    x += rep.dupes.map(function (g) {
+      var hs = g.holdings || [];
+      return '<div class="scr-row"><span class="scr-sym">' + esc((hs[0] && (hs[0].symbol || hs[0].name)) || g.isin || '') + '</span><span class="scr-nm">' + esc(hs.map(function (h) { return (h.name || h.symbol || 'entry') + ' · ' + (dcBlank(h.qty) ? bi('qty blank', 'संख्या खाली') : C.fmtNum(h.qty, 0) + ' sh'); }).join(' | ')) + '</span><span class="small">' + esc(bi(hs.length + ' rows', hs.length + ' पंक्तियाँ')) + '</span></div>';
+    }).join('');
+    x += '<div class="hint">' + esc(bi('Nothing has been merged. Merging these is a separate step that shows you the result before it is saved.', 'कुछ भी मिलाया नहीं गया। मिलाना अलग कदम है, जो सहेजने से पहले नतीजा दिखाता है।')) + '</div>';
+  }
+  if (!rep.noQty.length && !rep.dupes.length) x += '<div class="small mt">' + esc(bi('No incomplete entry found: every row has a quantity, and no holding is stored twice.', 'कोई अधूरी एंट्री नहीं मिली: हर पंक्ति में संख्या है, और कोई होल्डिंग दो बार नहीं है।')) + '</div>';
+  x += '</div>';
+
+  x += '<div class="card"><div class="hint">' + esc(bi('Where each part of the data came from: the exchange list is the instrument master the app carries, prices come from the price source in API keys, and the rows are whatever you imported or entered. A row that says "not recorded" had no source saved with it.', 'हर हिस्सा कहाँ से आया: एक्सचेंज सूची ऐप के पास की इंस्ट्रूमेंट मास्टर है, भाव API keys वाले स्रोत से, और पंक्तियाँ वही जो आपने आयात या दर्ज कीं। जिस पंक्ति में "not recorded" लिखा है, उसके साथ स्रोत सहेजा ही नहीं गया।')) + '</div></div>';
+
+  main.innerHTML = x;
+  var b = document.getElementById('dcAgain');
+  if (b) b.onclick = function () { renderDataCheck(); };
+}
+function renderDataCheck(main) {
+  main = main || document.getElementById('main');
+  if (!main) return;
+  main.innerHTML = '<div class="card"><b>' + bi('Data check', 'डेटा जाँच') + '</b><div class="hint">' + bi('Reading your stored data…', 'आपका सहेजा डेटा पढ़ा जा रहा है…') + '</div></div>';
+  var go = function () { try { dcDraw(main); } catch (e) { main.innerHTML = '<div class="card warn-t" role="alert">' + esc(bi('The check could not run: ' + ((e && e.message) || 'unknown error') + '. Nothing was changed.', 'जाँच नहीं चल सकी: ' + ((e && e.message) || 'अज्ञात गलती') + '। कुछ नहीं बदला।')) + '</div>'; } };
+  if (window.StockList && window.StockList.load) { window.StockList.load().then(go, go); } else go();
+}

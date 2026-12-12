@@ -64,6 +64,12 @@ function callsFmtDate(d) {
   } catch (e) { return d; }
 }
 
+function callsFmtLong(d) {
+  try {
+    return new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  } catch (e) { return d; }
+}
+
 function callsRowHtml(c) {
   var price = callsPrice(c);
   var up = callsUpside(c.target, price);
@@ -75,7 +81,9 @@ function callsRowHtml(c) {
   if (c.target) bits.push('target ' + C.fmtINR(+c.target, 2));
   if (c.priceAtCall) bits.push('was ' + C.fmtINR(+c.priceAtCall, 2) + ' when the call was made');
   h += '<div class="cl-nums">' + esc(bits.join(' · ') || 'no target published') + '</div>';
-  h += '<div class="cl-src">from ' + esc(c.src) + '</div></div>';
+  h += '<div class="cl-src">from ' + (c.url
+    ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.src) + '</a>'
+    : esc(c.src)) + '</div></div>';
   if (up === null) {
     h += '<div class="cl-up none"><span>upside</span><b>' + (c.target ? (price === null ? 'no price here' : '—') : 'no target') + '</b></div>';
   } else {
@@ -110,14 +118,14 @@ function callsDraw(main) {
   var x = '<div class="card cl-head"><b>Live calls</b>'
     + '<div class="hint">' + esc('Broker calls that the brokers published themselves. Every row names the firm and the date, and the upside is worked out here from the target they published and the price on this device. Nothing on this screen is our own opinion.') + '</div>'
     + '<div class="cl-cov">' + esc(list.length + ' calls · ' + brokers.length + ' brokers · ' + withTarget + ' with a published target') + '</div>'
-    + '<div class="cl-cov">' + esc('List taken on ' + d.asOf + ' and refreshed with each app update. Newest call: ' + (rows[0] ? callsFmtDate(list[0].date) : '—') + '.') + '</div>'
+    + '<div class="cl-cov">' + esc('List taken on ' + callsFmtLong(d.asOf) + ' and refreshed with each app update. Newest call: ' + (list[0] ? callsFmtLong(list[0].date) : '—') + '.') + '</div>'
     + '<div class="cl-filters">' + callsChips() + '</div>'
     + '<div class="cl-brokers">' + ['<button type="button" class="cl-chip' + (CALLS.broker ? '' : ' on') + '" data-clbroker="">All brokers</button>']
       .concat(brokers.map(function (b) { return '<button type="button" class="cl-chip' + (CALLS.broker === b ? ' on' : '') + '" data-clbroker="' + esc(b) + '">' + esc(b) + '</button>'; })).join('') + '</div>'
     + '</div>';
 
   if (!rows.length) {
-    x += '<div class="card"><div class="hint">' + esc('No call in this filter. ' + (CALLS.broker ? 'Try All brokers, or ' : '') + 'the list covers ' + list.length + ' calls taken on ' + d.asOf + '.') + '</div></div>';
+    x += '<div class="card"><div class="hint">' + esc('No call in this filter. ' + (CALLS.broker ? 'Try All brokers, or ' : '') + 'the list covers ' + list.length + ' calls taken on ' + callsFmtLong(d.asOf) + '.') + '</div></div>';
   } else {
     x += '<div class="card cl-list">' + rows.map(callsRowHtml).join('') + '</div>';
   }

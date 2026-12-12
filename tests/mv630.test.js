@@ -339,18 +339,18 @@ check('6.69: the market cap row prints the arithmetic behind it', function () {
 });
 
 // ---------------- version ----------------
-check('version 6.100 everywhere, with this build in the notes', function () {
+check('version 6.101 everywhere, with this build in the notes', function () {
   var v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '6.100');
-  assert.strictEqual(v.history[0].version, '6.100');
+  assert.strictEqual(v.version, '6.101');
+  assert.strictEqual(v.history[0].version, '6.101');
   var notes = v.notes.join(' ');
   assert.ok(notes.indexOf('Screener') >= 0, 'the notes say what changed');
   assert.ok(/mutual funds/i.test(notes) || /other domestic institutions/i.test(notes), 'and name the category fix');
   // 6.30's own note stays in the history: the screen itself was built then, this build fixes it
   var h = v.history.filter(function (x) { return x.version === '6.30'; })[0];
   assert.ok(h && h.notes.join(' ').indexOf('Screener screen') > 0, '6.30 still records the screen being added');
-  assert.ok(/APP_VERSION = '6\.100'/.test(rd('js/app.js')), 'APP_VERSION');
-  assert.ok(/b2-web-v6\.100/.test(rd('sw.js')), 'service worker version');
+  assert.ok(/APP_VERSION = '6\.101'/.test(rd('js/app.js')), 'APP_VERSION');
+  assert.ok(/b2-web-v6\.101/.test(rd('sw.js')), 'service worker version');
 });
 
 process.exit(fails ? 1 : 0);

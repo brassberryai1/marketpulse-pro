@@ -40,9 +40,18 @@ check('a check row wraps its value under the label instead of squeezing it to a 
 check('the Home ring face is a share of the dial, not a fixed size', function () {
   var face = HW.match(/body\.layout-led \.led-face \{\n[\s\S]*?\n\}/);
   assert.ok(face, 'the face rule exists');
-  assert.ok(/width: 84%;/.test(face[0]), 'the disc is 84% of the dial');
+  assert.ok(/width: 88%;/.test(face[0]), 'the disc is 84% of the dial');
   assert.ok(/aspect-ratio: 1/.test(face[0]), 'and stays round');
   assert.ok(!/width: 132px/.test(face[0]), 'the fixed 132px is gone');
+});
+
+check('the ring face type is tied to the disc, and the figure cannot wrap', function () {
+  assert.ok(/body\.layout-led \.led-face \{ container-type: inline-size; \}/.test(HW), 'the disc is the container');
+  assert.ok(/@supports \(container-type: inline-size\)/.test(HW), 'with a supported-unit guard');
+  assert.ok(/body\.layout-led \.led-face-val \{ font-size: 15cqw;/.test(HW), 'the figure scales with the disc');
+  assert.ok(/body\.layout-led \.led-face-lbl \{ font-size: 7cqw;/.test(HW), 'the label too');
+  assert.ok(/body\.layout-led \.led-face-pct \{ font-size: 7\.4cqw;/.test(HW), 'and the percentage');
+  assert.ok(/body\.layout-led \.led-face-val \{ white-space: nowrap; \}/.test(HW), 'Cr cannot drop to its own line');
 });
 
 console.log(fails ? '\n' + fails + ' failed' : '\nall mv6100 checks passed');

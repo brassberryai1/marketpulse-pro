@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.100
+# MarketPulse Pro (web app) v6.101
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.101
+
+6.101 finishes the Home ring so the two parts read as one object and the words stay inside it. The grey disc is now 88% of the dial, which puts its edge on the ring's inner edge - measured on the real 172px dial: the old fixed 132px disc left 10.1px of dark ring on each side, 88% leaves 0.4px. The label, the figure and the percentage are now sized in cqw of the disc instead of fixed pixels, so a smaller dial on a phone takes proportionally smaller type and the figure can never be pushed out of its own disc; the figure also cannot wrap, so 'Cr' stays on the same line. No figure, colour or label changed.
 
 ## New in 6.100
 

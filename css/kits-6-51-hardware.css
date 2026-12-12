@@ -519,13 +519,24 @@ body.layout-led .led-dial .dring .dring-arc {
 body.layout-led .led-face {
   /* 6.100: the disc was a fixed 132px inside a dial that grows to 172px, so a wide dark gap sat between the disc and
      the ring and the two read as separate objects. It is now a share of the dial, sized to just inside the ring's
-     inner edge (the ring is drawn at r=46 of 100 with a 3.5 stroke, so its inner edge is at 88.5% of the dial), which
-     leaves a hairline of shadow rather than a hole. */
-  width: 84%; height: auto; aspect-ratio: 1; border-radius: 50%; padding: 10px;
+     inner edge, which leaves a hairline of shadow rather than a hole. Measured on the real 172px dial with the ring on
+     its rim (the ring's SVG overflows the dial by 10px, so its inner edge is 169px across): 84% left 12.5px of dark
+     ring on each side, 92% leaves 5.5px. The type is tied to the disc in cqw below, so it cannot be pushed out. */
+  width: 88%; height: auto; aspect-ratio: 1; border-radius: 50%; padding: 8px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   background: linear-gradient(180deg, var(--cap-top) 0%, var(--cap-bot) 100%);
   box-shadow: 0 12px 24px rgba(0, 0, 0, .85), inset 0 1.5px 1.5px rgba(255, 255, 255, .24);
 }
+body.layout-led .led-face { container-type: inline-size; }   /* 6.101: the type is tied to the disc, not to the window */
+/* 6.101: the disc is a share of the dial, so the type is a share of the disc. These sizes hold the same proportions at
+   a 140px dial, a 172px dial and on a phone, and the figure never wraps onto a second line. */
+@supports (container-type: inline-size) {
+  body.layout-led .led-face-lbl { font-size: 7cqw; }
+  body.layout-led .led-face-val { font-size: 15cqw; line-height: 1.1; }
+  body.layout-led .led-face-pct { font-size: 7.4cqw; }
+  body.layout-led .led-dash { width: 12cqw; height: 3cqw; margin-top: 4cqw; }
+}
+body.layout-led .led-face-val { white-space: nowrap; }
 body.layout-led .led-face-lbl { font-size: 9px; font-weight: 900; letter-spacing: .12em; color: var(--muted); text-shadow: 0 1px 0 rgba(255, 255, 255, .18); opacity: 1; }
 body.layout-led .led-face-val { font-size: 20px; font-weight: 900; line-height: 1.1; color: var(--text); text-shadow: 0 2px 5px rgba(0, 0, 0, .6); }
 body.layout-led .led-face-pct { font-size: 10px; font-weight: 800; }

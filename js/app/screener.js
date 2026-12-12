@@ -299,6 +299,46 @@ function scrCtxFrom(raw) {
   };
 }
 
+// ---------------- 6.86: a company that is not trading is not screened ----------------
+// He said it plainly: "Those company that are desisted on 0 value not trading must not get in screener". The evidence
+// is the app's own copy of the exchanges' instrument master (NSE_EQ and BSE_EQ equities, refreshed weekly, with its own
+// as-of date): an ISIN that is not in it is not trading on either exchange, whatever its old price on the device says.
+// A company that IS in it but has no price anywhere - no last price and no moving average from its price history - is
+// not trading either, and a price of zero is not a value to screen on. When the master has not loaded the test cannot
+// be made, so nothing is dropped and the screen says so.
+var SCR_LIVE = { ready: false, err: '', set: null, asOf: '', n: 0, busy: null };
+function scrLiveSet() {
+  if (SCR_LIVE.ready || SCR_LIVE.err) return Promise.resolve(SCR_LIVE);
+  if (SCR_LIVE.busy) return SCR_LIVE.busy;
+  SCR_LIVE.busy = Promise.resolve((window.StockList && window.StockList.load) ? window.StockList.load() : null).then(function (SL) {
+    var all = (SL && SL.allRows && SL.allRows()) || [];
+    var set = {};
+    all.forEach(function (r) { var isin = String((r && r[2]) || '').toUpperCase(); if (/^IN[A-Z0-9]{9}\d$/.test(isin)) set[isin] = 1; });
+    SCR_LIVE.busy = null;
+    if (Object.keys(set).length < 500) { SCR_LIVE.err = bi('the exchange list did not load', 'एक्सचेंज की सूची नहीं खुली'); return SCR_LIVE; }
+    var st = SL.status ? SL.status() : null;
+    SCR_LIVE.set = set; SCR_LIVE.n = Object.keys(set).length; SCR_LIVE.asOf = (st && st.meta && st.meta.asOf) || '';
+    SCR_LIVE.ready = true;
+    return SCR_LIVE;
+  }, function () { SCR_LIVE.busy = null; SCR_LIVE.err = bi('the exchange list did not load', 'एक्सचेंज की सूची नहीं खुली'); return SCR_LIVE; });
+  return SCR_LIVE.busy;
+}
+// pure: set = the master's ISINs (or null when it could not be read), ctx = what was read for the company (or null)
+function scrLiveVerdict(isin, ctx, set) {
+  if (set && Object.keys(set).length) {
+    if (!set[String(isin || '').toUpperCase()]) return { keep: false, why: 'not-listed' };
+  }
+  if (ctx && !(+ctx.price > 0) && !(+ctx.ma50 > 0) && !(+ctx.ma200 > 0)) return { keep: false, why: 'not-trading' };
+  return { keep: true, why: '' };
+}
+function scrLiveKeep(item, ctx) {
+  var v = scrLiveVerdict(item && item.isin, ctx || null, SCR_LIVE.ready ? SCR_LIVE.set : null);
+  return v.keep;
+}
+function scrLeftOutLine(n) {
+  return bi(n + ' left out: not listed on the exchange, or not trading', n + ' हटाई गईं: एक्सचेंज पर सूचीबद्ध नहीं, या ट्रेड नहीं हो रहीं');
+}
+
 // ---------------- run ----------------
 function scrHoldings() {
   var seen = {}, out = [];
@@ -319,7 +359,11 @@ function scrRun() {
   if (SCR_STATE.running) return;
   if (SCR_STATE.scope !== 'mine') { SCR_STATE.rows = []; return scrMarketScan(); }   // 6.78: market / all NSE
   if (SCR_STATE.preset === 'custom') return scrCustomRun();
-  var list = scrHoldings();
+  // 6.86: the exchange list decides first - a company that is not trading is not screened at all
+  if (!SCR_LIVE.ready && !SCR_LIVE.err) return scrLiveSet().then(function () { scrRun(); });
+  var allHold = scrHoldings();
+  var list = allHold.filter(function (one) { return scrLiveKeep(one, null); });
+  SCR_STATE.leftOut = allHold.length - list.length;
   var P = SCR_PRESETS.filter(function (p) { return p.id === SCR_STATE.preset; })[0] || SCR_PRESETS[0];
   SCR_STATE.err = ''; SCR_STATE.note = ''; SCR_STATE.rows = []; SCR_STATE.open = {};
   if (!list.length) { SCR_STATE.err = bi('No share in your holdings carries an ISIN, so there is nothing to screen.', 'आपकी होल्डिंग्स में किसी शेयर के पास ISIN नहीं है, इसलिए स्क्रीन करने को कुछ नहीं है।'); renderScreener(); return; }
@@ -437,6 +481,8 @@ function renderScreener(main) {
     'डैश का मतलब है कि जाँच नहीं हो सकी। उसे कभी पास नहीं गिना जाता और कभी छिपाया नहीं जाता। यह कसौटी ' + P.ids.length + ' शर्तें पूछती है: ' + pc.solid + ' जाँची जाती हैं, ' + pc.approx + ' अनुमानित, ' + pc.na + ' उपलब्ध नहीं।') + '</div>';
   x += '<div class="hint">' + bi('Data: Upstox company fundamentals (income statement, cash flow, key ratios, shareholding) and the app\'s own price history. Not investment advice.', 'आँकड़े: Upstox की कंपनी बुनियादी जानकारी (लाभ-हानि, नकदी प्रवाह, मुख्य अनुपात, शेयरधारिता) और ऐप का अपना भाव इतिहास। यह निवेश की सलाह नहीं है।') + '</div></div>';
 
+  if (SCR_STATE.leftOut > 0) x += '<div class="hint">' + esc(scrLeftOutLine(SCR_STATE.leftOut)) + (SCR_LIVE.asOf ? ' · ' + esc(bi('exchange list of ' + SCR_LIVE.asOf, SCR_LIVE.asOf + ' की एक्सचेंज सूची')) : '') + '</div>';
+  if (SCR_LIVE.err) x += '<div class="hint">' + esc(bi('Could not check the exchange list, so nothing was left out: ' + SCR_LIVE.err, 'एक्सचेंज सूची नहीं जाँची जा सकी, इसलिए कुछ नहीं हटाया गया: ' + SCR_LIVE.err)) + '</div>';
   if (SCR_STATE.err) x += '<div class="card warn-t" role="alert">' + esc(SCR_STATE.err) + '</div>';
 
   if (SCR_STATE.rows.length) {
@@ -444,7 +490,7 @@ function renderScreener(main) {
     var qualified = rows.filter(function (r) { return r.qualified; });
     var rest = rows.filter(function (r) { return !r.qualified; });
     if (P.mode === 'rank') { rows.sort(function (a, b) { return (b.qualified - a.qualified) || (b.score - a.score); }); qualified = rows.filter(function (r) { return r.qualified; }); rest = rows.filter(function (r) { return !r.qualified; }); }
-    x += '<div class="card"><b>' + bi('Passes ' + P.en, P.hi + ' में पास') + '</b> <span class="small muted">' + (SCR_STATE.scope !== 'mine' ? esc(scrMarketStamp()) + ' · ' : '') + esc(bi(qualified.length + ' of ' + rows.length + ' companies', rows.length + ' में से ' + qualified.length + ' कंपनियाँ')) + '</span>';
+    x += '<div class="card"><b>' + bi('Passes ' + P.en, P.hi + ' में पास') + '</b> <span class="small muted">' + (SCR_STATE.scope !== 'mine' ? esc(scrMarketStamp()) + ' · ' : '') + esc(bi(qualified.length + ' of ' + rows.length + ' companies', rows.length + ' में से ' + qualified.length + ' कंपनियाँ')) + (SCR_STATE.leftOut > 0 ? ' · ' + esc(scrLeftOutLine(SCR_STATE.leftOut)) : '') + '</span>';
     x += qualified.length ? qualified.map(function (r, i) { return scrRowHtml(r, i, P); }).join('') : '<div class="hint mt">' + bi('None of your holdings clears every check in this preset. That is a result, not an error.', 'इस कसौटी की हर जाँच आपकी कोई होल्डिंग नहीं पार करती। यह भी नतीजा है, गड़बड़ नहीं।') + '</div>';
     x += '</div>';
     if (rest.length) {
@@ -601,7 +647,9 @@ function scrQuoteCtx(item) {
 function scrScanOne(item) {
   return scrQuoteCtx(item).then(function (ctx) {
     delete ctx.px;                       // 5 years of prices are not kept: only the two averages are needed
-    return { ts: Date.now(), c: ctx, symbol: item.symbol, name: item.name, isin: item.isin, scope: SCR_MKT.scope };
+    // 6.86: a company with no price at all is not trading; the record keeps that verdict
+    var dead = scrLiveVerdict(item.isin, ctx, SCR_LIVE.ready ? SCR_LIVE.set : null).keep ? 0 : 1;
+    return { ts: Date.now(), c: ctx, symbol: item.symbol, name: item.name, isin: item.isin, scope: SCR_MKT.scope, dead: dead };
   });
 }
 // paced: 3 in flight, a short pause between batches, so the run stays under Upstox's 500-a-minute standard budget
@@ -654,16 +702,20 @@ function scrMarketRun() {
     var rows = [];
     var keys = Object.keys(cache);
     if (SCR_MKT.items.length) { keys = SCR_MKT.items.map(function (it) { return it.isin; }); }
+    var leftOut = 0;
     keys.forEach(function (k) {
       var rec = cache[k];
       if (!rec || !rec.c) return;
       if (!SCR_MKT.items.length && rec.scope && rec.scope !== SCR_STATE.scope) return;
+      // 6.86: not listed, or nothing traded: not a row
+      if (rec.dead || !scrLiveKeep(rec, rec.c)) { leftOut++; return; }
       var row = { symbol: rec.symbol || k, name: rec.name || rec.symbol || k, isin: rec.isin || k, ctx: rec.c, at: rec.ts };
       if (custom) { row = scrCustomResult(row, custom); row.qualified = row.passed; row.checked = row.rules.length; row.pass = row.rules.filter(function (r) { return r.state === 'pass'; }).length; row.na = row.rules.filter(function (r) { return r.state === 'na'; }).length; }
       else row = scrRowResult(row, ids);
       rows.push(row);
     });
     SCR_STATE.rows = rows;
+    SCR_STATE.leftOut = leftOut;
     SCR_MKT.cached = rows.length;
     SCR_STATE.at = SCR_MKT.at;
     renderScreener();
@@ -703,7 +755,10 @@ function scrCustomRun() {
   var screen = scrCustomById(SCR_STATE.customId);
   if (!screen) { SCR_STATE.err = bi('Pick one of your saved screens first.', 'पहले अपना सहेजा हुआ स्क्रीन चुनें।'); renderScreener(); return; }
   if (SCR_STATE.scope !== 'mine') { scrMarketRun(); return; }
-  var rows = scrHoldings().map(function (one) { return { symbol: one.symbol, name: one.name, isin: one.isin }; });
+  if (!SCR_LIVE.ready && !SCR_LIVE.err) return scrLiveSet().then(function () { scrCustomRun(); });
+  var allHold = scrHoldings();
+  var rows = allHold.filter(function (one) { return scrLiveKeep(one, null); }).map(function (one) { return { symbol: one.symbol, name: one.name, isin: one.isin }; });
+  SCR_STATE.leftOut = allHold.length - rows.length;
   var U = window.Upstox;
   if (!U || !U.hasToken()) { SCR_STATE.err = bi('The Upstox token is locked or not saved, so the fundamentals cannot be read.', 'Upstox टोकन लॉक है या सहेजा नहीं गया।'); renderScreener(); return; }
   SCR_STATE.running = true; SCR_STATE.rows = []; SCR_STATE.err = ''; SCR_STATE.done = 0; SCR_STATE.total = rows.length;

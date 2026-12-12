@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.85
+# MarketPulse Pro (web app) v6.86
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.86
+
+6.86 keeps companies that are not trading out of the Screener. He said it plainly: those companies that are delisted, on zero value, not trading must not get in. The test is the app's own copy of the exchanges' instrument master - every NSE and BSE equity, refreshed weekly, with its own as-of date: a company whose ISIN is not in that list is not trading on either exchange, whatever old price the device still holds. A company that is in the list but has no price anywhere - no last price and no moving average from its price history - is not trading either, and a price of zero is not a value to screen on. The same test is applied to his holdings, to a saved screen, and to the market scan's cached rows, so a company that drops off the exchange drops out of the Screener too. The coverage line says how many were left out and on which exchange list, so the list is never silently shorter; and if the exchange list itself cannot be read, nothing is dropped and the screen says that instead.
 
 ## New in 6.85
 

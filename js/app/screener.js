@@ -480,7 +480,8 @@ function scrCoverageTableHtml(rows, ids) {
   var cov = scrCheckCoverage(rows, ids);
   var x = '<div class="mt"><div class="small"><b>' + esc(bi('Per check, over ' + n + ' companies', n + ' कंपनियों पर, हर जाँच')) + '</b> <span class="muted">' + esc(bi('how many it could be computed for', 'कितनी के लिए निकाली जा सकी')) + '</span></div>';
   x += cov.map(function (c) {
-    return '<div class="small scr-covrow"><span class="scr-covname">' + esc(bi(c.en, c.hi)) + '</span> <b>' + c.got + '/' + n + '</b>' + (c.na ? ' <span class="muted">· ' + esc(bi(c.na + ' not available', c.na + ' उपलब्ध नहीं')) + (c.why ? ': ' + esc(c.why) : '') + '</span>' : '') + '</div>';
+    // 6.89: the reason gets its own line and wraps in full - a sentence cut off mid-word is the same as no sentence
+    return '<div class="small scr-covrow"><div class="scr-covtop"><span class="scr-covname">' + esc(bi(c.en, c.hi)) + '</span><b>' + c.got + '/' + n + '</b>' + (c.na ? '<span class="muted">' + esc(bi(c.na + ' not available', c.na + ' उपलब्ध नहीं')) + '</span>' : '') + '</div>' + (c.na && c.why ? '<div class="hint scr-covwhy">' + esc(c.why) + '</div>' : '') + '</div>';
   }).join('');
   return x + '</div>';
 }

@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.88
+# MarketPulse Pro (web app) v6.89
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.89
+
+6.89 makes the per-check table readable. The reason a check could not be computed was printed on the same line as the check's name and was cut off with an ellipsis, so "Upstox share holdings has no pledged field; it exists only in the exchange shareholding filings" ended as "...which we do". The reason now sits on its own line under the check and wraps in full; the count stays on the check's line. Nothing else changed.
 
 ## New in 6.88
 

@@ -3047,11 +3047,13 @@ td .px-stamp { font-size: 9.5px; opacity: .7; }
 .scr-badge.fail { color: var(--muted); }
 .scr-badge.na { color: #b35f00; }
 /* 6.88: the per-check coverage table - one line per check, how many companies it could be computed for */
-.scr-covrow { display: flex; align-items: baseline; gap: 6px; padding: 3px 0; border-bottom: 1px dotted var(--line); }
+.scr-covrow { padding: 4px 0; border-bottom: 1px dotted var(--line); }
 .scr-covrow:last-child { border-bottom: 0; }
-.scr-covname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.scr-covtop { display: flex; align-items: baseline; gap: 6px; }
+.scr-covname { flex: 1 1 auto; min-width: 0; }
 .scr-covrow b { flex: 0 0 auto; }
-.scr-covrow .muted { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scr-covtop .muted { flex: 0 0 auto; }
+.scr-covwhy { margin: 1px 0 0; }
 .scr-grp { font-weight: 700; }
 .scr-meta { padding: 0 2px 6px; }
 .scr-chev { flex: 0 0 auto; color: var(--muted); font-size: 11px; }

@@ -276,6 +276,11 @@ function quickTilesHtml() {
   return `<div class="qtiles span2">${QUICK_TILES.filter(q => { return debtTabShown(q[0]); }).map(q => { return `<button type="button" class="qtile" data-qt="${q[0]}"><span class="qi">${q[1]}</span><span>${esc(q[2])}</span></button>`; }).join('')}</div>`;
 }
 // ---------------- bull & bear cover start-up splash (2.14.4) (markup in index.html so it paints before the app loads) ----------------
+// 6.105: the cover was held for a full 3.2 seconds on every open, even when the portfolio and the last prices were
+// already on the device and the first screen had already been painted behind it. That is what made a warm open feel
+// slow. A returning device with data gets the cover out of the way in 0.6s; only a first open, with nothing stored
+// yet, keeps the whole brand moment.
+function splashHoldMs(firstRun) { return firstRun ? 3200 : 600; }
 function hideSplash(now, done) {
   const sp = $('#splash');
   if (done) hideSplash._done = done;
@@ -286,7 +291,11 @@ function hideSplash(now, done) {
     return;
   }
   const t0 = window.__splashT0 || Date.now();
-  const wait = now ? 0 : Math.max(0, 3200 - (Date.now() - t0));
+  let firstRun = true;
+  try {
+    firstRun = !(window.CACHE && CACHE.lastRefresh) && !(typeof S !== 'undefined' && S && S.holdings && S.holdings.length);
+  } catch (e) { firstRun = true; }
+  const wait = now ? 0 : Math.max(0, splashHoldMs(firstRun) - (Date.now() - t0));
   clearTimeout(hideSplash._t);
   hideSplash._t = setTimeout(() => {
     sp.classList.add('out'); updateThemeColor();

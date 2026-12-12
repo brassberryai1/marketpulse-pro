@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.104
+# MarketPulse Pro (web app) v6.105
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.105
+
+6.105 makes a warm open quick. The last prices were already kept on the device and the card already printed the time they were from, but the cover screen was held for a full 3.2 seconds on every open even though the first screen had already been painted behind it. A returning device with data now clears the cover in 0.6 seconds; only a first open, with nothing stored yet, keeps the whole brand moment. Nothing else changed: no price, no figure and no label.
 
 ## New in 6.104
 

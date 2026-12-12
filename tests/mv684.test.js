@@ -116,7 +116,7 @@ check('the form checks for a duplicate the moment the scan fills it', function (
 });
 check('the check uses the same certainty rules as the Add-time refusal', function () {
   assert.ok(/C\.fdDuplicateIn\(S\.holdings, cand\)/.test(SCAN));
-  assert.ok(/C\.fdDupUnknown\(cand\)/.test(SCAN));
+  assert.ok(/C\.fdDupUnknown\(cand, S\.holdings\)/.test(SCAN));   // 6.85: the stored FDs are part of the check
   assert.ok(/C\.fdDuplicateIn\(S\.holdings, h\)/.test(FORM), 'the Add-time backstop is still there');
 });
 check('it says the FD is already there, with the one that exists', function () {
@@ -136,7 +136,7 @@ check('editing a field clears the warning and brings Add back', function () {
 });
 check('a receipt it could not check says so in one line and still adds', function () {
   assert.ok(/Could not check for a duplicate/.test(SCAN));
-  assert.ok(/st && st\.scanned && unknown/.test(SCAN), 'only after a scan, and only when it could not check');
+  assert.ok(/unknown && \(cand\.fdNo \|\| cand\.principal > 0 \|\| cand\.startDate/.test(SCAN), 'when the check could not be made');
 });
 check('a renewal is exempt from the check', function () {
   assert.ok(/if \(!isNew \|\| \(h && h\.renewedFrom\)\)/.test(SCAN));

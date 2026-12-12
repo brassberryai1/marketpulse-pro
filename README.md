@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.84
+# MarketPulse Pro (web app) v6.85
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.85
+
+6.85 closes the hole he found: he scanned the same Shriram receipt twice and the form never said the FD was already there. The duplicate check only arrived in 6.81, so his first copy went in with no check at all, and the check itself compared the deposit number only when the new receipt carried one - a stored FD saved without a number, or with the masked bank account where its number should be (what the scan wrote before 6.80), could never match, and the form stayed silent. Both sides are now compared the same way: spaces, punctuation and case are stripped from the stored number as well as from the new one; a stored FD with no usable number is matched on company, principal and deposit date together; a stored FD that carries a different deposit number is still a different FD and is never matched that way; and when neither rule can be applied the form says the check could not be made instead of saying nothing. A number that is masked (00XXXXXXXX4085) is not treated as a deposit number on either side.
 
 ## New in 6.84
 

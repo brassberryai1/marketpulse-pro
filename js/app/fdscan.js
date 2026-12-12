@@ -278,7 +278,7 @@ function fdLiveDup(body, h, isNew, st) {
   const g = id => { const e = $(`#${id}`, body); return e ? String(e.value).trim() : ''; };
   const cand = { id: h.id, type: 'fd', bank: g('f_bank'), fdNo: g('f_fdno'), principal: +g('f_p') || 0, startDate: g('f_start'), maturityAmount: +g('f_mamt') || 0, rate: +g('f_rate') || 0 };
   const dup = C.fdDuplicateIn(S.holdings, cand);
-  const unknown = !dup && C.fdDupUnknown(cand);
+  const unknown = !dup && C.fdDupUnknown(cand, S.holdings);
   if (dup) {
     const what = [dup.bank || 'FD', dup.fdNo ? '#' + dup.fdNo : '', (+dup.principal > 0 ? C.fmtINR(dup.principal, 0) : ''), dup.startDate ? C.fmtDate(dup.startDate) : ''].filter(Boolean).join(' · ');
     box.innerHTML = `<div class="card soft mt"><b>${bi('This FD is already in the app', 'यह FD ऐप में पहले से है')}</b><div class="hint">${esc(what)}</div><div class="hint">${bi('Nothing will be added. Open the FD that is there, or change a field above if this is a different deposit.', 'कुछ नहीं जोड़ा जाएगा। जो FD है उसे खोलें, या अगर यह अलग जमा है तो ऊपर कोई फ़ील्ड बदलें।')}</div></div>`;
@@ -289,7 +289,7 @@ function fdLiveDup(body, h, isNew, st) {
   } else {
     open.style.display = 'none';
     add.style.display = '';
-    box.innerHTML = (st && st.scanned && unknown) ? `<div class="hint mt">${bi('Could not check for a duplicate: the deposit number is missing, and so is the company, the amount or the date. The FD can still be added.', 'डुप्लीकेट की जाँच नहीं हो सकी: जमा संख्या नहीं है, और कंपनी, रकम या तारीख में से कुछ भी नहीं। FD फिर भी जोड़ी जा सकती है।')}</div>` : '';
+    box.innerHTML = (unknown && (cand.fdNo || cand.principal > 0 || cand.startDate || (st && st.scanned))) ? `<div class="hint mt">${bi('Could not check for a duplicate: the deposit number is missing, and so is the company, the amount or the date. The FD can still be added.', 'डुप्लीकेट की जाँच नहीं हो सकी: जमा संख्या नहीं है, और कंपनी, रकम या तारीख में से कुछ भी नहीं। FD फिर भी जोड़ी जा सकती है।')}</div>` : '';
   }
 }
 function bindFdScan(body, h, st) {

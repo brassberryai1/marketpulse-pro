@@ -367,7 +367,7 @@ function openForm(type, h, fopts) {
       // FD that is already there, because a duplicate he never notices is worse than a missing one.
       if (type === 'fd' && isNew && !h.renewedFrom) {
         const dup = C.fdDuplicateIn(S.holdings, h);
-        dupUnknown = !dup && C.fdDupUnknown(h);
+        dupUnknown = !dup && C.fdDupUnknown(h, S.holdings);
         if (dup) {
           while (sheetStack.length) closeTop();
           const what = [dup.bank || 'FD', dup.fdNo ? '#' + dup.fdNo : '', (+dup.principal > 0 ? C.fmtINR(dup.principal, 0) : ''), dup.startDate ? C.fmtDate(dup.startDate) : ''].filter(Boolean).join(' · ');

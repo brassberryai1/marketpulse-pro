@@ -587,31 +587,50 @@
   // prints none is identified by the company, the principal and the deposit date together. Nothing is merged or
   // overwritten here - the caller shows him the FD that is already there and lets him decide.
   function fdKey(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  // 6.85: a masked number is not a deposit number. An FD saved by a build before 6.80 can carry the bank account the
+  // money moved through ("00XXXXXXXX4085") as its FD number; both sides of the comparison are judged the same way.
+  function fdNoUsable(s) { const k = fdKey(s); return !!k && !/X{2,}/.test(k); }
+  // company + principal + deposit date, the identity a receipt without a deposit number is matched on
+  function fdTriple(h) {
+    const bank = fdKey(h && h.bank);
+    const prin = Math.round((+((h && h.principal) || 0)) * 100);
+    const date = String((h && h.startDate) || '');
+    return (bank && prin > 0 && date) ? { bank: bank, prin: prin, date: date } : null;
+  }
   function fdDuplicateIn(list, h) {
     if (!h || h.type !== 'fd') return null;
-    const no = fdKey(h.fdNo);
+    const no = fdNoUsable(h.fdNo) ? fdKey(h.fdNo) : '';
     const others = (list || []).filter(x => { return x && x.type === 'fd' && x.id !== h.id; });
+    // the deposit number settles it whenever both sides carry one
     if (no) {
-      const same = others.filter(x => { return fdKey(x.fdNo) === no; });
+      const same = others.filter(x => { return fdNoUsable(x.fdNo) && fdKey(x.fdNo) === no; });
       if (same.length) return same[0];
-      return null;
     }
-    // no deposit number on the new one: company + principal + deposit date
-    const bank = fdKey(h.bank);
-    const prin = Math.round((+h.principal || 0) * 100);
-    const date = String(h.startDate || '');
-    if (!bank || !(prin > 0) || !date) return null;
+    // 6.85: when the stored row carries no usable number (an FD saved before 6.81 existed, or one saved with the
+    // masked bank account as its number) the number cannot decide it, so company + principal + deposit date does - for
+    // that row only. A row that carries a different deposit number is a different FD and is never matched this way.
+    const t = fdTriple(h);
+    if (!t) return null;
     const same = others.filter(x => {
-      return fdKey(x.bank) === bank && Math.round((+x.principal || 0) * 100) === prin && String(x.startDate || '') === date;
+      if (no && fdNoUsable(x.fdNo)) return false;
+      const o = fdTriple(x);
+      return o && o.bank === t.bank && o.prin === t.prin && o.date === t.date;
     });
     return same.length ? same[0] : null;
   }
-  // 6.81: true when the fields the duplicate check needs are the ones that are missing. The caller then ADDS the FD and
-  // says the check could not be made - it never guesses that it is a duplicate, and never guesses that it is new.
-  function fdDupUnknown(h) {
+  // 6.81/6.85: true when the check could not be made at all. The caller then ADDS the FD and says the check could not
+  // be made - it never guesses that it is a duplicate, and never guesses that it is new. A number on the new record is
+  // not enough on its own: if a stored FD has no number of its own, that row can only be matched on the triple.
+  function fdDupUnknown(h, list) {
     if (!h || h.type !== 'fd') return false;
-    if (fdKey(h.fdNo)) return false;                       // a deposit number is enough to be certain
-    return !(fdKey(h.bank) && (+h.principal || 0) > 0 && String(h.startDate || ''));
+    const no = fdNoUsable(h.fdNo);
+    const t = fdTriple(h);
+    const rows = (list || []).filter(x => { return x && x.type === 'fd' && x.id !== h.id; });
+    if (!no && !t) return true;                            // nothing to compare with at all
+    if (!no) return false;                                 // no number, but the triple compares against every row
+    if (!t) return rows.some(x => { return !fdNoUsable(x.fdNo); });   // a number, no triple: only numbered rows are settled
+    // both rules apply: certain, unless a stored row carries neither a number nor a triple and so cannot be ruled out
+    return rows.some(x => { return !fdNoUsable(x.fdNo) && !fdTriple(x); });
   }
   function fdMaturedUncredited(h) {
     if (!h || h.type !== 'fd' || fdInactive(h)) return false;

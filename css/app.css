@@ -3103,3 +3103,23 @@ body.nav-style-rudder .main { padding-bottom: calc(168px + env(safe-area-inset-b
 /* 6.48: on the theme-kit screen the sticky header let the page text show through it - one card's words and a red OFF pill
    were legible behind "MarketPulse Pro". The header goes opaque there, the same as it already is on Home. */
 body:has(.tp-sec) .topbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* 6.93: the Customise sheet's own inputs follow the theme, like every .field input in the app.
+   The search box, the 30 low/high boxes and their focus, placeholder and spinner states were browser-default
+   light on a dark sheet. Logic untouched. */
+#sc_search, .scr-catnum {
+  width: 100%; min-width: 0; box-sizing: border-box;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--card); color: var(--text); font: inherit; font-size: 15px; outline: none;
+  -webkit-appearance: none; appearance: none;
+}
+#sc_search::placeholder, .scr-catnum::placeholder { color: var(--muted); opacity: 1; }
+#sc_search:focus, .scr-catnum:focus { border-color: var(--accent); }
+#sc_search::-webkit-search-cancel-button, #sc_search::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+.scr-catnum::-webkit-outer-spin-button, .scr-catnum::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.scr-catnum { -moz-appearance: textfield; appearance: textfield; flex: 1; width: auto; }
+.sheet { scrollbar-color: var(--line) transparent; scrollbar-width: thin; }
+.sheet ::-webkit-scrollbar { width: 10px; height: 10px; }
+.sheet ::-webkit-scrollbar-track { background: transparent; }
+.sheet ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
+.sheet ::-webkit-scrollbar-thumb:hover { background: var(--muted); }

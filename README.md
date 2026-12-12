@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.92
+# MarketPulse Pro (web app) v6.93
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.93
+
+6.93 is 6.92 with its inputs dressed. The Customise sheet painted the search box and the thirty low and high boxes in the browser default light style on a dark sheet, with light number spinners and a default scrollbar. They now use the same card background, border, radius, focus colour and placeholder colour as every other field in the app, the spinners are gone, and the sheet scrollbar is themed. No logic changed - ranges, capital, sets and suggestions are exactly as 6.92 shipped them.
 
 ## New in 6.92
 

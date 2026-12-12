@@ -485,10 +485,50 @@ function scrCoverageTableHtml(rows, ids) {
   }).join('');
   return x + '</div>';
 }
+// 6.90: the card counts what the run actually found, from the same rows the table below is built from. It must be
+// impossible for the card to say a check ran when the table says it could not be computed for a single company.
+function scrRunCoverage(rows, ids) {
+  var n = (rows || []).length, all = 0, some = 0, none = 0, struct = 0, partial = [], dead = [], gap = 0;
+  var structIds = {};
+  (ids || []).forEach(function (id) { if ((SCR_CONDS[id] || {}).kind === 'na') structIds[id] = 1; });
+  scrCheckCoverage(rows, ids).forEach(function (c) {
+    if (structIds[c.id]) { struct++; return; }          // no free source can answer it: not "ran", not a data failure
+    if (n > 0 && c.got === n) all++;
+    else if (c.got > 0) { some++; partial.push(c); }
+    else { none++; dead.push(c); }
+  });
+  // companies with at least one check their own data could not answer; the structural four are not their fault
+  (rows || []).forEach(function (r) {
+    var hit = (r.checks || []).some(function (x) { return x && !structIds[x.id] && x.state === 'na'; });
+    if (hit) gap++;
+  });
+  return { n: n, total: (ids || []).length, all: all, some: some, none: none, struct: struct, partial: partial, dead: dead, gap: gap };
+}
+function scrCovNames(list, lang, max) {
+  var names = (list || []).map(function (c) { return lang === 'hi' ? (c.hi || c.en) : c.en; });
+  var head = names.slice(0, max || 3);
+  return head.join(', ') + (names.length > head.length ? ' +' + (names.length - head.length) : '');
+}
+function scrRunCoverageHtml(rows, ids) {
+  var c = scrRunCoverage(rows, ids);
+  if (!c.n) return '';
+  var x = '<div class="small"><b>' + esc(bi(c.all + ' of ' + c.total + ' checks ran for all ' + c.n + ' companies',
+    c.total + ' में से ' + c.all + ' जाँचें सभी ' + c.n + ' कंपनियों पर चलीं')) + '</b></div>';
+  if (c.some) x += '<div class="small">' + esc(bi('Ran for some companies only: ' + c.some + ' — ' + c.partial.map(function (p) { return p.en + ' (' + p.got + ' of ' + c.n + ')'; }).join(', '),
+    'सिर्फ़ कुछ कंपनियों पर चलीं: ' + c.some + ' — ' + c.partial.map(function (p) { return (p.hi || p.en) + ' (' + c.n + ' में से ' + p.got + ')'; }).join(', '))) + '</div>';
+  if (c.none) x += '<div class="small">' + esc(bi('Could not be computed for any company: ' + c.none + ' — ' + scrCovNames(c.dead, 'en', 4),
+    'किसी भी कंपनी के लिए नहीं निकलीं: ' + c.none + ' — ' + scrCovNames(c.dead, 'hi', 4))) + '</div>';
+  if (c.struct) x += '<div class="small muted">' + esc(bi('Cannot be checked from free data at all, and never counted as run: ' + c.struct,
+    'मुफ़्त आँकड़ों से कभी नहीं जाँची जा सकतीं, और कभी चली हुई नहीं गिनी जातीं: ' + c.struct)) + '</div>';
+  if (c.gap) x += '<div class="small">' + esc(bi(c.gap + ' companies had at least one check their own data could not answer; their row says which',
+    c.gap + ' कंपनियों में कम से कम एक जाँच का जवाब उनके अपने आँकड़ों में नहीं था; उनकी पंक्ति में लिखा है')) + '</div>';
+  return x;
+}
 function scrCoverageLine() {
   var c = scrCoverage();
-  return bi(c.solid + ' of ' + c.total + ' checks ran · ' + c.approx + ' approximate · ' + c.na + ' not available',
-    c.solid + ' में से ' + c.total + ' जाँच चलीं · ' + c.approx + ' अनुमानित · ' + c.na + ' उपलब्ध नहीं');
+  // 6.90: this line describes what the two screens CAN ask for, so it never says a check "ran" - only a run can.
+  return bi('Across both screens, ' + c.solid + ' of ' + c.total + ' checks can be computed from this data · ' + c.approx + ' only approximately · ' + c.na + ' cannot be computed at all',
+    'दोनों स्क्रीन मिलाकर, ' + c.total + ' में से ' + c.solid + ' जाँचें इन आँकड़ों से निकल सकती हैं · ' + c.approx + ' सिर्फ़ अनुमान से · ' + c.na + ' बिलकुल नहीं निकल सकतीं');
 }
 function renderScreener(main) {
   main = main || document.getElementById('main');
@@ -515,9 +555,15 @@ function renderScreener(main) {
   x += '</div>';
 
   // the honest line, always visible: what this screen can and cannot check
-  x += '<div class="card scr-cov"><div class="small"><b>' + esc(scrCoverageLine()) + '</b></div>';
-  x += '<div class="hint">' + bi('A dash means the check could not be made. It is never counted as a pass and never hidden. This preset asks ' + P.ids.length + ' conditions: ' + pc.solid + ' checked, ' + pc.approx + ' approximate, ' + pc.na + ' not available.',
-    'डैश का मतलब है कि जाँच नहीं हो सकी। उसे कभी पास नहीं गिना जाता और कभी छिपाया नहीं जाता। यह कसौटी ' + P.ids.length + ' शर्तें पूछती है: ' + pc.solid + ' जाँची जाती हैं, ' + pc.approx + ' अनुमानित, ' + pc.na + ' उपलब्ध नहीं।') + '</div>';
+  // 6.90: when a run is on screen the card counts that run, from the same rows the table below is built from;
+  // before a run it says what the screens CAN check, which is a different sentence and never claims anything ran.
+  var runRows = SCR_STATE.rows.length ? SCR_STATE.rows : ((SCR_MKT.busy && SCR_MKT.covRows && SCR_MKT.covRows.length) ? SCR_MKT.covRows : null);
+  var runIds = SCR_STATE.rows.length ? scrPresetIds() : ((SCR_MKT.ids && SCR_MKT.ids.length) ? SCR_MKT.ids : scrPresetIds());
+  x += '<div class="card scr-cov">';
+  if (runRows) x += scrRunCoverageHtml(runRows, runIds);
+  else x += '<div class="small"><b>' + esc(scrCoverageLine()) + '</b></div>';
+  x += '<div class="hint">' + bi('A dash means the check could not be made. It is never counted as a pass and never hidden. This preset asks ' + P.ids.length + ' conditions: from the free data the app can check ' + pc.solid + ' of them, ' + pc.approx + ' only approximately, and ' + pc.na + ' not at all.',
+    'डैश का मतलब है कि जाँच नहीं हो सकी। उसे कभी पास नहीं गिना जाता और कभी छिपाया नहीं जाता। यह कसौटी ' + P.ids.length + ' शर्तें पूछती है: मुफ़्त आँकड़ों से ' + pc.solid + ' जाँची जा सकती हैं, ' + pc.approx + ' सिर्फ़ अनुमान से, और ' + pc.na + ' बिलकुल नहीं।') + '</div>';
   x += '<div class="hint">' + bi('Data: Upstox company fundamentals (income statement, cash flow, key ratios, shareholding) and the app\'s own price history. Not investment advice.', 'आँकड़े: Upstox की कंपनी बुनियादी जानकारी (लाभ-हानि, नकदी प्रवाह, मुख्य अनुपात, शेयरधारिता) और ऐप का अपना भाव इतिहास। यह निवेश की सलाह नहीं है।') + '</div></div>';
 
   // 6.88: the per-check table for the run that is on screen
@@ -757,11 +803,20 @@ function scrScanOne(item, ends) {
     return { ts: Date.now(), c: ctx, symbol: item.symbol, name: item.name, isin: item.isin, scope: SCR_MKT.scope, dead: dead };
   });
 }
+// 6.90: a token that stopped working, or a rate limit, is not this company's missing data. The scan stops and says so
+// in one sentence, keeping every company it already read - a scan that quietly marks the rest missing looks exactly
+// like a portfolio with nothing in it.
+function scrFatalLine(kind, done, total) {
+  if (kind === 'rate') return bi('Upstox stopped the scan at ' + done + ' of ' + total + ' companies because its rate limit was reached. Every company already read is kept. Wait a few minutes, then scan again to continue.',
+    'Upstox की सीमा पूरी होने पर स्कैन ' + total + ' में से ' + done + ' कंपनियों पर रुक गया। जो पढ़ा गया वह सहेजा है। कुछ मिनट बाद फिर स्कैन करें, वहीं से आगे चलेगा।');
+  return bi('The Upstox token stopped working at ' + done + ' of ' + total + ' companies, so the scan stopped rather than reading nothing. Every company already read is kept. Save the token again in API keys, then scan to finish the rest.',
+    'Upstox टोकन ने ' + total + ' में से ' + done + ' कंपनियों पर काम करना बंद कर दिया, इसलिए स्कैन रुक गया। जो पढ़ा गया वह सहेजा है। API keys में टोकन फिर सहेजें, फिर स्कैन करें।');
+}
 // paced: 3 in flight, a short pause between batches, so the run stays under Upstox's 500-a-minute standard budget
 function scrMarketScan() {
   if (SCR_MKT.busy) return Promise.resolve();
   if (!window.Upstox || !window.Upstox.hasToken()) { SCR_MKT.err = bi('The Upstox token is locked or not saved, so the market cannot be scanned. Open API keys and unlock it first.', 'Upstox टोकन लॉक है या सहेजा नहीं गया, इसलिए बाज़ार स्कैन नहीं हो सकता। पहले API keys खोलकर टोकन अनलॉक करें।'); renderScreener(); return Promise.resolve(); }
-  SCR_MKT.busy = true; SCR_MKT.stop = false; SCR_MKT.err = ''; SCR_MKT.done = 0; SCR_MKT.missing = 0;
+  SCR_MKT.busy = true; SCR_MKT.stop = false; SCR_MKT.err = ''; SCR_MKT.done = 0; SCR_MKT.missing = 0; SCR_MKT.fatalKind = ''; SCR_MKT.waitUntil = 0;
   // 6.88: what this screen needs from Upstox, and the running per-check counts
   SCR_MKT.ids = scrPresetIds();
   SCR_MKT.ends = scrEndsFor(SCR_MKT.ids);
@@ -777,6 +832,20 @@ function scrMarketScan() {
     var i = 0;
     function step() {
       if (SCR_MKT.stop || i >= todo.length) return Promise.resolve();
+      // 6.90: 5 endpoints x 3 companies per batch is 15 requests, and 500 companies cost 2,500 - more than Upstox's
+      // 2,000 per 30 minutes. Rather than run into a 429 that empties the screen, the scan waits for the window to
+      // roll over and says when it will continue. What it already read is kept either way.
+      var cost = 3 * ((SCR_MKT.ends && SCR_MKT.ends.length) || 3);
+      var nowMs = Date.now();
+      if (!SCR_MKT.quota || nowMs - SCR_MKT.quota.start > 30 * 60000) SCR_MKT.quota = { start: nowMs, used: 0 };
+      if (1900 - SCR_MKT.quota.used < cost) {
+        var waitMs = SCR_MKT.quota.start + 30 * 60000 - nowMs;
+        SCR_MKT.waitUntil = nowMs + waitMs;
+        renderScreener();
+        return new Promise(function (r) { setTimeout(r, Math.max(5000, waitMs + 1000)); }).then(step);
+      }
+      SCR_MKT.quota.used += cost;
+      SCR_MKT.waitUntil = 0;
       var batch = todo.slice(i, i + 3);
       i += 3;
       return Promise.all(batch.map(function (it) {
@@ -785,7 +854,11 @@ function scrMarketScan() {
           // 6.88: the per-check counts go up as the scan runs, so he watches the gap close instead of a blank screen
           try { SCR_MKT.covRows.push({ checks: scrRowResult({ ctx: rec.c }, SCR_MKT.ids).checks }); } catch (e) { }
           if (SCR_MKT.covRows.length > 4000) SCR_MKT.covRows.splice(0, SCR_MKT.covRows.length - 4000);
-        }, function () { SCR_MKT.missing++; return null; });
+        }, function (e) {
+          // 6.90: a token that stopped working, or a rate limit, stops the scan; it is not this company's missing data
+          if (e && (e.kind === 'token' || e.kind === 'rate')) { SCR_MKT.stop = true; if (!SCR_MKT.fatalKind) SCR_MKT.fatalKind = e.kind; return null; }
+          SCR_MKT.missing++; return null;
+        });
       })).then(function () {
         SCR_MKT.done = Math.min(todo.length, i);
         if (SCR_MKT.done % 15 === 0 || SCR_MKT.done >= todo.length) { renderScreener(); }
@@ -800,6 +873,8 @@ function scrMarketScan() {
     var meta = { scope: SCR_MKT.scope, at: SCR_MKT.at, total: SCR_MKT.total, missing: SCR_MKT.missing, stopped: !!SCR_MKT.stop, src: SCR_MKT.src };
     try { localStorage.setItem(SCR_MKT_KEY, JSON.stringify(meta)); } catch (e) { }
     if (window.ScrCache) window.ScrCache.setMeta('last', meta);
+    // 6.90: one plain sentence about why it stopped, with the counts it reached, instead of a screen that looks empty
+    if (SCR_MKT.fatalKind) { SCR_MKT.err = scrFatalLine(SCR_MKT.fatalKind, SCR_MKT.done, SCR_MKT.total); SCR_MKT.fatalKind = ''; }
     scrMarketRun();
   }).catch(function (e) {
     SCR_MKT.busy = false;
@@ -966,9 +1041,12 @@ function scrMarketCardHtml() {
   var partial = !!(mine && (mine.stopped || (total && read && read < total)));
   var stale = ageH !== null && ageH > 24;
   var x = '<div class="card scr-mkt' + ((partial || stale) ? ' warn-t' : '') + '">';
+  if (SCR_MKT.err) x += '<div class="small warn-t" role="alert">' + esc(SCR_MKT.err) + '</div>';   // 6.90: it was set but never shown
   if (SCR_MKT.busy) {
     x += '<b>' + bi('Scanning ' + (scope === 'nse' ? 'all NSE' : 'the Nifty 500') + '…', 'स्कैन चल रहा है…') + '</b> <span class="small muted">' + esc(SCR_MKT.done + ' / ' + (SCR_MKT.total || '?')) + '</span>';
     x += '<div class="hint">' + bi('It keeps every company it reads, so stopping and starting again continues where it left off. Upstox allows 2,000 requests per half hour, and this screen costs ' + ((SCR_MKT.ends && SCR_MKT.ends.length) || 3) + ' per company - that is the pace you are watching.', 'जो कंपनी पढ़ी जाती है वह सहेजी जाती है, इसलिए रोककर फिर शुरू करने पर वहीं से चलेगा। Upstox की सीमा हर आधे घंटे में 2,000 अनुरोध है और इस स्क्रीन पर हर कंपनी के ' + ((SCR_MKT.ends && SCR_MKT.ends.length) || 3) + ' लगते हैं।') + '</div>';
+    if (SCR_MKT.waitUntil) x += '<div class="small warn-t">' + esc(bi('Waiting for the Upstox quota to reset at ' + scrWhen(SCR_MKT.waitUntil) + ' - ' + SCR_MKT.done + ' of ' + (SCR_MKT.total || '?') + ' companies read so far, and everything read is kept.',
+      'Upstox कोटा ' + scrWhenHi(SCR_MKT.waitUntil) + ' को खुलने का इंतज़ार - अब तक ' + (SCR_MKT.total || '?') + ' में से ' + SCR_MKT.done + ' कंपनियाँ पढ़ी गईं, जो पढ़ा गया वह सहेजा है।')) + '</div>';
     if (SCR_MKT.covRows && SCR_MKT.covRows.length) x += scrCoverageTableHtml(SCR_MKT.covRows, SCR_MKT.ids || scrPresetIds());
   } else if (!mine && !rows) {
     x += '<b>' + bi('No market scan yet on this device', 'इस डिवाइस पर अभी बाज़ार स्कैन नहीं हुआ') + '</b>';

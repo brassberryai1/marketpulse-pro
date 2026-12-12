@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.89
+# MarketPulse Pro (web app) v6.90
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.90
+
+6.90 makes the Screener tell the truth about a run. The coverage card at the top used to state what the preset could ask for as if it had happened - "22 of 33 checks ran" - while the table under it showed checks that could not be computed for a single company. The card now counts the run that is on screen, from the same rows the table is built from: how many checks ran for every company, which ran for only some companies and for how many, which could not be computed for any, and which no free source can answer at all - those are never counted as run. Before any run it says what the screens can check, not what they did. A scan that meets an expired token or a rate limit now stops with one plain sentence naming how many companies it reached and keeping everything it read, instead of counting the rest as companies with no data, and that sentence is actually shown on the card. The scan also pauses itself when Upstox's 2,000-requests-per-30-minutes budget is nearly used and says when it will continue, so a full Nifty 500 run finishes instead of emptying itself at the limit.
 
 ## New in 6.89
 

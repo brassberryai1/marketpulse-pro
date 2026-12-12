@@ -630,7 +630,7 @@ function scrGroupCardHtml(g, gk, open, top) {
   var x = '<button type="button" class="scr-gcard' + (top ? ' top' : '') + (open ? ' open' : '') + '" data-scrgrp="' + esc(gk) + '" aria-expanded="' + open + '">';
   x += '<span class="scr-ring" style="--p:' + pct + '%"><i>' + esc(String(g.pass)) + '<small>/' + esc(String(g.checked)) + '</small></i></span>';
   x += '<span class="scr-gbig">' + esc(scrGroupCount(g.rows.length)) + '</span>';
-  x += '<span class="scr-gwho">' + esc(missed > 0 ? bi('missed ' + missed + (missed === 1 ? ' check' : ' checks'), missed + ' \u091c\u093e\u0902\u091a \u091b\u0942\u091f\u0940\u0902') : bi('pass every check', '\u0939\u0930 \u091c\u093e\u0902\u091a \u092a\u093e\u0938')) + '</span>';
+  x += '<span class="scr-gwho">' + esc(missed > 0 ? bi('missed ' + missed + (missed === 1 ? ' check' : ' checks'), missed + ' \u091c\u093e\u0902\u091a \u091b\u0942\u091f\u0940\u0902') : bi('passed every check we could read', '\u091c\u094b \u091c\u093e\u0902\u091a\u0947\u0902 \u092a\u0922\u093c\u0940 \u091c\u093e \u0938\u0915\u0940\u0902, \u0938\u092c \u092a\u093e\u0938')) + '</span>';
   x += '<span class="scr-gna' + (naN ? '' : ' none') + '">' + esc(naN ? bi(naN + ' with a check we could not read', naN + ' \u0915\u0940 \u090f\u0915 \u091c\u093e\u0902\u091a \u0928\u0939\u0940\u0902 \u092a\u0922\u093c\u0940 \u091c\u093e \u0938\u0915\u0940') : bi('nothing missing', '\u0915\u0941\u091b \u0928\u0939\u0940\u0902 \u091b\u0942\u091f\u093e')) + '</span>';
   x += '<span class="scr-gopen">' + esc(open ? bi('close', '\u092c\u0902\u0926 \u0915\u0930\u0947\u0902') : bi('open', '\u0916\u094b\u0932\u0947\u0902')) + '</span>';
   return x + '</button>';
@@ -690,7 +690,7 @@ function renderScreener(main) {
     if (P.mode === 'rank') rows.sort(function (a, b) { return (b.qualified - a.qualified) || (b.score - a.score); });
     var groups = scrScoreGroups(rows);
     var scored = rows.filter(function (r) { return !(typeof r.checked === 'number' && r.checked > 0) ? false : true; });
-    x += '<div class="card"><b>' + bi('By score', 'स्कोर के हिसाब से') + '</b> <span class="small muted">' + (SCR_STATE.scope !== 'mine' ? esc(scrMarketStamp()) + ' · ' : '') + esc(bi(qualified.length + ' of ' + scored.length + ' companies pass every check · highest score first', scored.length + ' में से ' + qualified.length + ' कंपनियाँ हर जाँच में पास · सबसे ऊँचा स्कोर पहले')) + (SCR_STATE.leftOut > 0 ? ' · ' + esc(scrLeftOutLine(SCR_STATE.leftOut)) : '') + '</span>';
+    x += '<div class="card"><b>' + bi('By score', 'स्कोर के हिसाब से') + '</b> <span class="small muted">' + (SCR_STATE.scope !== 'mine' ? esc(scrMarketStamp()) + ' · ' : '') + esc(bi(qualified.length + ' of ' + scored.length + ' companies pass all ' + scrPresetIds().length + ' checks · highest score first', scored.length + ' में से ' + qualified.length + ' कंपनियाँ सभी ' + scrPresetIds().length + ' जाँचों में पास · सबसे ऊँचा स्कोर पहले')) + (SCR_STATE.leftOut > 0 ? ' · ' + esc(scrLeftOutLine(SCR_STATE.leftOut)) : '') + '</span>';
     var idx = 0, firstGroup = true;
     x += '<div class="scr-gcards">';
     groups.forEach(function (g) {
@@ -1292,7 +1292,7 @@ function scrCustomCardHtml(screen, rows) {
     var fits = priced.filter(function (r) { return r.ctx.price <= cap; }).sort(function (a, b) { return (b.score || 0) - (a.score || 0); });
     var over = priced.filter(function (r) { return r.ctx.price > cap; }).sort(function (a, b) { return a.ctx.price - b.ctx.price; });
     var nop = q.length - priced.length;
-    x += '<div class="mt"><b>' + esc(bi('Fits ₹' + C.fmtNum(cap, 0) + ': ' + fits.length + ' of the ' + q.length + ' that pass every check', '₹' + C.fmtNum(cap, 0) + ' में आते हैं: ' + q.length + ' में से ' + fits.length)) + '</b></div>';
+    x += '<div class="mt"><b>' + esc(bi('Fits ₹' + C.fmtNum(cap, 0) + ': ' + fits.length + ' of the ' + q.length + ' that passed every check we could read', '₹' + C.fmtNum(cap, 0) + ' में आते हैं: ' + q.length + ' में से ' + fits.length)) + '</b></div>';
     if (fits.length) {
       x += fits.slice(0, 25).map(function (r) {
         var sh = scrShares(r.ctx.price, cap), cost = sh * r.ctx.price;

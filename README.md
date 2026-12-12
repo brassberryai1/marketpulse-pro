@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.98
+# MarketPulse Pro (web app) v6.99
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.99
+
+6.99 fixes the words on the Screener, not the numbers. The header of the By score block and the card under it both said 'pass every check' while counting different things: the header counts all 14 checks of the preset, three of which no free source can answer, so it reads 0 of 327; the card counts only the checks that could actually be read for those companies, so it reads 4 companies. Both figures were right and the shared wording made the screen look broken. The header now says '0 of 327 companies pass all 14 checks' and the card says 'passed every check we could read', and the capital line on a custom screen uses the same words. No count changed. A test also holds the meter rule: a check with no data draws a zero-width bar, never a full one.
 
 ## New in 6.98
 

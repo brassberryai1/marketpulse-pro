@@ -3209,3 +3209,11 @@ body:has(.tp-sec) .topbar { background: var(--bg); -webkit-backdrop-filter: none
 @media (prefers-reduced-motion: reduce) {
   .scr-gcard { transition: none; }
 }
+
+/* 6.96: two fixes the first render of 6.95 showed. The coverage bar collapsed to nothing (height was overridden), and
+   the ring's fraction wrapped onto a second line ("11" over "/11") instead of sitting beside it. */
+.scr-covbar { height: 12px !important; min-height: 12px; }
+.scr-covbar i { min-height: 12px; }
+.scr-ring i { display: flex; flex-direction: row; align-items: baseline; justify-content: center; gap: 1px; line-height: 1; }
+.scr-ring i small { font-size: 10px; line-height: 1; }
+.ui-ring i { display: flex; align-items: center; justify-content: center; line-height: 1; }

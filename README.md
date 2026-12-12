@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.95
+# MarketPulse Pro (web app) v6.96
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.96
+
+6.96 fixes two things the first render of 6.95 showed: the coverage bar collapsed to nothing, and a score ring's fraction wrapped onto a second line instead of sitting beside the number. Layout only, no logic.
 
 ## New in 6.95
 

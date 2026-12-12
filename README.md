@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.86
+# MarketPulse Pro (web app) v6.87
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.87
+
+6.87 lets the Screener score be opened. The pills told him a company passed 9 of 11 checks, but there was no way to see which companies those were. The results are grouped now by how many of the applicable checks each company passed, highest score first: each group says its score and how many companies are in it, and opening it lists those companies with their ISIN and last price. The denominator is the checks that actually applied to that company - the same number its own row shows - so a group can never say 9/11 while the row inside it says 9/14. A company with no applicable check at all is not a zero score: it has its own group, labelled Checks not possible, and is counted as neither a pass nor a fail. The per-company row is unchanged: open it to see which checks passed and which could not be made, and the badge now says in words what its two numbers mean.
 
 ## New in 6.86
 

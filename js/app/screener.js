@@ -17,7 +17,7 @@
  */
 'use strict';
 
-var SCR_STATE = { preset: 'a', scope: 'mine', customId: '', running: false, rows: [], at: 0, err: '', open: {}, done: 0, total: 0, note: '' };   // 6.78: scope = mine | market | nse
+var SCR_STATE = { preset: 'a', scope: 'mine', customId: '', running: false, rows: [], at: 0, err: '', open: {}, groups: {}, done: 0, total: 0, note: '' };   // 6.78: scope = mine | market | nse
 
 // ---------------- the conditions, written once ----------------
 // kind: 'solid' | 'approx' | 'na'.  val(ctx) returns a number, or null when it could not be worked out.
@@ -365,7 +365,7 @@ function scrRun() {
   var list = allHold.filter(function (one) { return scrLiveKeep(one, null); });
   SCR_STATE.leftOut = allHold.length - list.length;
   var P = SCR_PRESETS.filter(function (p) { return p.id === SCR_STATE.preset; })[0] || SCR_PRESETS[0];
-  SCR_STATE.err = ''; SCR_STATE.note = ''; SCR_STATE.rows = []; SCR_STATE.open = {};
+  SCR_STATE.err = ''; SCR_STATE.note = ''; SCR_STATE.rows = []; SCR_STATE.open = {}; SCR_STATE.groups = {};
   if (!list.length) { SCR_STATE.err = bi('No share in your holdings carries an ISIN, so there is nothing to screen.', 'आपकी होल्डिंग्स में किसी शेयर के पास ISIN नहीं है, इसलिए स्क्रीन करने को कुछ नहीं है।'); renderScreener(); return; }
   if (!window.Upstox || !window.Upstox.hasToken()) { SCR_STATE.err = bi('The Upstox token is locked or not saved, so the fundamentals cannot be read. Open API keys and unlock it first.', 'Upstox टोकन लॉक है या सहेजा नहीं गया, इसलिए बुनियादी आँकड़े नहीं पढ़े जा सकते। पहले API keys खोलकर टोकन अनलॉक करें।'); renderScreener(); return; }
   SCR_STATE.running = true; SCR_STATE.done = 0; SCR_STATE.total = list.length; SCR_STATE.at = Date.now();
@@ -488,14 +488,29 @@ function renderScreener(main) {
   if (SCR_STATE.rows.length) {
     var rows = SCR_STATE.rows.slice();
     var qualified = rows.filter(function (r) { return r.qualified; });
-    var rest = rows.filter(function (r) { return !r.qualified; });
-    if (P.mode === 'rank') { rows.sort(function (a, b) { return (b.qualified - a.qualified) || (b.score - a.score); }); qualified = rows.filter(function (r) { return r.qualified; }); rest = rows.filter(function (r) { return !r.qualified; }); }
-    x += '<div class="card"><b>' + bi('Passes ' + P.en, P.hi + ' में पास') + '</b> <span class="small muted">' + (SCR_STATE.scope !== 'mine' ? esc(scrMarketStamp()) + ' · ' : '') + esc(bi(qualified.length + ' of ' + rows.length + ' companies', rows.length + ' में से ' + qualified.length + ' कंपनियाँ')) + (SCR_STATE.leftOut > 0 ? ' · ' + esc(scrLeftOutLine(SCR_STATE.leftOut)) : '') + '</span>';
-    x += qualified.length ? qualified.map(function (r, i) { return scrRowHtml(r, i, P); }).join('') : '<div class="hint mt">' + bi('None of your holdings clears every check in this preset. That is a result, not an error.', 'इस कसौटी की हर जाँच आपकी कोई होल्डिंग नहीं पार करती। यह भी नतीजा है, गड़बड़ नहीं।') + '</div>';
+    if (P.mode === 'rank') rows.sort(function (a, b) { return (b.qualified - a.qualified) || (b.score - a.score); });
+    var groups = scrScoreGroups(rows);
+    var scored = rows.filter(function (r) { return !(typeof r.checked === 'number' && r.checked > 0) ? false : true; });
+    x += '<div class="card"><b>' + bi('By score', 'स्कोर के हिसाब से') + '</b> <span class="small muted">' + (SCR_STATE.scope !== 'mine' ? esc(scrMarketStamp()) + ' · ' : '') + esc(bi(qualified.length + ' of ' + scored.length + ' companies pass every check · highest score first', scored.length + ' में से ' + qualified.length + ' कंपनियाँ हर जाँच में पास · सबसे ऊँचा स्कोर पहले')) + (SCR_STATE.leftOut > 0 ? ' · ' + esc(scrLeftOutLine(SCR_STATE.leftOut)) : '') + '</span>';
+    var idx = 0;
+    groups.forEach(function (g) {
+      if (g.none) { idx += g.rows.length; return; }
+      var gk = 'g_' + g.key;
+      var gopen = !!SCR_STATE.groups[gk];
+      x += '<button type="button" class="scr-row scr-grp" data-scrgrp="' + esc(gk) + '" aria-expanded="' + gopen + '"><span class="scr-sym">' + esc(scrGroupLabel(g)) + '</span><span class="scr-nm">' + esc(scrGroupCount(g.rows.length)) + '</span><span class="scr-chev">' + (gopen ? '▾' : '▸') + '</span></button>';
+      if (gopen) x += g.rows.map(function (r) { r.inGroup = 1; return scrRowHtml(r, idx++, P); }).join('');
+      else idx += g.rows.length;
+    });
+    if (!scored.length) x += '<div class="hint mt">' + bi('No company could be scored in this preset. That is a result, not an error.', 'इस कसौटी में कोई कंपनी जाँची नहीं जा सकी। यह भी नतीजा है, गड़बड़ नहीं।') + '</div>';
     x += '</div>';
-    if (rest.length) {
-      x += '<div class="card"><b>' + bi('Did not clear it', 'पास नहीं हुईं') + '</b> <span class="small muted">' + esc(bi(rest.length + ' companies', rest.length + ' कंपनियाँ')) + '</span>';
-      x += rest.map(function (r, i) { return scrRowHtml(r, qualified.length + i, P); }).join('');
+    // 6.87: a company with no applicable check is not a zero score - it gets its own group, named for what happened
+    var noneG = groups.filter(function (g) { return g.none; })[0];
+    if (noneG) {
+      var nk = 'g_none';
+      var nopen = !!SCR_STATE.groups[nk];
+      x += '<div class="card"><button type="button" class="scr-row scr-grp" data-scrgrp="' + nk + '" aria-expanded="' + nopen + '"><span class="scr-sym">' + esc(scrGroupLabel(noneG)) + '</span><span class="scr-nm">' + esc(scrGroupCount(noneG.rows.length)) + '</span><span class="scr-chev">' + (nopen ? '▾' : '▸') + '</span></button>';
+      x += '<div class="hint">' + bi('No check could be made for these companies, so they are neither a pass nor a fail. Open one to see what was missing.', 'इन कंपनियों के लिए कोई जाँच नहीं हो सकी, इसलिए ये न पास हैं न फेल। किसी को खोलकर देखें कि क्या नहीं मिला।') + '</div>';
+      if (nopen) x += noneG.rows.map(function (r) { r.inGroup = 1; return scrRowHtml(r, idx++, P); }).join('');
       x += '</div>';
     }
   }
@@ -512,33 +527,72 @@ function renderScreener(main) {
     };
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-scrcustom]'), function (b) {
-    b.onclick = function () { SCR_STATE.preset = 'custom'; SCR_STATE.customId = b.getAttribute('data-scrcustom'); SCR_STATE.rows = []; SCR_STATE.open = {}; renderScreener(); };
+    b.onclick = function () { SCR_STATE.preset = 'custom'; SCR_STATE.customId = b.getAttribute('data-scrcustom'); SCR_STATE.rows = []; SCR_STATE.open = {}; SCR_STATE.groups = {}; renderScreener(); };
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-scrnew]'), function (b) {
     b.onclick = function () { openScreenBuilder(''); };
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-scrpreset]'), function (b) {
-    b.onclick = function () { SCR_STATE.preset = b.getAttribute('data-scrpreset'); SCR_STATE.open = {}; renderScreener(); };
+    b.onclick = function () { SCR_STATE.preset = b.getAttribute('data-scrpreset'); SCR_STATE.open = {}; SCR_STATE.groups = {}; renderScreener(); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-scrgrp]'), function (b) {
+    b.onclick = function () { var k = b.getAttribute('data-scrgrp'); SCR_STATE.groups[k] = !SCR_STATE.groups[k]; renderScreener(); };
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-scrrow]'), function (b) {
-    b.onclick = function () { var i = b.getAttribute('data-scrrow'); SCR_STATE.open[i] = !SCR_STATE.open[i]; renderScreener(); };
+    b.onclick = function () { var k = b.getAttribute('data-scrrow'); SCR_STATE.open[k] = !SCR_STATE.open[k]; renderScreener(); };
   });
 }
 function scrWhen(ms) { return new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }) + ' IST'; }
 function scrWhenHi(ms) { return new Date(ms).toLocaleString('hi-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }); }
+/* 6.87: the results are grouped by how many of the applicable checks each company passed, highest score first,
+ * because a score he cannot open is a number he cannot use. The denominator is the checks that actually applied to
+ * that company (row.checked = pass + fail), the same number its own row shows, so a group can never say 9/11 while
+ * the row inside it says 9/14. A company with no applicable check at all (0/0) is not a zero score: it gets its own
+ * group, labelled as checks not possible, and is never counted as a pass or a fail. */
+function scrScoreGroups(rows) {
+  var map = {}, order = [];
+  (rows || []).forEach(function (r) {
+    var checked = (typeof r.checked === 'number' && isFinite(r.checked)) ? r.checked : 0;
+    var pass = (typeof r.pass === 'number' && isFinite(r.pass)) ? r.pass : 0;
+    var none = !(checked > 0);
+    var key = none ? 'none' : ('s' + pass + '_' + checked);
+    if (!map[key]) { map[key] = { key: key, pass: pass, checked: checked, none: none, rows: [] }; order.push(map[key]); }
+    map[key].rows.push(r);
+  });
+  order.forEach(function (g) { g.ratio = g.none ? -1 : g.pass / g.checked; });
+  order.sort(function (a, b) {
+    if (a.none !== b.none) return a.none ? 1 : -1;
+    return (b.ratio - a.ratio) || (b.pass - a.pass) || (b.checked - a.checked);
+  });
+  return order;
+}
+function scrGroupLabel(g) {
+  return g.none ? bi('Checks not possible', 'जाँच संभव नहीं') : (g.pass + '/' + g.checked);
+}
+function scrGroupCount(n) { return bi(n + (n === 1 ? ' company' : ' companies'), n + ' कंपनियाँ'); }
+function scrRowKey(r, i) { return String(r.isin || ('i' + i)); }
+function scrRowMeta(r) {
+  var bits = [];
+  if (r.isin) bits.push(esc(r.isin));
+  var px = (r.ctx && +r.ctx.price > 0) ? +r.ctx.price : null;
+  bits.push(px !== null ? esc(bi('last price ', 'आखिरी भाव ') + C.fmtINR(px, 2)) : esc(bi('no last price', 'कोई आखिरी भाव नहीं')));
+  return '<div class="small muted scr-meta">' + bits.join(' · ') + '</div>';
+}
 function scrRowHtml(r, i, P) {
-  var open = !!SCR_STATE.open[i];
+  var rk = scrRowKey(r, i);
+  var open = !!SCR_STATE.open[rk];
   var symTxt = String(r.symbol || '');
   if (/^IN[A-Z0-9]{9}\d$/.test(symTxt.toUpperCase())) symTxt = '';   // an ISIN is never the leading label
-  var head = '<button type="button" class="scr-row" data-scrrow="' + i + '" aria-expanded="' + open + '"><span class="scr-sym">' + esc(symTxt || r.name || '') + '</span><span class="scr-nm">' + esc(symTxt ? (r.name || '') : '') + '</span>';
+  var head = '<button type="button" class="scr-row" data-scrrow="' + esc(rk) + '" aria-expanded="' + open + '"><span class="scr-sym">' + esc(symTxt || r.name || '') + '</span><span class="scr-nm">' + esc(symTxt ? (r.name || '') : '') + '</span>';
   if (r.failed) head += '<span class="scr-badge na" title="' + esc(r.reason || '') + '">' + esc(scrWhyShort(r.why)) + '</span>';
   else if (!(typeof r.pass === 'number' && typeof r.checked === 'number' && isFinite(r.pass) && isFinite(r.checked))) {
     // 6.78: a row that was never scored shows a dash and says why. A fraction made of two missing numbers is the
     // exact kind of plausible wrong output this screen must never print.
     head += '<span class="scr-badge na" title="' + esc(bi('this company has not been scored yet', 'यह कंपनी अभी जाँची नहीं गई')) + '">— ' + esc(bi('not scored', 'जाँच नहीं हुई')) + '</span>';
   }
-  else head += '<span class="scr-badge ' + (r.qualified ? 'pass' : 'fail') + '">' + (r.qualified ? '✓' : '✗') + ' ' + esc(bi(r.pass + '/' + r.checked, r.pass + '/' + r.checked)) + (r.na ? ' · ' + r.na + ' —' : '') + '</span>';
+  else head += '<span class="scr-badge ' + (r.qualified ? 'pass' : 'fail') + '" title="' + esc(bi(r.pass + ' of ' + r.checked + ' checks passed' + (r.na ? ' · ' + r.na + ' could not be checked' : ''), r.checked + ' में से ' + r.pass + ' जाँच पास' + (r.na ? ' · ' + r.na + ' जाँची नहीं जा सकीं' : ''))) + '">' + (r.qualified ? '✓' : '✗') + ' ' + esc(bi(r.pass + '/' + r.checked, r.pass + '/' + r.checked)) + (r.na ? ' · ' + r.na + ' —' : '') + '</span>';
   head += '<span class="scr-chev">' + (open ? '▾' : '▸') + '</span></button>';
+  if (r.inGroup) head += scrRowMeta(r);
   if (!open) return head;
   var body = '<div class="scr-list">';
   if (r.failed) body += '<div class="hint">' + esc(r.reason || '') + '</div>';

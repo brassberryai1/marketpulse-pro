@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.82
+# MarketPulse Pro (web app) v6.83
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.83
+
+6.83 makes the FD scan read a receipt in whatever words the bank or the company printed it. One advice says Deposit Amount, another Amount Deposited, another Principal Amount, another Deposit Rs; one says Maturity Value, another Payable on Maturity or Amount at Maturity; one says Rate of Interest, another ROI or Rate of Int.; one says Tenure (Months), another Duration, Term or Tenor. All of those wordings are read now, through the punctuation the scan leaves behind - a dot inside the label, a stray comma, a bracket, a "t" where the colon was - and the three layouts that already worked still work: label and value on one line, a table with the label row above the value row, and the labels printed first with the values after them. A company deposit advice now takes its institution from its own letterhead instead of the bank the money is collected through, so an NBFC receipt that names HDFC only in a Collecting Branch line reads as the company it is with. A figure the page does not carry is still left blank: nothing is guessed to fill it, and a principal worked out from the page's own maturity amount is still marked as worked out. His own Shriram Finance receipt reads exactly as it did in 6.80 - Rs 93,514, 12 months, 7.70%, maturity Rs 1,00,714 - and the duplicate check and the partly-read rule from 6.81 and 6.82 are untouched.
 
 ## New in 6.82
 

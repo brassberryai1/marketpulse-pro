@@ -1,5 +1,10 @@
 /* MarketPulse Pro - FD receipt text parser (pure functions, no DOM).
  * Works in the browser (window.FdParse) and in node (module.exports), so it can be tested: node tests/fdparse.test.js
+ * 6.83: the same figure is printed under different words on different advices. Each field's labels are now a set of
+ * wordings ("Deposit Amount", "Amount Deposited", "Principal Amount", "Deposit Rs", "Payable on Maturity", "ROI",
+ * "Duration", "Tenor" ...), matched word by word with any punctuation, spacing or bracket between the words and with
+ * an optional currency note after them, so a receipt written in another bank's or another company's words reads the
+ * same as his. A field the page does not carry is left blank; nothing is guessed to fill it.
  * 2.8.0: amounts are read from the same line / table cell as their label ("Maturity Amount | INR 471968.00"),
  * dates, years, PIN codes, phone, account and FD numbers are never taken as amounts, and an amount must be
  * >= 1,000 and not look like a year (1900-2100). When the receipt prints no principal it is worked out from the
@@ -88,9 +93,25 @@
     return NaN;
   }
 
-  const BANKS = ['State Bank of India', 'SBI', 'HDFC Bank', 'ICICI Bank', 'Axis Bank', 'Kotak Mahindra Bank', 'Punjab National Bank', 'PNB', 'Bank of Baroda', 'Canara Bank', 'Union Bank of India', 'Bank of India', 'IndusInd Bank', 'Yes Bank', 'IDFC First Bank', 'IDBI Bank', 'Federal Bank', 'Indian Bank', 'Indian Overseas Bank', 'Central Bank of India', 'UCO Bank', 'Bank of Maharashtra', 'Punjab & Sind Bank', 'AU Small Finance Bank', 'Equitas Small Finance Bank', 'Ujjivan Small Finance Bank', 'Suryoday Small Finance Bank', 'Utkarsh Small Finance Bank', 'Jana Small Finance Bank', 'RBL Bank', 'Bandhan Bank', 'DCB Bank', 'Karur Vysya Bank', 'South Indian Bank', 'City Union Bank', 'Karnataka Bank', 'Tamilnad Mercantile Bank', 'Saraswat Bank', 'Cosmos Bank', 'TJSB', 'SVC Bank', 'Kalupur Commercial Co-operative Bank', 'Ahmedabad Mercantile Co-operative Bank', 'Nutan Nagarik Sahakari Bank', 'Ahmedabad District Co-operative Bank', 'Gujarat State Co-operative Bank', 'Post Office', 'India Post', 'Bajaj Finance', 'Shriram Finance', 'Mahindra Finance', 'LIC Housing Finance', 'PNB Housing Finance', 'Sundaram Finance', 'ICICI Home Finance', 'HDFC Ltd'];
-  const MAT_LABEL = /(maturity\s*(amount|value|amt)|amount\s*(on|at|payable\s*on)\s*maturity|maturity\s*proceeds)\s*(\(\s*(rs|inr|₹)\.?\s*\))?\s*[:\-|]?/i;
-  const PRIN_LABEL = /(principal(\s*amount)?|deposit\s*amount|amount\s*of\s*(the\s*)?deposit|deposit\s*amt|amount\s*deposited|investment\s*amount|fd\s*amount|term\s*deposit\s*amount|(?<!maturity\s{0,3})(?<!interest\s{0,3})\bamount\s*\(?(rs|inr|₹)|(?<!maturity\s{0,3})(?<!interest\s{0,3})\bamount\b(?!\s*(on|at|payable)\s*maturity))\s*(\(\s*(rs|inr|₹)\.?\s*\))?\s*[:\-|]?/i;
+  const BANKS = ['State Bank of India', 'SBI', 'HDFC Bank', 'ICICI Bank', 'Axis Bank', 'Kotak Mahindra Bank', 'Punjab National Bank', 'PNB', 'Bank of Baroda', 'Canara Bank', 'Union Bank of India', 'Bank of India', 'IndusInd Bank', 'Yes Bank', 'IDFC First Bank', 'IDBI Bank', 'Federal Bank', 'Indian Bank', 'Indian Overseas Bank', 'Central Bank of India', 'UCO Bank', 'Bank of Maharashtra', 'Punjab & Sind Bank', 'AU Small Finance Bank', 'Equitas Small Finance Bank', 'Ujjivan Small Finance Bank', 'Suryoday Small Finance Bank', 'Utkarsh Small Finance Bank', 'Jana Small Finance Bank', 'RBL Bank', 'Bandhan Bank', 'DCB Bank', 'Karur Vysya Bank', 'South Indian Bank', 'City Union Bank', 'Karnataka Bank', 'Tamilnad Mercantile Bank', 'Saraswat Bank', 'Cosmos Bank', 'TJSB', 'SVC Bank', 'Kalupur Commercial Co-operative Bank', 'Ahmedabad Mercantile Co-operative Bank', 'Nutan Nagarik Sahakari Bank', 'Ahmedabad District Co-operative Bank', 'Gujarat State Co-operative Bank', 'Post Office', 'India Post', 'Bajaj Finance', 'Shriram Finance', 'Mahindra Finance', 'LIC Housing Finance', 'PNB Housing Finance', 'Sundaram Finance', 'ICICI Home Finance', 'HDFC Ltd',
+    'Bajaj Finance Ltd', 'Tata Capital', 'Tata Capital Financial Services', 'Aditya Birla Capital', 'Aditya Birla Finance', 'Muthoot Finance', 'Muthoot Fincorp', 'Manappuram Finance', 'Cholamandalam Investment', 'Cholamandalam Investment and Finance', 'L&T Finance', 'Larsen & Toubro Finance', 'Piramal Finance', 'Piramal Capital', 'HDB Financial Services', 'IIFL Finance', 'Poonawalla Fincorp', 'Shriram City Union Finance', 'Kotak Mahindra Prime', 'Hero FinCorp', 'TVS Credit', 'Sammaan Capital', 'UGRO Capital', 'MAS Financial Services', 'Arman Financial Services', 'CreditAccess Grameen', 'Sundaram Home Finance', 'Shriram Housing Finance', 'SBI Card'];
+  // ---- 6.83: one field, many words ----
+  // Every bank and every finance company prints its own wording for the same figure. A label is matched word by word,
+  // with any punctuation, spacing or bracket allowed between the words (OCR leaves a dot, a stray comma or a bracket
+  // in there), case-insensitively, with an optional currency note after it: "(Rs.)", "Rs.", "INR", "₹".
+  const GAP = '[ \\t.:;,\\-\\/|_()\\[\\]]{0,4}';
+  const CURR = '(?:' + GAP + '(?:rs|inr|₹)\\.?' + GAP + ')?';
+  function escW(w) { return String(w).replace(/[.*+?^${}()|[\]\\]/g, c => { return '\\' + c; }); }
+  function lab(list) { return '(?:' + list.map(w => { return String(w).split(' ').map(escW).join(GAP); }).join('|') + ')'; }
+  // the wordings each field is printed under, longest first so a shorter wording cannot win over a longer one
+  const PRIN_WORDS = ['principal amount', 'principal amt', 'principal value', 'principal', 'deposit amount', 'deposit amt', 'deposit value', 'deposit rs', 'amount deposited', 'amount of deposit', 'amount of the deposit', 'amount invested', 'investment amount', 'sum deposited', 'fd amount', 'term deposit amount', 'tdr amount'];
+  const MAT_WORDS = ['maturity amount', 'maturity amt', 'maturity value', 'maturity proceeds', 'maturity payable', 'amount payable on maturity', 'amount on maturity', 'amount at maturity', 'payable on maturity', 'payable at maturity', 'value on maturity', 'redemption amount', 'redemption value'];
+  const RATE_WORDS = ['rate of interest', 'rate of int', 'interest rate', 'intt rate', 'int rate', 'roi', 'rate', 'interest'];
+  const TEN_WORDS = ['tenure of deposit', 'period of deposit', 'term of deposit', 'deposit tenure', 'deposit period', 'tenure', 'period', 'term', 'duration', 'tenor'];
+  // a bare "Amount" is still a principal only when it is not the maturity amount or the interest amount
+  const BARE_AMT = '(?<!maturity\\s{0,3})(?<!interest\\s{0,3})\\bamount\\s*\\(?(rs|inr|₹)|(?<!maturity\\s{0,3})(?<!interest\\s{0,3})\\bamount\\b(?!\\s*(on|at|payable)\\s*maturity)';
+  const MAT_LABEL = new RegExp(lab(MAT_WORDS) + '\\b' + CURR + '[ \\t.:;,\\-\\/|]{0,4}', 'i');
+  const PRIN_LABEL = new RegExp('(?:' + lab(PRIN_WORDS) + '\\b' + CURR + '|' + BARE_AMT + ')', 'i');
 
 
   // ---- 2.8.1: FD table read as a row of values (header row above, value row below; column layout) ----
@@ -187,7 +208,7 @@
     // Bank/Branch, Bank A/c, IFSC, MICR or branch field: a deposit advice names the bank the money moves through, and
     // taking that as the institution puts a wrong asset on the books. When the two cannot be told apart the field is
     // left blank, with a reason, instead of guessing.
-    const BANK_FIELD = /(bank\s*\/?\s*(branch|name)|^\W*branch\b|bank\s*a\/?c|a\/c\s*(no|number)|ifsc|micr|neft|rtgs|payable\s*at|collection\s*branch|home\s*branch|servicing\s*branch)/i;
+    const BANK_FIELD = /(bank\s*\/?\s*(branch|name)|^\W*branch\b|bank\s*a\/?c|a\/c\s*(no|number)|ifsc|micr|neft|rtgs|payable\s*at|collect(?:ing|ion)\s*branch|home\s*branch|servicing\s*branch|branch\s*address|drawn\s*on)/i;
     const hadBankField = s.split('\n').some(l => BANK_FIELD.test(l));
     // blank the value part of every bank field, keeping every position and line break where it was
     const noBank = s.split('\n').map(l => BANK_FIELD.test(l) ? l.replace(/([:(\-|]).*$/, (m, c) => { return c + blank(m.slice(1)); }) : l).join('\n');
@@ -215,6 +236,15 @@
         for (let li = 0; li < lines.length && !r.bank; li++) {
           const gb = lines[li].match(/\b([A-Z][A-Za-z]{2,20}(?:\s+[A-Z][A-Za-z]{1,20}){0,2}\s+Bank(?:\s+of\s+[A-Z][a-z]+)?)\b/);
           if (gb && !/^(the|your|our|nominee|branch|deposit|advice)\b/i.test(gb[1])) r.bank = gb[1];
+        }
+        // 6.83: a company deposit advice names its own company, not a bank ("SAMPLE FINANCE LIMITED"). The company on
+        // the letterhead is the institution; the collecting bank's name was already blanked above and is never it.
+        for (let li = 0; li < lines.length && !r.bank; li++) {
+          const gf = lines[li].match(/\b([A-Za-z][A-Za-z&.\-]{2,20}(?:\s+[A-Za-z][A-Za-z&.\-]{1,20}){0,3}\s+(?:finance|fincorp|capital|investments?|housing\s+finance)(?:\s+(?:limited|ltd\.?))?)(?![\w])/i);
+          // a letterhead is capitalised: every word of it starts with a capital, so a sentence that merely uses the
+          // word "finance" is never taken as the company
+          const nm = gf && gf[1];
+          if (nm && /^[A-Z]/.test(nm) && nm.split(/\s+/).every(w => { return /^[A-Z]/.test(w); }) && !/^(the|your|our|nominee|branch|deposit|advice|interest|maturity|amount|for|of|to)\b/i.test(nm)) r.bank = nm.replace(/\s{2,}/g, ' ');
         }
       }
     }
@@ -246,11 +276,16 @@
       if (isFinite(fv) && !(r.maturityAmount > 0 && fv === r.maturityAmount)) r.principal = fv;
     }
     if (r.principal > 0 && r.maturityAmount > 0 && r.principal === r.maturityAmount) r.principal = NaN;
-    const rm = flat.match(/(rate\s*of\s*interest|interest\s*rate|\broi\b|int\.?\s*rate|\brate)\s*(\(\s*%?\s*p\.?\s*a\.?\s*\))?\s*(%|p\.?a\.?)?\s*[:\-|]?\s*(\d{1,2}(?:\.\d{1,3})?)\s*%?/i);
-    if (rm && +rm[4] > 0 && +rm[4] < 20) r.rate = +rm[4];
+    // 6.83: any wording of the label ("Rate of Interest", "ROI", "Interest Rate", "Rate (%)") and the % / p.a. may
+    // sit before the number as well as after it
+    const RT = '(?:%|p\\.?' + GAP + 'a\\.?|per' + GAP + 'annum)';
+    const RGL = '[ \\t.:;,\\-\\/|_()\\[\\]]{0,6}';
+    const rm = flat.match(new RegExp(lab(RATE_WORDS) + '\\b' + RGL + '(?:' + RT + RGL + ')?(\\d{1,2}(?:\\.\\d{1,3})?)[ \\t]{0,3}%?', 'i'));
+    if (rm && +rm[1] > 0 && +rm[1] < 20) r.rate = +rm[1];
     else { const pm = flat.match(/(\d{1,2}\.\d{1,3})\s*%/); if (pm && +pm[1] < 20) r.rate = +pm[1]; }
-    r.startDate = dateAfter(flat, /(date\s*of\s*(deposit|issue|opening|investment)|deposit\s*date|start\s*date|value\s*date|opening\s*date|issue\s*date|booking\s*date|effective\s*date|period\s*from|\bfrom\b)/i);
-    r.maturityDate = dateAfter(flat, /(maturity\s*date|date\s*of\s*maturity|due\s*date|matur(es|ing|ity)\s*on|period\s*to|\bto\b)/i);
+    // 6.83: any wording of the date labels, with the same punctuation tolerance
+    r.startDate = dateAfter(flat, new RegExp(lab(['date of deposit', 'date of issue', 'date of opening', 'date of investment', 'date of commencement', 'deposit date', 'start date', 'value date', 'opening date', 'issue date', 'booking date', 'effective date', 'investment date', 'commencement date', 'period from']) + '|\\bfrom\\b', 'i'));
+    r.maturityDate = dateAfter(flat, new RegExp(lab(['maturity date', 'date of maturity', 'due date', 'redemption date', 'date of redemption', 'period to']) + '|matur(?:es|ing|ity)' + GAP + 'on|\\bto\\b', 'i'));
     // 2.8.1: the letter's own date ("Date: 2026-11-30" at the top of an advice) is neither start nor maturity
     const letter = {};s.split('\n').forEach(l => { if (/^\W{0,3}d[ao]te\s*[:\-.]\s*\S+\s*([-–]|$|\s{2,})/i.test(l)) allDates(l).forEach(x => { letter[+x.d] = 1; }); });
     const ds = allDates(flat).map(x => { return x.d; }).filter(d => { return !letter[+d]; }).sort((a, b) => { return a - b; });
@@ -262,10 +297,13 @@
     if (ds.length === 2 && /date\s*of\s*(deposit|issue|opening|investment)|deposit\s*date/i.test(flat) && /maturity\s*date|date\s*of\s*maturity/i.test(flat)) { r.startDate = ds[0]; r.maturityDate = ds[1]; }
     if (r.startDate && r.maturityDate && r.maturityDate <= r.startDate) { if (ds.length >= 2) { r.startDate = ds[0]; r.maturityDate = ds[ds.length - 1]; } }
     // 6.79: "Tenure (Months) 12" - the unit sits in brackets and the value may be on the line below it
-    const tmb = flat.match(/(?:period|tenure|term)\s*\(\s*(years?|yrs?|months?|mths?|days?)\s*\)\s*[:\-|]?\s*(\d{1,4})\b/i);
+    // 6.83: any wording of the label - "Tenure (Months) 12", "Duration 12 Months", "Tenor: 24 Months", "Term 3 Years"
+    const TN = lab(TEN_WORDS) + '\\b';
+    const TG = '[ \\t.:;,\\-\\/|_()\\[\\]]{0,6}';
+    const tmb = flat.match(new RegExp(TN + TG + '\\(\\s*(years?|yrs?|months?|mths?|days?)\\s*\\)' + TG + '[\\-|:]?' + TG + '(\\d{1,4})\\b', 'i'));
     const tm = tmb
       ? [tmb[0], /^y/i.test(tmb[1]) ? tmb[2] : '', /^m/i.test(tmb[1]) ? tmb[2] : '', /^d/i.test(tmb[1]) ? tmb[2] : '']
-      : flat.match(/(?:period|tenure|term)\s*[:\-|]?\s*(?:(\d{1,3})\s*(?:years?|yrs?|y)\b)?\s*(?:(\d{1,3})\s*(?:months?|mths?|m)\b)?\s*(?:(\d{1,4})\s*(?:days?|d)\b)?/i);
+      : flat.match(new RegExp(TN + TG + '[\\-|:]?' + TG + '(?:(\\d{1,3})\\s*(?:years?|yrs?|y)\\b)?' + TG + '(?:(\\d{1,3})\\s*(?:months?|mths?|m)\\b)?' + TG + '(?:(\\d{1,4})\\s*(?:days?|d)\\b)?', 'i'));
     if (tm && (tm[1] || tm[2] || tm[3])) { r.tenureMonths = (+tm[1] || 0) * 12 + (+tm[2] || 0); r.tenureDays = +tm[3] || 0; }
     // 6.79: the deposit's own number wins; the account number is only used when the page prints no deposit number, and
     // never when it is masked (00XXXXXXXXXX4085 is the bank account the money moves through, not this deposit)

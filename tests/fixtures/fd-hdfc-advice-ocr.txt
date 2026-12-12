@@ -1,0 +1,21 @@
+HDFC BANK LIMITED
+
+Fixed Deposit Advice
+Advice No : 0000000001                                  Date: 12-12-2026
+
+Name of Depositor t MR SAMPLE KUMAR
+Customer ID : 10000001
+
+Bank/Branch : HDFC BANK/NAVRANGPURA                     IFSC /MICR Code :  HDFC0000006/380240002
+
+Deposit No. : 50100000001
+
+Deposit Amount : Rs. 2,00,000.00
+Rate of Interest : 7.10% p.a.
+Tenure (Months) : 24
+Maturity Value : Rs. 2,30,000.00
+Date of Deposit : 12-12-2026
+Date of Maturity : 12-12-2028
+
+Nominee Name : SAMPLE DEVI
+Maturity Instructions : Renew Principal And Interest On Maturity

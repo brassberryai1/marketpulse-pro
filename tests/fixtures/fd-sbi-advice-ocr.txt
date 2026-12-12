@@ -1,0 +1,16 @@
+STATE BANK OF INDIA
+
+TERM DEPOSIT ADVICE  ( FRESH )
+Branch : SAMPLE NAGAR                          Date : 12-12-2026
+
+Depositor Name t MR SAMPLE KUMAR
+Term Deposit No. : 3SB0001234
+
+Principal Amount (Rs.) : 5,00,000.00
+Rate of Int. (% p.a.) : 6.80 %
+Amount at Maturity : 6,50,000.00
+Duration : 36 Months
+Value Date : 01-04-2026
+Due Date : 01-04-2029
+
+Nominee : SAMPLE DEVI

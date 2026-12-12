@@ -1,0 +1,19 @@
+SAMPLE FINANCE LIMITED
+
+Regd. Office: Plot No. 14A, Sample Industrial Estate, Sample City - 600032.
+Ph. 000-44-0000 0000   CIN : U00000XX0000XXX000000
+
+Name of Depositor t MR SAMPLE KUMAR
+Customer ID : 10000002
+
+Collecting Branch : HDFC BANK / NAVRANGPURA
+Bank A/c Number : OOXXXXXXXX4085    IFSC /MICR Code :  HDFC0000006/380240002
+
+Dear Depositor,
+We are happy to confirm your Deposit No. SFL-80000000 for Rs.2,50,000.00.
+
+Amount Deposited        ROI       Payable on Maturity    Term        Date of Deposit    Date of Maturity
+2,50,000.00             9.25%     3,20,000.00            18 Months   01-06-2026         01-12-2027
+
+Nominee : SAMPLE DEVI
+Maturity Instructions : Credit to SB A/c

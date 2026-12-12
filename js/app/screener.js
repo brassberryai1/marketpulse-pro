@@ -478,8 +478,17 @@ function scrCoverageTableHtml(rows, ids) {
   var n = (rows || []).length;
   if (!n) return '';
   var cov = scrCheckCoverage(rows, ids);
+  var structIds = {};
+  // 6.91: a check no free source can answer reads the same on every run, whatever the rows say, so the table and the
+  // card above it cannot disagree about it the way they could about everything else before 6.90
+  (ids || []).forEach(function (id) { if ((SCR_CONDS[id] || {}).kind === 'na') structIds[id] = 1; });
   var x = '<div class="mt"><div class="small"><b>' + esc(bi('Per check, over ' + n + ' companies', n + ' कंपनियों पर, हर जाँच')) + '</b> <span class="muted">' + esc(bi('how many it could be computed for', 'कितनी के लिए निकाली जा सकी')) + '</span></div>';
   x += cov.map(function (c) {
+    var d = SCR_CONDS[c.id] || {};
+    if (structIds[c.id]) {
+      // 6.91: never a computed count for a check no free source can answer, whatever the rows carry
+      return '<div class="small scr-covrow"><div class="scr-covtop"><span class="scr-covname">' + esc(bi(c.en, c.hi)) + '</span><b>0/' + n + '</b><span class="muted">' + esc(bi(n + ' not available', n + ' उपलब्ध नहीं')) + '</span></div><div class="hint scr-covwhy">' + esc(bi(d.why_en || 'no free source can answer this check', d.why_hi || 'मुफ़्त आँकड़ों से यह जाँच नहीं हो सकती')) + '</div></div>';
+    }
     // 6.89: the reason gets its own line and wraps in full - a sentence cut off mid-word is the same as no sentence
     return '<div class="small scr-covrow"><div class="scr-covtop"><span class="scr-covname">' + esc(bi(c.en, c.hi)) + '</span><b>' + c.got + '/' + n + '</b>' + (c.na ? '<span class="muted">' + esc(bi(c.na + ' not available', c.na + ' उपलब्ध नहीं')) + '</span>' : '') + '</div>' + (c.na && c.why ? '<div class="hint scr-covwhy">' + esc(c.why) + '</div>' : '') + '</div>';
   }).join('');
@@ -488,11 +497,11 @@ function scrCoverageTableHtml(rows, ids) {
 // 6.90: the card counts what the run actually found, from the same rows the table below is built from. It must be
 // impossible for the card to say a check ran when the table says it could not be computed for a single company.
 function scrRunCoverage(rows, ids) {
-  var n = (rows || []).length, all = 0, some = 0, none = 0, struct = 0, partial = [], dead = [], gap = 0;
+  var n = (rows || []).length, all = 0, some = 0, none = 0, struct = 0, partial = [], dead = [], gap = 0, structList = [];
   var structIds = {};
   (ids || []).forEach(function (id) { if ((SCR_CONDS[id] || {}).kind === 'na') structIds[id] = 1; });
   scrCheckCoverage(rows, ids).forEach(function (c) {
-    if (structIds[c.id]) { struct++; return; }          // no free source can answer it: not "ran", not a data failure
+    if (structIds[c.id]) { struct++; structList.push(c); return; }   // no free source can answer it: not "ran", not a data failure
     if (n > 0 && c.got === n) all++;
     else if (c.got > 0) { some++; partial.push(c); }
     else { none++; dead.push(c); }
@@ -502,7 +511,7 @@ function scrRunCoverage(rows, ids) {
     var hit = (r.checks || []).some(function (x) { return x && !structIds[x.id] && x.state === 'na'; });
     if (hit) gap++;
   });
-  return { n: n, total: (ids || []).length, all: all, some: some, none: none, struct: struct, partial: partial, dead: dead, gap: gap };
+  return { n: n, total: (ids || []).length, all: all, some: some, none: none, struct: struct, structList: structList, partial: partial, dead: dead, gap: gap };
 }
 function scrCovNames(list, lang, max) {
   var names = (list || []).map(function (c) { return lang === 'hi' ? (c.hi || c.en) : c.en; });
@@ -518,8 +527,8 @@ function scrRunCoverageHtml(rows, ids) {
     'सिर्फ़ कुछ कंपनियों पर चलीं: ' + c.some + ' — ' + c.partial.map(function (p) { return (p.hi || p.en) + ' (' + c.n + ' में से ' + p.got + ')'; }).join(', '))) + '</div>';
   if (c.none) x += '<div class="small">' + esc(bi('Could not be computed for any company: ' + c.none + ' — ' + scrCovNames(c.dead, 'en', 4),
     'किसी भी कंपनी के लिए नहीं निकलीं: ' + c.none + ' — ' + scrCovNames(c.dead, 'hi', 4))) + '</div>';
-  if (c.struct) x += '<div class="small muted">' + esc(bi('Cannot be checked from free data at all, and never counted as run: ' + c.struct,
-    'मुफ़्त आँकड़ों से कभी नहीं जाँची जा सकतीं, और कभी चली हुई नहीं गिनी जातीं: ' + c.struct)) + '</div>';
+  if (c.struct) x += '<div class="small muted">' + esc(bi('Cannot be checked from free data at all, and never counted as run: ' + c.struct + ' — ' + scrCovNames(c.structList, 'en', 4),
+    'मुफ़्त आँकड़ों से कभी नहीं जाँची जा सकतीं, और कभी चली हुई नहीं गिनी जातीं: ' + c.struct + ' — ' + scrCovNames(c.structList, 'hi', 4))) + '</div>';
   if (c.gap) x += '<div class="small">' + esc(bi(c.gap + ' companies had at least one check their own data could not answer; their row says which',
     c.gap + ' कंपनियों में कम से कम एक जाँच का जवाब उनके अपने आँकड़ों में नहीं था; उनकी पंक्ति में लिखा है')) + '</div>';
   return x;

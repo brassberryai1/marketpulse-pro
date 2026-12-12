@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.90
+# MarketPulse Pro (web app) v6.91
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.91
+
+6.91 finishes the job 6.90 started: a check no free source can answer now reads the same on every run. The per-check table used to print whatever the rows carried, so a check like 5-year average ROCE or pledged shares could show a computed count while the card above it said it could not be checked at all. Those rows are now fixed to 0 of N, not available, with their own plain reason, whatever the data says - and the card names them instead of only counting them. Nothing else changed.
 
 ## New in 6.90
 

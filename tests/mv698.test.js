@@ -25,10 +25,11 @@ var code = grab(/function cdlSlots\(t0, t1\) \{[\s\S]*?\n\}/) + '\n' +
 
 var C = { fmtNum: function (v, d) { return (+v).toFixed(d === undefined ? 2 : d); } };
 var window = { Holidays: { isHoliday: function () { return false; } } };
-var Signals = { _ema: function () { return []; }, CANDLES: [] };
+function istDayOf(ms) { return new Date(ms).toISOString().slice(0, 10); }
+var Signals = { _ema: function () { return []; }, CANDLES: [], istDay: istDayOf };   // 6.98a: istDay lives on Signals
 function esc(x) { return String(x); }
 function istDay(ms) { return new Date(ms).toISOString().slice(0, 10); }
-var M = new Function('window', 'C', 'Signals', 'esc', 'istDay', code + '; return {slots: cdlSlots, svg: candleSvg, full: cdlFull};')(window, C, Signals, esc, istDay);
+var M = new Function('window', 'C', 'Signals', 'esc', code + '; return {slots: cdlSlots, svg: candleSvg, full: cdlFull};')(window, C, Signals, esc);
 
 // real sessions: 9, 10, 11 December 2026
 var DAY = 86400000;
@@ -88,6 +89,13 @@ check('a candle is only drawn when all four prices are real', function () {
 check('the range is stated on the screen in words', function () {
   assert.ok(/Last ' \+ drawn \+ ' sessions from exchange daily candles/.test(SRC));
   assert.ok(/A day with only a close is a tick, not a candle; a day with nothing stored is a gap\./.test(SRC));
+});
+
+check('the candle chart only calls helpers that exist on its own screen', function () {
+  var det = fs.readFileSync(path.join(root, 'js/app/detail.js'), 'utf8');
+  var bare = det.match(/(^|[^.\w])istDay\(/g) || [];
+  assert.strictEqual(bare.length, 0, 'istDay is defined inside Signals and is not a global: use Signals.istDay (6.98a)');
+  assert.ok(/Signals\.istDay\(b\.t\[i\]\)/.test(det), 'the grid maps a bar to its day through Signals.istDay');
 });
 
 console.log(fails ? '\n' + fails + ' failed' : '\nall mv698 checks passed');

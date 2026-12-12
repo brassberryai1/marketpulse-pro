@@ -543,7 +543,8 @@ function candleSvg(b, hist, cur) {
   const slotOf = {};
   slots.forEach((k, i) => { slotOf[k] = i; });
   const pos = [];                                  // bar index -> slot index (or -1 when the grid is unknown)
-  for (let i = from; i < b.c.length; i++) { pos[i] = slots.length ? slotOf[istDay(b.t[i])] : (i - from); }
+  // 6.98a: istDay lives inside Signals, not at file scope, and this file is loaded on its own route
+  for (let i = from; i < b.c.length; i++) { pos[i] = slots.length ? slotOf[Signals.istDay(b.t[i])] : (i - from); }
   const nSlots = slots.length ? slots.length : N;
   const missing = slots.length ? (slots.length - (b.c.length - from)) : 0;
   let lo = Infinity, hi = -Infinity;

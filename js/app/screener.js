@@ -215,6 +215,28 @@ function scrEval(id, c) {
   return { id: id, state: ok ? 'pass' : 'fail', kind: d.kind, value: v, approx: d.kind === 'approx' || !!span, note_en: noteEn, note_hi: noteHi, unit: d.unit, pairText: pairText };
 }
 
+/* 6.88: which Upstox fundamentals endpoints a set of checks actually needs. The market scan used to read only the
+ * yearly statement, key ratios and the balance sheet, so every check fed by quarterly results, cash flow or the
+ * shareholding came back empty for every company - not because Upstox lacks the data, but because the app never asked
+ * for it. The scan now asks for exactly what the chosen screen needs: five endpoints for Quality + Growth, six for
+ * Stricter, and never one it will not read. */
+var SCR_COND_ENDS = {
+  mcap: ['income-statement'], sales5: ['income-statement'], profit5: ['income-statement'], sales3: ['income-statement'],
+  profit3: ['income-statement'], qsales: ['income-statement-q'], qprofit: ['income-statement-q'],
+  opm: ['income-statement'], opm5: ['income-statement'], roce5: ['key-ratios'], roce: ['key-ratios'], roe: ['key-ratios'],
+  de: ['balance-sheet'], intcov: ['income-statement'], cfo_np: ['cash-flow'], cfo_pos: ['cash-flow'], cfo_prev: ['cash-flow'],
+  promoter: ['share-holdings'], prom_fii_dii: ['share-holdings'], pledged: ['share-holdings'], piotroski: ['income-statement', 'balance-sheet'],
+  pe_hist: ['income-statement', 'key-ratios'], peg: ['key-ratios', 'income-statement'], pe_or_peg: ['key-ratios', 'income-statement'],
+  dma200: [], dma50: [], neverfell_sales3: ['income-statement'], neverfell_profit3: ['income-statement'], roce_sector: ['key-ratios']
+};
+var SCR_ALL_ENDS = ['income-statement', 'income-statement-q', 'cash-flow', 'key-ratios', 'share-holdings', 'balance-sheet'];
+function scrEndsFor(ids) {
+  var want = {}, out = [];
+  (ids || []).forEach(function (id) { (SCR_COND_ENDS[id] || SCR_ALL_ENDS).forEach(function (e) { if (!want[e]) { want[e] = 1; out.push(e); } }); });
+  // keep the canonical order so a cached context is built the same way every time
+  return SCR_ALL_ENDS.filter(function (e) { return want[e]; });
+}
+
 // how many of the 33 checks in his two lists can actually run
 function scrCoverage() {
   var seen = {}, total = 0, solid = 0, approx = 0, na = 0;
@@ -380,7 +402,7 @@ function scrRun() {
       return;
     }
     var one = list[i];
-    scrFetchOne(one).then(function (row) {
+    scrFetchOne(one, scrEndsFor(P.ids)).then(function (row) {
       scrRowResult(row, P.ids);   // 6.78: scored BEFORE it is drawn - an unscored row printed "undefined/undefined"
       out.push(row);
     }, function (e) {
@@ -407,24 +429,10 @@ function scrErrText(e) {
   if (k === 'empty') return bi('Upstox has no fundamentals for this ISIN', 'इस ISIN के लिए Upstox के पास बुनियादी आँकड़े नहीं हैं');
   return bi('the fundamentals could not be read', 'बुनियादी आँकड़े नहीं पढ़े जा सके');
 }
-function scrFetchOne(one) {
-  var U = window.Upstox;
-  var get = function (what) { return U.fundamentals(one.isin, what); };
-  return Promise.all([
-    get('income-statement'), get('income-statement-q'), get('cash-flow'), get('key-ratios'), get('share-holdings'), get('balance-sheet')
-  ]).then(function (a) {
-    var ctx = scrCtxFrom({ inc: a[0], incq: a[1], cf: a[2], rat: a[3], hold: a[4], bs: a[5] });
-    var sym = C.yahooSymbol(one.symbol, one.exchange);
-    var quote = (CACHE.quotes || {})[sym];
-    if (quote && isFinite(quote.price)) ctx.price = +quote.price;
-    return scrLoadPrices(sym).then(function (px) {
-      if (px && px.length) {
-        ctx.px = px;
-        if (!(ctx.price > 0)) ctx.price = px[px.length - 1][1];
-        ctx.ma50 = scrMa(px, 50); ctx.ma200 = scrMa(px, 200);
-      }
-      return { symbol: one.symbol, name: one.name, isin: one.isin, ctx: ctx };
-    });
+function scrFetchOne(one, ends) {
+  // one reader for both paths: his holdings and the market scan ask Upstox the same questions
+  return scrQuoteCtx(one, ends || SCR_ALL_ENDS).then(function (ctx) {
+    return { symbol: one.symbol, name: one.name, isin: one.isin, ctx: ctx };
   });
 }
 function scrLoadPrices(sym) {
@@ -446,6 +454,36 @@ function scrFmt(v, unit) {
   return n;
 }
 function scrStateIcon(state) { return state === 'pass' ? '✓' : (state === 'fail' ? '✗' : '—'); }
+/* 6.88: for every check in the screen, how many companies it could be computed for and why not for the rest. This is
+ * the table he asked for, printed on the screen from his own scan, so no check can be quietly empty again. */
+function scrCheckCoverage(rows, ids) {
+  return (ids || []).map(function (id) {
+    var d = SCR_CONDS[id] || {};
+    var got = 0, na = 0, why = {};
+    (rows || []).forEach(function (r) {
+      var ck = null;
+      (r.checks || []).forEach(function (x) { if (x && x.id === id) ck = x; });
+      if (!ck) return;
+      if (ck.state === 'na') {
+        na++;
+        var w = ck.why_en || d.miss_en || d.why_en || 'the data for this check did not arrive';
+        why[w] = (why[w] || 0) + 1;
+      } else got++;
+    });
+    var top = Object.keys(why).sort(function (a, b) { return why[b] - why[a]; })[0] || '';
+    return { id: id, en: d.en || id, hi: d.hi || d.en || id, got: got, na: na, why: top, whyN: top ? why[top] : 0 };
+  });
+}
+function scrCoverageTableHtml(rows, ids) {
+  var n = (rows || []).length;
+  if (!n) return '';
+  var cov = scrCheckCoverage(rows, ids);
+  var x = '<div class="mt"><div class="small"><b>' + esc(bi('Per check, over ' + n + ' companies', n + ' कंपनियों पर, हर जाँच')) + '</b> <span class="muted">' + esc(bi('how many it could be computed for', 'कितनी के लिए निकाली जा सकी')) + '</span></div>';
+  x += cov.map(function (c) {
+    return '<div class="small scr-covrow"><span class="scr-covname">' + esc(bi(c.en, c.hi)) + '</span> <b>' + c.got + '/' + n + '</b>' + (c.na ? ' <span class="muted">· ' + esc(bi(c.na + ' not available', c.na + ' उपलब्ध नहीं')) + (c.why ? ': ' + esc(c.why) : '') + '</span>' : '') + '</div>';
+  }).join('');
+  return x + '</div>';
+}
 function scrCoverageLine() {
   var c = scrCoverage();
   return bi(c.solid + ' of ' + c.total + ' checks ran · ' + c.approx + ' approximate · ' + c.na + ' not available',
@@ -481,6 +519,8 @@ function renderScreener(main) {
     'डैश का मतलब है कि जाँच नहीं हो सकी। उसे कभी पास नहीं गिना जाता और कभी छिपाया नहीं जाता। यह कसौटी ' + P.ids.length + ' शर्तें पूछती है: ' + pc.solid + ' जाँची जाती हैं, ' + pc.approx + ' अनुमानित, ' + pc.na + ' उपलब्ध नहीं।') + '</div>';
   x += '<div class="hint">' + bi('Data: Upstox company fundamentals (income statement, cash flow, key ratios, shareholding) and the app\'s own price history. Not investment advice.', 'आँकड़े: Upstox की कंपनी बुनियादी जानकारी (लाभ-हानि, नकदी प्रवाह, मुख्य अनुपात, शेयरधारिता) और ऐप का अपना भाव इतिहास। यह निवेश की सलाह नहीं है।') + '</div></div>';
 
+  // 6.88: the per-check table for the run that is on screen
+  if (SCR_STATE.rows.length) x += scrCoverageTableHtml(SCR_STATE.rows, scrPresetIds());
   if (SCR_STATE.leftOut > 0) x += '<div class="hint">' + esc(scrLeftOutLine(SCR_STATE.leftOut)) + (SCR_LIVE.asOf ? ' · ' + esc(bi('exchange list of ' + SCR_LIVE.asOf, SCR_LIVE.asOf + ' की एक्सचेंज सूची')) : '') + '</div>';
   if (SCR_LIVE.err) x += '<div class="hint">' + esc(bi('Could not check the exchange list, so nothing was left out: ' + SCR_LIVE.err, 'एक्सचेंज सूची नहीं जाँची जा सकी, इसलिए कुछ नहीं हटाया गया: ' + SCR_LIVE.err)) + '</div>';
   if (SCR_STATE.err) x += '<div class="card warn-t" role="alert">' + esc(SCR_STATE.err) + '</div>';
@@ -615,7 +655,7 @@ function scrRowHtml(r, i, P) {
 // 'nse' (every NSE-listed share, a deliberate, resumable, stoppable scan). The rule this section must never break:
 // a partial or old scan is never shown as if it were a complete, current one. Every result card carries the scan's
 // own date and its counts.
-var SCR_MKT = { scope: 'market', items: [], at: 0, src: '', busy: false, stop: false, done: 0, total: 0, missing: 0, err: '' };
+var SCR_MKT = { scope: 'market', items: [], at: 0, src: '', busy: false, stop: false, done: 0, total: 0, missing: 0, err: '', ids: [], ends: [], covRows: [] };
 var SCR_MKT_KEY = 'scr_market_meta_v1';
 
 function scrScopeLabel(s) {
@@ -681,11 +721,21 @@ function scrUniverseNse() {
 }
 
 // --- the scan ---
-function scrQuoteCtx(item) {
+function scrQuoteCtx(item, ends) {
   var U = window.Upstox;
-  var get = function (what) { return U.fundamentals(item.isin, what); };
-  return Promise.all([get('income-statement'), get('key-ratios'), get('balance-sheet')]).then(function (a) {
-    var ctx = scrCtxFrom({ inc: a[0], rat: a[1], bs: a[2] });
+  var need = (ends && ends.length) ? ends : SCR_ALL_ENDS;
+  // a missing statement blanks only the checks that needed it; a refused token or a rate limit stops the whole read
+  var get = function (what) {
+    return U.fundamentals(item.isin, what).then(function (v) { return v; }, function (e) {
+      if (e && (e.kind === 'token' || e.kind === 'rate')) throw e;
+      if (what === 'income-statement') throw e;     // nothing at all for this ISIN: the row says so
+      return null;
+    });
+  };
+  return Promise.all(need.map(get)).then(function (res) {
+    var raw = {};
+    need.forEach(function (what, i) { raw[what] = res[i]; });
+    var ctx = scrCtxFrom({ inc: raw['income-statement'], incq: raw['income-statement-q'], cf: raw['cash-flow'], rat: raw['key-ratios'], hold: raw['share-holdings'], bs: raw['balance-sheet'] });
     var sym = C.yahooSymbol(item.symbol, item.exchange);
     var q = (CACHE.quotes || {})[sym];
     if (q && isFinite(q.price)) ctx.price = +q.price;
@@ -698,8 +748,8 @@ function scrQuoteCtx(item) {
     });
   });
 }
-function scrScanOne(item) {
-  return scrQuoteCtx(item).then(function (ctx) {
+function scrScanOne(item, ends) {
+  return scrQuoteCtx(item, ends).then(function (ctx) {
     delete ctx.px;                       // 5 years of prices are not kept: only the two averages are needed
     // 6.86: a company with no price at all is not trading; the record keeps that verdict
     var dead = scrLiveVerdict(item.isin, ctx, SCR_LIVE.ready ? SCR_LIVE.set : null).keep ? 0 : 1;
@@ -711,6 +761,10 @@ function scrMarketScan() {
   if (SCR_MKT.busy) return Promise.resolve();
   if (!window.Upstox || !window.Upstox.hasToken()) { SCR_MKT.err = bi('The Upstox token is locked or not saved, so the market cannot be scanned. Open API keys and unlock it first.', 'Upstox टोकन लॉक है या सहेजा नहीं गया, इसलिए बाज़ार स्कैन नहीं हो सकता। पहले API keys खोलकर टोकन अनलॉक करें।'); renderScreener(); return Promise.resolve(); }
   SCR_MKT.busy = true; SCR_MKT.stop = false; SCR_MKT.err = ''; SCR_MKT.done = 0; SCR_MKT.missing = 0;
+  // 6.88: what this screen needs from Upstox, and the running per-check counts
+  SCR_MKT.ids = scrPresetIds();
+  SCR_MKT.ends = scrEndsFor(SCR_MKT.ids);
+  SCR_MKT.covRows = [];
   var uni = SCR_MKT.scope === 'nse' ? scrUniverseNse() : scrUniverseNifty500();
   return uni.then(function (u) {
     SCR_MKT.items = u.items; SCR_MKT.src = u.src; SCR_MKT.at = Date.now(); SCR_MKT.total = u.items.length;
@@ -725,7 +779,12 @@ function scrMarketScan() {
       var batch = todo.slice(i, i + 3);
       i += 3;
       return Promise.all(batch.map(function (it) {
-        return scrScanOne(it).then(function (rec) { return window.ScrCache.put(it.isin, rec); }, function () { SCR_MKT.missing++; return null; });
+        return scrScanOne(it, SCR_MKT.ends).then(function (rec) {
+          window.ScrCache.put(it.isin, rec);
+          // 6.88: the per-check counts go up as the scan runs, so he watches the gap close instead of a blank screen
+          try { SCR_MKT.covRows.push({ checks: scrRowResult({ ctx: rec.c }, SCR_MKT.ids).checks }); } catch (e) { }
+          if (SCR_MKT.covRows.length > 4000) SCR_MKT.covRows.splice(0, SCR_MKT.covRows.length - 4000);
+        }, function () { SCR_MKT.missing++; return null; });
       })).then(function () {
         SCR_MKT.done = Math.min(todo.length, i);
         if (SCR_MKT.done % 15 === 0 || SCR_MKT.done >= todo.length) { renderScreener(); }
@@ -749,6 +808,11 @@ function scrMarketScan() {
 }
 
 // --- results, from the cache, always labelled with the scan's date and counts ---
+function scrPresetIds() {
+  if (SCR_STATE.preset === 'custom') { var cs = scrCustomById(SCR_STATE.customId); return cs ? (cs.rules || []).map(function (r) { return r.id; }) : []; }
+  var p = SCR_PRESETS.filter(function (x) { return x.id === SCR_STATE.preset; })[0] || SCR_PRESETS[0];
+  return p.ids;
+}
 function scrMarketRun() {
   var ids = SCR_STATE.preset === 'custom' ? null : (SCR_PRESETS.filter(function (p) { return p.id === SCR_STATE.preset; })[0] || SCR_PRESETS[0]).ids;
   var custom = SCR_STATE.preset === 'custom' ? scrCustomById(SCR_STATE.customId) : null;
@@ -822,7 +886,7 @@ function scrCustomRun() {
   function step() {
     if (i >= rows.length) { SCR_STATE.running = false; SCR_STATE.rows = out; SCR_STATE.at = Date.now(); renderScreener(); return; }
     var one = rows[i++];
-    return scrQuoteCtx(one).then(function (ctx) {
+    return scrQuoteCtx(one, scrEndsFor(screen.rules.map(function (x) { return x.id; }))).then(function (ctx) {
       var r = { symbol: one.symbol, name: one.name, isin: one.isin, ctx: ctx };
       r = scrCustomResult(r, screen);
       r.qualified = r.passed;
@@ -903,7 +967,8 @@ function scrMarketCardHtml() {
   var x = '<div class="card scr-mkt' + ((partial || stale) ? ' warn-t' : '') + '">';
   if (SCR_MKT.busy) {
     x += '<b>' + bi('Scanning ' + (scope === 'nse' ? 'all NSE' : 'the Nifty 500') + '…', 'स्कैन चल रहा है…') + '</b> <span class="small muted">' + esc(SCR_MKT.done + ' / ' + (SCR_MKT.total || '?')) + '</span>';
-    x += '<div class="hint">' + bi('It keeps every company it reads, so stopping and starting again continues where it left off. Upstox allows 2,000 requests per half hour, and each company costs 3 - that is the pace you are watching.', 'जो कंपनी पढ़ी जाती है वह सहेजी जाती है, इसलिए रोककर फिर शुरू करने पर वहीं से चलेगा। Upstox की सीमा हर आधे घंटे में 2,000 अनुरोध है और हर कंपनी पर 3 लगते हैं।') + '</div>';
+    x += '<div class="hint">' + bi('It keeps every company it reads, so stopping and starting again continues where it left off. Upstox allows 2,000 requests per half hour, and this screen costs ' + ((SCR_MKT.ends && SCR_MKT.ends.length) || 3) + ' per company - that is the pace you are watching.', 'जो कंपनी पढ़ी जाती है वह सहेजी जाती है, इसलिए रोककर फिर शुरू करने पर वहीं से चलेगा। Upstox की सीमा हर आधे घंटे में 2,000 अनुरोध है और इस स्क्रीन पर हर कंपनी के ' + ((SCR_MKT.ends && SCR_MKT.ends.length) || 3) + ' लगते हैं।') + '</div>';
+    if (SCR_MKT.covRows && SCR_MKT.covRows.length) x += scrCoverageTableHtml(SCR_MKT.covRows, SCR_MKT.ids || scrPresetIds());
   } else if (!mine && !rows) {
     x += '<b>' + bi('No market scan yet on this device', 'इस डिवाइस पर अभी बाज़ार स्कैन नहीं हुआ') + '</b>';
     x += '<div class="hint">' + bi((scope === 'nse' ? 'All NSE is about 2,800 companies and roughly 2 to 4 hours on the Upstox budget. It runs in the background, keeps what it reads, and can be stopped at any time.' : 'The Nifty 500 scan reads 500 companies, about 15 to 20 minutes on the Upstox budget. What it reads is kept, so a second run the same day is instant.'), (scope === 'nse' ? 'सारा NSE लगभग 2,800 कंपनियाँ और 2-4 घंटे। यह पृष्ठभूमि में चलता है, जो पढ़ा जाता है वह सहेजा जाता है और कभी भी रोका जा सकता है।' : 'निफ्टी 500 में 500 कंपनियाँ, लगभग 15-20 मिनट। जो पढ़ा जाता है वह सहेजा जाता है, इसलिए उसी दिन दूसरी बार तुरंत।')) + '</div>';

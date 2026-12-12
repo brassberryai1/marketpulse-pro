@@ -145,7 +145,8 @@ check('no check is silently dropped: every condition in a preset has a result', 
 
 // ---------------- nothing scraped, token untouched ----------------
 check('the screen reads Upstox fundamentals only, and never scrapes a site', function () {
-  assert.ok(/fundamentals\(one\.isin/.test(src), 'it asks the Upstox module for fundamentals by ISIN');
+  // 6.88: both paths read through one function, so the call names the item's ISIN rather than one variable's
+  assert.ok(/fundamentals\(item\.isin, what\)/.test(src), 'it asks the Upstox module for fundamentals by ISIN');
   // 6.78: the market scope reads NSE's own published Nifty 500 constituent CSV - a data file, not a scraped page.
   // Every other third-party site stays forbidden, and the fundamentals still come only from Upstox.
   ['screener.in', 'trendlyne', 'moneycontrol', 'bseindia'].forEach(function (host) {
@@ -338,18 +339,18 @@ check('6.69: the market cap row prints the arithmetic behind it', function () {
 });
 
 // ---------------- version ----------------
-check('version 6.87 everywhere, with this build in the notes', function () {
+check('version 6.88 everywhere, with this build in the notes', function () {
   var v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '6.87');
-  assert.strictEqual(v.history[0].version, '6.87');
+  assert.strictEqual(v.version, '6.88');
+  assert.strictEqual(v.history[0].version, '6.88');
   var notes = v.notes.join(' ');
   assert.ok(notes.indexOf('Screener') >= 0, 'the notes say what changed');
   assert.ok(/mutual funds/i.test(notes) || /other domestic institutions/i.test(notes), 'and name the category fix');
   // 6.30's own note stays in the history: the screen itself was built then, this build fixes it
   var h = v.history.filter(function (x) { return x.version === '6.30'; })[0];
   assert.ok(h && h.notes.join(' ').indexOf('Screener screen') > 0, '6.30 still records the screen being added');
-  assert.ok(/APP_VERSION = '6\.87'/.test(rd('js/app.js')), 'APP_VERSION');
-  assert.ok(/b2-web-v6\.87/.test(rd('sw.js')), 'service worker version');
+  assert.ok(/APP_VERSION = '6\.88'/.test(rd('js/app.js')), 'APP_VERSION');
+  assert.ok(/b2-web-v6\.88/.test(rd('sw.js')), 'service worker version');
 });
 
 process.exit(fails ? 1 : 0);

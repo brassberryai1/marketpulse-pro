@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.87
+# MarketPulse Pro (web app) v6.88
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.88
+
+6.88 closes the gap he found: on a 400-company scan some checks came back with nothing for every company. The market scan was asking Upstox for three of the six fundamentals it publishes - the yearly statement, key ratios and the balance sheet - while the holdings path asked for all six. So cash from operations, promoter holding, quarterly sales and profit, Promoter + FII + DII and the Stricter checks built on them were empty for every company, not because Upstox lacks the data but because the app never asked for it. The scan now asks for exactly what the chosen screen needs - five endpoints for Quality + Growth, six for Stricter - and both paths read through one function so they cannot drift apart again. After a scan the screen prints, for every check, how many companies it could be computed for and, for the rest, the reason, and those counts go up while a scan is running instead of waiting for the end. The four checks free data cannot supply - average ROCE over 5 years, pledged shares, Piotroski, interest cover - keep their one plain sentence, are counted as not available rather than checked, and never print a zero. A missing statement now blanks only the checks that needed it, while a refused token or a rate limit still stops the read.
 
 ## New in 6.87
 

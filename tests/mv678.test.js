@@ -34,13 +34,18 @@ check('6.78: the screen opens on his own holdings, with market as a choice', fun
   assert.ok(/scope === 'mine' \? bi\('Run'/.test(src), 'the button says Run on holdings and Scan now on market');
 });
 
-check('6.78: a market pass costs three Upstox calls per company, not six', function () {
+check('6.78/6.88: a market pass costs the calls the chosen screen needs, and never one it will not read', function () {
+  // 6.78 kept the market pass to three calls. 6.88 changed that on purpose: three of the six endpoints were never
+  // asked for, so cash flow, promoter holding and the quarterly checks were empty for every company in a market scan.
+  // The scan now asks for what the screen needs - five endpoints for Quality + Growth, six for Stricter - and the
+  // number is taken from the conditions themselves, so an endpoint no condition reads is still never fetched.
   var src = rd('js/app/screener.js');
   var m = src.match(/function scrQuoteCtx[\s\S]*?\n\}/);
   assert.ok(m, 'scrQuoteCtx exists');
-  var calls = (m[0].match(/get\('/g) || []).length;
-  assert.strictEqual(calls, 3, 'income statement, key ratios, balance sheet');
-  assert.ok(!/cash-flow|share-holdings|income-statement-q/.test(m[0]), 'the three the common conditions do not need are not fetched');
+  assert.ok(/var need = \(ends && ends\.length\) \? ends : SCR_ALL_ENDS;/.test(m[0]), 'the endpoint list is passed in');
+  assert.ok(/need\.map\(get\)/.test(m[0]), 'and only those endpoints are fetched');
+  assert.ok(/function scrEndsFor\(ids\)/.test(src), 'the list comes from the checks in the screen');
+  assert.ok(/SCR_MKT\.ends = scrEndsFor\(SCR_MKT\.ids\);/.test(src), 'the market scan uses it');
 });
 
 check('6.78: the scan runs in small batches with a pause, and can be stopped', function () {

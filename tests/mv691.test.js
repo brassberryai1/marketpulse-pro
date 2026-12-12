@@ -35,11 +35,12 @@ check('a check no free source can answer prints 0 of N and its own reason, even 
   // a real run can never produce this row: scrEval returns na for these checks. The table must not depend on that.
   var rows = [rowWith({ sales5: ['pass'], roce5: ['pass'], pledged: ['pass'], piotroski: ['pass'] })];
   var h = M.table(rows, ['sales5', 'roce5', 'pledged', 'piotroski']);
-  assert.ok(/Sales growth 5 years above 12%<\/span><b>1\/1<\/b>/.test(h), h);
-  assert.ok(/Average ROCE 5 years above 15%<\/span><b>0\/1<\/b>/.test(h), h);
-  assert.ok(/Pledged shares below 5%<\/span><b>0\/1<\/b>/.test(h), h);
-  assert.ok(/Piotroski score 6 or more<\/span><b>0\/1<\/b>/.test(h), h);
-  assert.ok(!/Average ROCE 5 years above 15%<\/span><b>1\/1<\/b>/.test(h), 'a structural check must never show a computed count');
+  // 6.95: the table is a meter and a fraction now; the name, the count and the reason all still print
+  assert.ok(/Sales growth 5 years above 12%<\/div>[\s\S]*?<b>1<\/b>\/1/.test(h), h);
+  assert.ok(/Average ROCE 5 years above 15%<\/div>[\s\S]*?<b>0<\/b>\/1/.test(h), h);
+  assert.ok(/Pledged shares below 5%<\/div>[\s\S]*?<b>0<\/b>\/1/.test(h), h);
+  assert.ok(/Piotroski score 6 or more<\/div>[\s\S]*?<b>0<\/b>\/1/.test(h), h);
+  assert.ok(!/Average ROCE 5 years above 15%<\/div>[\s\S]{0,160}?<b>1<\/b>\/1/.test(h), 'a structural check must never show a computed count');
 });
 
 check('each structural row carries its own plain reason, not a blank line', function () {
@@ -51,7 +52,7 @@ check('each structural row carries its own plain reason, not a blank line', func
 check('the card and the table agree on a structural check: 0 of N in the table, never counted as run in the card', function () {
   var rows = [rowWith({ sales5: ['pass'], roce5: ['pass'] }), rowWith({ sales5: ['pass'], roce5: ['pass'] })];
   var h = M.table(rows, ['sales5', 'roce5']);
-  assert.ok(/Average ROCE 5 years above 15%<\/span><b>0\/2<\/b>/.test(h), h);
+  assert.ok(/Average ROCE 5 years above 15%<\/div>[\s\S]*?<b>0<\/b>\/2/.test(h), h);
   var c = M.cov(rows, ['sales5', 'roce5']);
   assert.strictEqual(c.all, 1, 'only sales5 counts as run for every company');
   assert.strictEqual(c.struct, 1);
@@ -61,7 +62,8 @@ check('the card and the table agree on a structural check: 0 of N in the table, 
 check('the card names the checks it says cannot be checked, instead of only counting them', function () {
   var rows = [rowWith({ roce5: ['na'], pledged: ['na'] })];
   var h = M.card(rows, ['roce5', 'pledged']);
-  assert.ok(/Cannot be checked from free data at all, and never counted as run: 2 — /.test(h), h);
+  assert.ok(/<b>2<\/b> no free source can answer/.test(h), h);
+  assert.ok(/Not possible, named: /.test(h), h);
   assert.ok(/Average ROCE 5 years above 15%/.test(h) && /Pledged shares below 5%/.test(h), h);
 });
 

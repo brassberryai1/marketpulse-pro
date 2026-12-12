@@ -219,7 +219,8 @@ check('6.78: stopping a scan keeps what it read and marks the result partial', f
 
 check('6.78: progress is a count, not a spinner', function () {
   var src = rd('js/app/screener.js');
-  assert.ok(/SCR_MKT\.done \+ ' \/ ' \+ \(SCR_MKT\.total \|\| '\?'\)/.test(src), 'done / total while it runs');
+  // 6.95: the ring carries the share and the counts are printed beside it - "done of total companies read"
+  assert.ok(/SCR_MKT\.done \+ ' of ' \+ \(SCR_MKT\.total \|\| '\?'\) \+ ' companies read'/.test(src), 'done of total while it runs');
   assert.ok(/SCR_MKT\.stop = true/.test(src), 'and a stop button while it runs');
 });
 

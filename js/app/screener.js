@@ -486,18 +486,20 @@ function scrCoverageTableHtml(rows, ids) {
   if (!n) return '';
   var cov = scrCheckCoverage(rows, ids);
   var structIds = {};
-  // 6.91: a check no free source can answer reads the same on every run, whatever the rows say, so the table and the
-  // card above it cannot disagree about it the way they could about everything else before 6.90
   (ids || []).forEach(function (id) { if ((SCR_CONDS[id] || {}).kind === 'na') structIds[id] = 1; });
   var x = '<div class="mt"><div class="small"><b>' + esc(bi('Per check, over ' + n + ' companies', n + ' कंपनियों पर, हर जाँच')) + '</b> <span class="muted">' + esc(bi('how many it could be computed for', 'कितनी के लिए निकाली जा सकी')) + '</span></div>';
   x += cov.map(function (c) {
     var d = SCR_CONDS[c.id] || {};
-    if (structIds[c.id]) {
-      // 6.91: never a computed count for a check no free source can answer, whatever the rows carry
-      return '<div class="small scr-covrow"><div class="scr-covtop"><span class="scr-covname">' + esc(bi(c.en, c.hi)) + '</span><b>0/' + n + '</b><span class="muted">' + esc(bi(n + ' not available', n + ' उपलब्ध नहीं')) + '</span></div><div class="hint scr-covwhy">' + esc(bi(d.why_en || 'no free source can answer this check', d.why_hi || 'मुफ़्त आँकड़ों से यह जाँच नहीं हो सकती')) + '</div></div>';
-    }
-    // 6.89: the reason gets its own line and wraps in full - a sentence cut off mid-word is the same as no sentence
-    return '<div class="small scr-covrow"><div class="scr-covtop"><span class="scr-covname">' + esc(bi(c.en, c.hi)) + '</span><b>' + c.got + '/' + n + '</b>' + (c.na ? '<span class="muted">' + esc(bi(c.na + ' not available', c.na + ' उपलब्ध नहीं')) + '</span>' : '') + '</div>' + (c.na && c.why ? '<div class="hint scr-covwhy">' + esc(c.why) + '</div>' : '') + '</div>';
+    var struct = !!structIds[c.id];
+    var got = struct ? 0 : c.got;
+    var pct = Math.round((got / n) * 100);
+    var cls = struct ? 'x' : (c.na && got < n ? 'a' : 's');
+    var why = struct ? bi(d.why_en || 'no free source can answer this check', d.why_hi || 'मुफ़्त आँकड़ों से यह जाँच नहीं हो सकती')
+      : (c.na && got < n ? (c.why || bi('the data did not arrive for ' + c.na + ' companies', c.na + ' कंपनियों का आँकड़ा नहीं मिला')) : '');
+    return '<div class="scr-crow"><div class="scr-cname">' + esc(bi(c.en, c.hi)) + '</div>'
+      + '<div class="scr-meter"><i class="' + cls + '" style="width:' + pct + '%"></i></div>'
+      + '<div class="scr-frac"><b>' + got + '</b>/' + n + '</div>'
+      + (why ? '<div class="scr-cwhy">' + esc(why) + '</div>' : '') + '</div>';
   }).join('');
   return x + '</div>';
 }
@@ -528,17 +530,58 @@ function scrCovNames(list, lang, max) {
 function scrRunCoverageHtml(rows, ids) {
   var c = scrRunCoverage(rows, ids);
   if (!c.n) return '';
-  var x = '<div class="small"><b>' + esc(bi(c.all + ' of ' + c.total + ' checks ran for all ' + c.n + ' companies',
-    c.total + ' में से ' + c.all + ' जाँचें सभी ' + c.n + ' कंपनियों पर चलीं')) + '</b></div>';
-  if (c.some) x += '<div class="small">' + esc(bi('Ran for some companies only: ' + c.some + ' — ' + c.partial.map(function (p) { return p.en + ' (' + p.got + ' of ' + c.n + ')'; }).join(', '),
+  var rowsAll = rows || [];
+  var passAll = rowsAll.filter(function (r) { return r && r.qualified; }).length;
+  var noneAll = rowsAll.filter(function (r) { return r && !(typeof r.checked === 'number' && r.checked > 0); }).length;
+  var noPrice = rowsAll.filter(function (r) { return r && r.qualified && !(r.ctx && +r.ctx.price > 0); }).length;
+  var seg = function (n, cls) { return n > 0 ? '<i class="' + cls + '" style="width:' + (Math.round((n / c.total) * 1000) / 10) + '%"></i>' : ''; };
+  // 6.95: the same counts, as one bar you read in a glance, with the colours keyed underneath and every name kept
+  var x = '<div class="scr-covbar" role="img" aria-label="' + esc(bi(c.all + ' checks ran for all ' + c.n + ' companies, ' + c.some + ' for some only, ' + c.none + ' for none, ' + c.struct + ' no free source can answer', c.all + ' जाँचें सभी कंपनियों पर, ' + c.some + ' कुछ पर, ' + c.none + ' किसी पर नहीं, ' + c.struct + ' मुफ़्त आँकड़ों से नहीं')) + '">'
+    + seg(c.all, 's') + seg(c.some, 'a') + seg(c.none, 'n') + seg(c.struct, 'x') + '</div>';
+  x += '<div class="scr-covkey">'
+    + '<span><i class="s"></i><b>' + c.all + '</b> ' + esc(bi('ran for every company', 'सभी कंपनियों पर चलीं')) + '</span>'
+    + '<span><i class="a"></i><b>' + c.some + '</b> ' + esc(bi('ran for some only', 'सिर्फ़ कुछ पर चलीं')) + '</span>'
+    + '<span><i class="n"></i><b>' + c.none + '</b> ' + esc(bi('ran for none', 'किसी पर नहीं चलीं')) + '</span>'
+    + '<span><i class="x"></i><b>' + c.struct + '</b> ' + esc(bi('no free source can answer', 'मुफ़्त आँकड़ों से नहीं')) + '</span>'
+    + '</div>';
+  x += '<div class="scr-stats">'
+    + '<div class="scr-stat"><b>' + passAll + '</b><span>' + esc(bi('PASS EVERY CHECK', 'हर जाँच पास')) + '</span></div>'
+    + '<div class="scr-stat"><b>' + noneAll + '</b><span>' + esc(bi('NO CHECK POSSIBLE', 'कोई जाँच संभव नहीं')) + '</span></div>'
+    + '<div class="scr-stat"><b>' + noPrice + '</b><span>' + esc(bi('WITH A BLANK PRICE', 'भाव खाली')) + '</span></div>'
+    + '</div>';
+  if (c.struct) x += '<div class="scr-covwhy">' + esc(bi('Not possible, named: ' + scrCovNames(c.structList, 'en', 4), 'संभव नहीं, नाम के साथ: ' + scrCovNames(c.structList, 'hi', 4))) + '</div>';
+  if (c.some) x += '<div class="scr-covline">' + esc(bi('Ran for some companies only: ' + c.some + ' — ' + c.partial.map(function (p) { return p.en + ' (' + p.got + ' of ' + c.n + ')'; }).join(', '),
     'सिर्फ़ कुछ कंपनियों पर चलीं: ' + c.some + ' — ' + c.partial.map(function (p) { return (p.hi || p.en) + ' (' + c.n + ' में से ' + p.got + ')'; }).join(', '))) + '</div>';
-  if (c.none) x += '<div class="small">' + esc(bi('Could not be computed for any company: ' + c.none + ' — ' + scrCovNames(c.dead, 'en', 4),
+  if (c.none) x += '<div class="scr-covline">' + esc(bi('Could not be computed for any company: ' + c.none + ' — ' + scrCovNames(c.dead, 'en', 4),
     'किसी भी कंपनी के लिए नहीं निकलीं: ' + c.none + ' — ' + scrCovNames(c.dead, 'hi', 4))) + '</div>';
-  if (c.struct) x += '<div class="small muted">' + esc(bi('Cannot be checked from free data at all, and never counted as run: ' + c.struct + ' — ' + scrCovNames(c.structList, 'en', 4),
-    'मुफ़्त आँकड़ों से कभी नहीं जाँची जा सकतीं, और कभी चली हुई नहीं गिनी जातीं: ' + c.struct + ' — ' + scrCovNames(c.structList, 'hi', 4))) + '</div>';
-  if (c.gap) x += '<div class="small">' + esc(bi(c.gap + ' companies had at least one check their own data could not answer; their row says which',
+  if (c.gap) x += '<div class="scr-covline">' + esc(bi(c.gap + ' companies had at least one check their own data could not answer; their row says which',
     c.gap + ' कंपनियों में कम से कम एक जाँच का जवाब उनके अपने आँकड़ों में नहीं था; उनकी पंक्ति में लिखा है')) + '</div>';
   return x;
+}
+// 6.95: one ring for the whole app. It is only used where there is a whole behind the number - a score out of the
+// checks, companies read out of the total, holdings that resolved out of all of them. A plain count, a price or a
+// percentage with no denominator stays a plain number; a ring there would say nothing.
+function uiRing(pct, label, size) {
+  var p = Math.max(0, Math.min(100, Math.round(+pct || 0)));
+  return '<span class="ui-ring" style="--p:' + p + '%;--sz:' + (size || 44) + 'px" role="img" aria-label="' + esc(String(label || (p + '%'))) + '"><i>' + esc(String(label || (p + '%'))) + '</i></span>';
+}
+// 6.95: a score group is an object, not a row with a chevron. The ring is the fraction as an arc, the count is the
+// loud line, what it missed is the quiet line, and a check that could not be read is called out in amber.
+function scrGroupPct(g) {
+  if (!g || g.none || !(g.checked > 0)) return 0;
+  return Math.max(0, Math.min(100, Math.round((g.pass / g.checked) * 100)));
+}
+function scrGroupCardHtml(g, gk, open, top) {
+  var pct = scrGroupPct(g);
+  var missed = (g.checked > 0) ? (g.checked - g.pass) : 0;
+  var naN = (g.rows || []).filter(function (r) { return (typeof r.na === 'number' && r.na > 0); }).length;
+  var x = '<button type="button" class="scr-gcard' + (top ? ' top' : '') + (open ? ' open' : '') + '" data-scrgrp="' + esc(gk) + '" aria-expanded="' + open + '">';
+  x += '<span class="scr-ring" style="--p:' + pct + '%"><i>' + esc(String(g.pass)) + '<small>/' + esc(String(g.checked)) + '</small></i></span>';
+  x += '<span class="scr-gbig">' + esc(scrGroupCount(g.rows.length)) + '</span>';
+  x += '<span class="scr-gwho">' + esc(missed > 0 ? bi('missed ' + missed + (missed === 1 ? ' check' : ' checks'), missed + ' \u091c\u093e\u0902\u091a \u091b\u0942\u091f\u0940\u0902') : bi('pass every check', '\u0939\u0930 \u091c\u093e\u0902\u091a \u092a\u093e\u0938')) + '</span>';
+  x += '<span class="scr-gna' + (naN ? '' : ' none') + '">' + esc(naN ? bi(naN + ' with a check we could not read', naN + ' \u0915\u0940 \u090f\u0915 \u091c\u093e\u0902\u091a \u0928\u0939\u0940\u0902 \u092a\u0922\u093c\u0940 \u091c\u093e \u0938\u0915\u0940') : bi('nothing missing', '\u0915\u0941\u091b \u0928\u0939\u0940\u0902 \u091b\u0942\u091f\u093e')) + '</span>';
+  x += '<span class="scr-gopen">' + esc(open ? bi('close', '\u092c\u0902\u0926 \u0915\u0930\u0947\u0902') : bi('open', '\u0916\u094b\u0932\u0947\u0902')) + '</span>';
+  return x + '</button>';
 }
 function scrCoverageLine() {
   var c = scrCoverage();
@@ -596,15 +639,20 @@ function renderScreener(main) {
     var groups = scrScoreGroups(rows);
     var scored = rows.filter(function (r) { return !(typeof r.checked === 'number' && r.checked > 0) ? false : true; });
     x += '<div class="card"><b>' + bi('By score', 'स्कोर के हिसाब से') + '</b> <span class="small muted">' + (SCR_STATE.scope !== 'mine' ? esc(scrMarketStamp()) + ' · ' : '') + esc(bi(qualified.length + ' of ' + scored.length + ' companies pass every check · highest score first', scored.length + ' में से ' + qualified.length + ' कंपनियाँ हर जाँच में पास · सबसे ऊँचा स्कोर पहले')) + (SCR_STATE.leftOut > 0 ? ' · ' + esc(scrLeftOutLine(SCR_STATE.leftOut)) : '') + '</span>';
-    var idx = 0;
+    var idx = 0, firstGroup = true;
+    x += '<div class="scr-gcards">';
     groups.forEach(function (g) {
       if (g.none) { idx += g.rows.length; return; }
       var gk = 'g_' + g.key;
       var gopen = !!SCR_STATE.groups[gk];
-      x += '<button type="button" class="scr-row scr-grp" data-scrgrp="' + esc(gk) + '" aria-expanded="' + gopen + '"><span class="scr-sym">' + esc(scrGroupLabel(g)) + '</span><span class="scr-nm">' + esc(scrGroupCount(g.rows.length)) + '</span><span class="scr-chev">' + (gopen ? '▾' : '▸') + '</span></button>';
-      if (gopen) x += g.rows.map(function (r) { r.inGroup = 1; return scrRowHtml(r, idx++, P); }).join('');
+      // 6.95: the best group sits forward, and stays the one that sits forward when the cards stack on a phone
+      x += '<div class="scr-gwrap' + (firstGroup ? ' lead' : '') + '">' + scrGroupCardHtml(g, gk, gopen, firstGroup);
+      firstGroup = false;
+      if (gopen) x += '<div class="scr-grows">' + g.rows.map(function (r) { r.inGroup = 1; return scrRowHtml(r, idx++, P); }).join('') + '</div>';
       else idx += g.rows.length;
+      x += '</div>';
     });
+    x += '</div>';
     if (!scored.length) x += '<div class="hint mt">' + bi('No company could be scored in this preset. That is a result, not an error.', 'इस कसौटी में कोई कंपनी जाँची नहीं जा सकी। यह भी नतीजा है, गड़बड़ नहीं।') + '</div>';
     x += '</div>';
     // 6.87: a company with no applicable check is not a zero score - it gets its own group, named for what happened
@@ -612,7 +660,7 @@ function renderScreener(main) {
     if (noneG) {
       var nk = 'g_none';
       var nopen = !!SCR_STATE.groups[nk];
-      x += '<div class="card"><button type="button" class="scr-row scr-grp" data-scrgrp="' + nk + '" aria-expanded="' + nopen + '"><span class="scr-sym">' + esc(scrGroupLabel(noneG)) + '</span><span class="scr-nm">' + esc(scrGroupCount(noneG.rows.length)) + '</span><span class="scr-chev">' + (nopen ? '▾' : '▸') + '</span></button>';
+      x += '<div class="scr-gwrap ghost"><button type="button" class="scr-gcard ghost' + (nopen ? ' open' : '') + '" data-scrgrp="' + nk + '" aria-expanded="' + nopen + '"><span class="scr-ring ghost"><i>-</i></span><span class="scr-gbig">' + esc(scrGroupCount(noneG.rows.length)) + '</span><span class="scr-gwho">' + esc(bi('no check could be made', 'कोई जाँच नहीं हो सकी')) + '</span><span class="scr-gna none">' + esc(bi('neither a pass nor a fail', 'न पास न फेल')) + '</span><span class="scr-gopen">' + esc(nopen ? bi('close', 'बंद करें') : bi('open', 'खोलें')) + '</span></button>';
       x += '<div class="hint">' + bi('No check could be made for these companies, so they are neither a pass nor a fail. Open one to see what was missing.', 'इन कंपनियों के लिए कोई जाँच नहीं हो सकी, इसलिए ये न पास हैं न फेल। किसी को खोलकर देखें कि क्या नहीं मिला।') + '</div>';
       if (nopen) x += noneG.rows.map(function (r) { r.inGroup = 1; return scrRowHtml(r, idx++, P); }).join('');
       x += '</div>';
@@ -1232,7 +1280,9 @@ function scrMarketCardHtml() {
   var x = '<div class="card scr-mkt' + ((partial || stale) ? ' warn-t' : '') + '">';
   if (SCR_MKT.err) x += '<div class="small warn-t" role="alert">' + esc(SCR_MKT.err) + '</div>';   // 6.90: it was set but never shown
   if (SCR_MKT.busy) {
-    x += '<b>' + bi('Scanning ' + (scope === 'nse' ? 'all NSE' : 'the Nifty 500') + '…', 'स्कैन चल रहा है…') + '</b> <span class="small muted">' + esc(SCR_MKT.done + ' / ' + (SCR_MKT.total || '?')) + '</span>';
+    // 6.95: the scan is a share of a whole, so it gets the ring - with the counts still printed beside it
+    x += '<div class="scr-scanring">' + uiRing(SCR_MKT.total ? (SCR_MKT.done / SCR_MKT.total) * 100 : 0, SCR_MKT.done + '/' + (SCR_MKT.total || '?'), 46)
+      + '<div><b>' + bi('Scanning ' + (scope === 'nse' ? 'all NSE' : 'the Nifty 500') + '…', 'स्कैन चल रहा है…') + '</b><div class="small muted">' + esc(SCR_MKT.done + ' of ' + (SCR_MKT.total || '?') + ' companies read') + '</div></div></div>';
     x += '<div class="hint">' + bi('It keeps every company it reads, so stopping and starting again continues where it left off. Upstox allows 2,000 requests per half hour, and this screen costs ' + ((SCR_MKT.ends && SCR_MKT.ends.length) || 3) + ' per company - that is the pace you are watching.', 'जो कंपनी पढ़ी जाती है वह सहेजी जाती है, इसलिए रोककर फिर शुरू करने पर वहीं से चलेगा। Upstox की सीमा हर आधे घंटे में 2,000 अनुरोध है और इस स्क्रीन पर हर कंपनी के ' + ((SCR_MKT.ends && SCR_MKT.ends.length) || 3) + ' लगते हैं।') + '</div>';
     if (SCR_MKT.waitUntil) x += '<div class="small warn-t">' + esc(bi('Waiting for the Upstox quota to reset at ' + scrWhen(SCR_MKT.waitUntil) + ' - ' + SCR_MKT.done + ' of ' + (SCR_MKT.total || '?') + ' companies read so far, and everything read is kept.',
       'Upstox कोटा ' + scrWhenHi(SCR_MKT.waitUntil) + ' को खुलने का इंतज़ार - अब तक ' + (SCR_MKT.total || '?') + ' में से ' + SCR_MKT.done + ' कंपनियाँ पढ़ी गईं, जो पढ़ा गया वह सहेजा है।')) + '</div>';
@@ -1327,7 +1377,15 @@ function dcDraw(main) {
   var x = '<div class="card scr-head"><div class="row between"><div><b>' + bi('Data check', 'डेटा जाँच') + '</b><div class="hint">' + bi('What is stored on this device, what is missing, by name. Nothing on this screen changes anything.', 'इस डिवाइस पर क्या सहेजा है, क्या नहीं मिला, नाम के साथ। यह स्क्रीन कुछ बदलती नहीं।') + '</div></div><button type="button" class="btn" id="dcAgain">' + bi('Check again', 'फिर जाँचें') + '</button></div></div>';
 
   // totals first, with the blanks named rather than filled in
+  var stocksAll = rep.rows.filter(function (r) { return r.type === 'stock'; });
+  var resolved = stocksAll.filter(function (r) { return r.isin && master && master.ok && master.isins[r.isin]; }).length;
   x += '<div class="card"><b>' + bi('Totals', 'कुल') + '</b>';
+  // 6.95: a share of a whole, so it gets the ring - and the two counts are printed either side of it
+  if (stocksAll.length) {
+    x += '<div class="dc-ringrow">' + uiRing((resolved / stocksAll.length) * 100, resolved + '/' + stocksAll.length, 52)
+      + '<div class="small">' + esc(bi(resolved + ' of ' + stocksAll.length + ' stock holdings have an ISIN that is in the exchange list',
+        stocksAll.length + ' \u092e\u0947\u0902 \u0938\u0947 ' + resolved + ' \u0936\u0947\u092f\u0930 \u0915\u093e ISIN \u090f\u0915\u094d\u0938\u091a\u0947\u0902\u091c \u0938\u0942\u091a\u0940 \u092e\u0947\u0902 \u0939\u0948')) + '</div></div>';
+  }
   x += '<div class="small mt">' + esc(bi(rep.n + ' holdings stored · ' + C.fmtNum(rep.shares, 0) + ' shares · invested ₹' + C.fmtNum(rep.invested, 0) + ' · current value ₹' + C.fmtNum(rep.value, 0),
     rep.n + ' होल्डिंग्स सहेजी · ' + C.fmtNum(rep.shares, 0) + ' शेयर · लगाया ₹' + C.fmtNum(rep.invested, 0) + ' · आज की कीमत ₹' + C.fmtNum(rep.value, 0))) + '</div>';
   if (rep.valued.length < rep.n) x += '<div class="small warn-t">' + esc(bi((rep.n - rep.valued.length) + ' of the ' + rep.n + ' have no value, so the current value above is the sum of the ' + rep.valued.length + ' that do. They are named below.',

@@ -82,7 +82,8 @@ check('a group shows its score and how many companies are in it', function () {
 check('opening a group lists the companies with their ISIN and last price', function () {
   assert.ok(/function scrRowMeta\(r\)/.test(SRC));
   assert.ok(/r\.isin/.test(SRC) && /last price /.test(SRC));
-  assert.ok(/if \(gopen\) x \+= g\.rows\.map\(function \(r\) \{ r\.inGroup = 1; return scrRowHtml\(r, idx\+\+, P\); \}\)/.test(SRC));
+  // 6.95: the open rows live inside the score card now, in a scr-grows block, and still render the same row
+  assert.ok(/if \(gopen\) x \+= '<div class="scr-grows">' \+ g\.rows\.map\(function \(r\) \{ r\.inGroup = 1; return scrRowHtml\(r, idx\+\+, P\); \}\)\.join\(''\) \+ '<\/div>'/.test(SRC));
 });
 check('the per-company row and its checks are still there', function () {
   assert.ok(/function scrRowHtml\(r, i, P\)/.test(SRC));

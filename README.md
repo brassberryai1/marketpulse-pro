@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.94
+# MarketPulse Pro (web app) v6.95
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.95
+
+6.95 is the Screener redesigned, on a phone as well as on a wide screen. The coverage card is one segmented bar you read in a glance - ran for every company, ran for some only, ran for none, no free source can answer - with the counts keyed under it, the checks that cannot be answered named, and three figures beside it (pass every check, no check possible, with a blank price). Score groups are objects now: a ring showing the fraction as an arc, the company count as the loud line, what was missed as the quiet line, and a check that could not be read in amber; the best group sits forward; the group with no check at all is a dashed ghost card that is neither a pass nor a fail. The per-check table is a thin meter with its fraction and a reason only where a check fell short. The ring is one shared element, used only where there is a whole behind the number: the score groups, the running market scan, and the Data check's ISIN resolution. On a phone the cards stack two across, the ring shrinks, the meters move under their names, every control is at least 44px, and nothing needs a hover. No logic changed: the same counts, the same names, the same denominators, nothing folded into a pass.
 
 ## New in 6.94
 

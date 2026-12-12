@@ -44,7 +44,8 @@ check('a check no company could be computed for is named under "could not be com
     rowWith({ sales5: ['pass'], cfo_np: ['na', 'no cash flow statement came back'] })
   ];
   var h = M.html(rows, ['sales5', 'cfo_np']);
-  assert.ok(/1 of 2 checks ran for all 3 companies/.test(h), h);
+  // 6.95: the same count is read off the bar key now, not a sentence
+  assert.ok(/<b>1<\/b> ran for every company/.test(h), h);
   assert.ok(/Could not be computed for any company: 1/.test(h), h);
   assert.ok(/Could not be computed for any company: 1[^\n]*Cash from operations/.test(h), h);
   // the failing check is a real answer, so it counts as run even though nobody passed it
@@ -58,7 +59,8 @@ check('a check that ran for some companies is said in words, with how many, not 
     rowWith({ cfo_np: ['na', 'no cash flow statement came back'] })
   ];
   var h = M.html(rows, ['cfo_np']);
-  assert.ok(/0 of 1 checks ran for all 3 companies/.test(h), h);
+  // 6.95: the count moved from a sentence to the bar key
+  assert.ok(/<b>0<\/b> ran for every company/.test(h), h);
   assert.ok(/Ran for some companies only: 1/.test(h), h);
   assert.ok(/\(2 of 3\)/.test(h), h);
 });
@@ -73,7 +75,9 @@ check('a check free data cannot answer is counted on its own line and never as r
   assert.strictEqual(c.struct, 1, 'pledged is a free-data gap, not a data failure');
   assert.strictEqual(c.none, 0, 'pledged must not be counted as a company-level failure');
   var h = M.html(rows, ['sales5', 'pledged']);
-  assert.ok(/Cannot be checked from free data at all, and never counted as run: 1/.test(h), h);
+  // 6.95: the four keep their own segment and their names, in one muted line
+  assert.ok(/<b>1<\/b> no free source can answer/.test(h), h);
+  assert.ok(/Not possible, named: Pledged shares below 5%/.test(h), h);
 });
 
 check('the card says how many companies had a check their own data could not answer', function () {

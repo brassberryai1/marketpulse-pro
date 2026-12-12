@@ -124,7 +124,7 @@ check('a suggestion is offered only when today\'s scan has a company in that ran
 });
 
 check('the result splits what fits his capital from what passes but costs more', function () {
-  assert.ok(/Fits ₹/.test(SRC) && /that pass every check/.test(SRC));
+  assert.ok(/Fits ₹/.test(SRC) && /that passed every check we could read/.test(SRC));
   assert.ok(/Passes but costs more than your capital: /.test(SRC));
   assert.ok(/Nothing that passes every check fits ₹/.test(SRC));
   assert.ok(/had no last price, so affordability could not be judged/.test(SRC));

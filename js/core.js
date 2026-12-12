@@ -1425,6 +1425,19 @@
     return s;
   }
 
+  // ---------- 6.77: ISINs from the exchange instrument master ----------
+  // The instrument list itself is js/stocklist.js (bundled, refreshed weekly). What is needed here is the symbol
+  // normalisation and the words for a row that could not be matched. An ISIN is never guessed.
+  function normIsinSym(s) {
+    return String(s || '').toUpperCase().replace(/^(NSE|BSE):/, '').replace(/\.(NS|BO)$/, '')
+      .replace(/[- ](EQ|BE|BZ|SM|ST|E1|N\d{1,2})$/, '').replace(/[^A-Z0-9&]/g, '').trim();
+  }
+  function isinWhyText(why) {
+    if (why === 'ambiguous') return 'two listings, so the ISIN was left blank';
+    if (why === 'noMatch') return 'not in the exchange list';
+    if (why === 'noSymbol') return 'no symbol to look up';
+    return '';
+  }
   // Turn a table (array of arrays) + column mapping into holdings drafts
   function tableToDrafts(rows, headerIdx, mapping) {
     const out = [];
@@ -2743,6 +2756,7 @@
     tableToDrafts: tableToDrafts, tableAuto: tableAuto, parsePlainText: parsePlainText, pdfItemsToLines: pdfItemsToLines,
     cleanSymbol: cleanSymbol, cleanCoName: cleanCoName, guessType: guessType, FIELD_ALIASES: FIELD_ALIASES,
     isSgb: isSgb, isBond: isBond, isDebt: isDebt, debtRedeemed: debtRedeemed, holdingInactive: holdingInactive, soldOut: soldOut, avgCost: avgCost, buyMore: buyMore, sellUnits: sellUnits, fdCloseEarly: fdCloseEarly,
+    normIsinSym: normIsinSym, isinWhyText: isinWhyText,
     fyOf: fyOf, fyLabel: fyLabel, realizedLedger: realizedLedger, realizedThisFy: realizedThisFy, fdMaturityValueOf: fdMaturityValueOf,
     fdMaturedUncredited: fdMaturedUncredited, fdPendingCredit: fdPendingCredit, fdMature: fdMature, debtRedeem: debtRedeem, debtCost: debtCost, coverOk: coverOk, coverShort: coverShort, debtKind: debtKind, sgbSeriesInfo: sgbSeriesInfo, sgbInterest: sgbInterest, sgbMaturityDate: sgbMaturityDate, bondCoupon: bondCoupon, sgbMetrics: sgbMetrics, bondMetrics: bondMetrics, toDebt: toDebt, undoDebt: undoDebt, reclassifyDebt: reclassifyDebt, hasDebt: hasDebt, couponText: couponText, SGB_RATE: SGB_RATE, SGB_NAME: SGB_NAME, BOND_FREQ: BOND_FREQ,
     uid: uid, viewClass: viewClass, emptyState: emptyState, validateBackup: validateBackup, migrate: migrate, STATE_VERSION: STATE_VERSION, suggestOrganise: suggestOrganise, orgBase: orgBase, brokerCanon: brokerCanon, sameSource: sameSource,

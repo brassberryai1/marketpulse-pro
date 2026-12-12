@@ -269,6 +269,8 @@ function renderHoldings(el, opts) {
   h += `<button class="chip${(holdFilter.pnl === 'gain' ? ' on' : '')}" data-pnl="gain">Gainers</button>`;
   h += `<button class="chip${(holdFilter.pnl === 'loss' ? ' on' : '')}" data-pnl="loss">Losers</button></div>`;
   h += shortCardHtml();   // 6.75: the count of holdings the app thinks are short, right at the top
+  const missIsin = (typeof isinMissing === 'function' ? isinMissing().length : 0);
+  if (missIsin && !comb) h += `<div class="row wrap gap" style="margin:8px 0"><button type="button" class="btn sm ghost" data-fillisin="1">🔖 Fill ${missIsin} missing ISIN${(missIsin === 1 ? '' : 's')}</button><span class="small muted">the Screener reads a company by ISIN</span></div>`;
   if (comb) h += renderCombined(t);
   else h += `<div class="sum-strip"><div><span class="muted">Value</span><b>${C.fmtShort(val)}</b></div><div><span class="muted">Invested</span><b>${C.fmtShort(inv)}</b></div><div><span class="muted">P&amp;L</span><b class="${cls(pnl)}">${sgn(pnl, C.fmtShort)}</b></div><div><span class="muted">${dayWord()}</span><b class="${cls(day)}">${sgn(day, C.fmtShort)}</b></div></div>`;
   if (comb) { }
@@ -297,6 +299,7 @@ function renderHoldings(el, opts) {
   if (!comb) h += soldSectionHtml(lock);
   el.innerHTML = h;
   bindShortCard(el);
+  $$('[data-fillisin]', el).forEach(b => { b.onclick = e => { e.preventDefault(); e.stopPropagation(); if (typeof fillIsinsFlow === 'function') fillIsinsFlow({}); }; });
   bindTables(el, () => { again(); });
   bindCommon(el);
   if (typeof bindDialEntries === 'function') bindDialEntries(el);

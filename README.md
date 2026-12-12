@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.76
+# MarketPulse Pro (web app) v6.77
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.77
+
+6.77 fills in the ISIN so the Screener works on imported holdings. **Why** (`js/app/screener.js` `scrHoldings()`): the Screener and the fundamentals read a company by ISIN, and a broker CSV has no ISIN column, so an import left it with nothing to screen. **The pass** (`js/app/isin.js`): after an import, each holding without an ISIN is matched against the exchange list the app already ships and refreshes weekly (`js/stocklist.js`, `data/stock-list.json`) - exact on the NSE symbol, the BSE ticker, the BSE scrip code or an ISIN, with `-EQ` / `-BE` / `-BZ` / `-SM` / `-ST` suffixes stripped by `C.normIsinSym()` first. One undoable change writes them (`fillIsinsFlow()`). **Never guessed**: a name is not used to find an ISIN, two different companies stay blank, and an unmatched holding keeps `isinWhy` and prints the reason on its page (`C.isinWhyText()`). **Where it runs**: by itself after an import (`js/app/import.js`), from the Holdings button when any are still missing, and the holding page says `ISIN not known` until it is filled. Tests: `tests/mv677.test.js`.
 
 ## New in 6.76
 

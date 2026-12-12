@@ -316,7 +316,7 @@ function openPreview(res) {
       });
       if (!order.length) return toast('No rows selected');
       const m0 = member(order[0]);if (m0 && !m0.broker && order.length === 1 && m0.kind !== 'other') { m0.broker = source; }
-      openSyncPreview(order.map(k => { return groups[k]; }), source, mode, () => { setTab('holdings'); refreshAll(); });
+      openSyncPreview(order.map(k => { return groups[k]; }), source, mode, () => { setTab('holdings'); refreshAll(); if (typeof fillIsinsFlow === 'function') setTimeout(() => { fillIsinsFlow({ report: true }); }, 600); });   // 6.77: ISINs are part of importing, not a chore after it
     }
     draw();
     if (drafts.some(needsLookup)) setTimeout(resolveAll, 60);

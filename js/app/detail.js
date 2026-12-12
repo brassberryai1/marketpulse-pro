@@ -185,7 +185,7 @@ function stockDetailInto(body, entry, h, o) {
       const q = CACHE.quotes[ys];
       const r = C.holdingRow(h, { members: S.members, quotes: CACHE.quotes, navs: CACHE.navs });
       const m = r.m;
-      let x = `<div class="card"><div class="row between"><div><div class="muted small">${esc(ys)} · ${esc(h.exchange || 'NSE')}${(h.isin ? ` · ISIN ${esc(h.isin)}` : '')}${(h.bseCode ? ` · BSE ${esc(h.bseCode)}` : '')}${(h.position === 'short' ? ' · <span class="badge short">SHORT</span>' : '')}</div>`;
+      let x = `<div class="card"><div class="row between"><div><div class="muted small">${esc(ys)} · ${esc(h.exchange || 'NSE')}${(h.isin ? ` · ISIN ${esc(h.isin)}` : '')}${(h.bseCode ? ` · BSE ${esc(h.bseCode)}` : '')}${(h.position === 'short' ? ' · <span class="badge short">SHORT</span>' : '')}${(h.isin ? '' : ` · <span class="warn-t" title="The Screener reads a company by ISIN">ISIN not known${(h.isinWhy ? ' · ' + esc(C.isinWhyText(h.isinWhy)) : '')}</span>`)}</div>`;
       x += `<div style="font-size:28px;font-weight:800;margin-top:4px">${(m.hasPrice ? C.fmtINR(m.price) : '—')}</div>`;
       const dl = dayMoveHtml(m);
       if (dl) x += `<div style="font-weight:600">${dl}</div>`;

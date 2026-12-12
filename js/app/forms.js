@@ -303,9 +303,16 @@ function openForm(type, h, fopts) {
       } else if (type === 'fd') {
         h.bank = g('f_bank'); h.principal = +g('f_p'); h.rate = +g('f_rate'); h.startDate = g('f_start'); h.tenureMonths = +g('f_tm') || 0; h.tenureDays = +g('f_td') || 0; h.compounding = g('f_comp'); h.notes = g('f_notes'); h.fdNo = g('f_fdno'); h.nominee = (g('f_nominee') || '').trim(); h.maturityAmount = +g('f_mamt') || ''; h.remind = $('#f_rem', body).checked;
         h.maturityInstr = g('f_minstr'); if (!h.maturityInstr) delete h.maturityInstr;
-        if (!(h.principal > 0) && h.rate > 0 && h.maturityAmount > 0 && (h.tenureMonths || h.tenureDays)) h.principal = Math.round(h.maturityAmount / C.fdAmountAt(1, h.rate, h.tenureMonths / 12 + h.tenureDays / 365, h.compounding || 'quarterly'));
+        // 6.81: a principal worked out from the page's own maturity amount is marked as worked out, never passed off as printed
+        if (!(h.principal > 0) && h.rate > 0 && h.maturityAmount > 0 && (h.tenureMonths || h.tenureDays)) { h.principal = Math.round(h.maturityAmount / C.fdAmountAt(1, h.rate, h.tenureMonths / 12 + h.tenureDays / 365, h.compounding || 'quarterly')); h.principalDerived = 1; }
         if (!h.compounding) h.compounding = 'quarterly';
-        if (!(h.principal > 0) || !(h.tenureMonths || h.tenureDays)) return toast('Principal and tenure (or maturity date) are required');
+        // 6.81: his rule - a detail missing never blocks the add. What could not be read stays blank and is named, so he
+        // can fill it by hand; the FD card already lists what it needs to calculate.
+        fdMissing = [];
+        if (!(h.principal > 0)) fdMissing.push(bi('principal', 'मूलधन'));
+        if (!(h.tenureMonths || h.tenureDays) && !(h.maturityAmount > 0)) fdMissing.push(bi('tenure', 'अवधि'));
+        if (!h.bank) fdMissing.push(bi('institution', 'बैंक/कंपनी'));
+        if (!h.startDate) fdMissing.push(bi('deposit date', 'जमा तारीख'));
         // 2.8.2: the FD goes under the holder's person (their FD folder, created when they have none)
         const fpid = g('f_person');
         if (!person(fpid)) return toast('Pick the holder (person) of this FD');
@@ -325,6 +332,8 @@ function openForm(type, h, fopts) {
       // 6.31: a second buy of the same stock joins the holding already there, at the weighted average, unless "keep as a
       // separate lot" is ticked. Otherwise the list would show one lot's average while the app knew about two.
       let mergedInto = null;
+      let dupUnknown = false;
+      let fdMissing = [];
       if (type === 'stock' && isNew && !sepLot && h.qty > 0 && h.avgPrice > 0) {
         const ex = blendTarget(C.cleanSymbol(h.symbol), h.exchange, h.memberId, h.position);
         if (ex && +ex.qty > 0 && +ex.avgPrice > 0) {
@@ -343,6 +352,7 @@ function openForm(type, h, fopts) {
       // FD that is already there, because a duplicate he never notices is worse than a missing one.
       if (type === 'fd' && isNew && !h.renewedFrom) {
         const dup = C.fdDuplicateIn(S.holdings, h);
+        dupUnknown = !dup && C.fdDupUnknown(h);
         if (dup) {
           while (sheetStack.length) closeTop();
           const what = [dup.bank || 'FD', dup.fdNo ? '#' + dup.fdNo : '', (+dup.principal > 0 ? C.fmtINR(dup.principal, 0) : ''), dup.startDate ? C.fmtDate(dup.startDate) : ''].filter(Boolean).join(' · ');
@@ -357,7 +367,10 @@ function openForm(type, h, fopts) {
       if (i >= 0) S.holdings[i] = h; else if (!mergedInto) S.holdings.push(h);
       save();
       while (sheetStack.length) closeTop();
-      toast(mergedInto ? bi('Added · now ' + C.fmtNum(mergedInto.qty, 4) + ' sh at average ' + C.fmtINR(mergedInto.avgPrice), 'जोड़ा गया · अब ' + C.fmtNum(mergedInto.qty, 4) + ' शेयर, औसत ' + C.fmtINR(mergedInto.avgPrice)) : (isNew ? 'Added' : 'Saved'));
+      let after = (isNew ? bi('Added', 'जोड़ा गया') : bi('Saved', 'सहेजा गया'));
+      if (type === 'fd' && fdMissing.length) after += ' · ' + bi('still blank: ' + fdMissing.join(', '), 'अभी खाली: ' + fdMissing.join(', '));
+      if (type === 'fd' && dupUnknown) after += ' · ' + bi('could not check for a duplicate: no deposit number, and the company, amount or date is missing', 'डुप्लीकेट की जाँच नहीं हो सकी: जमा संख्या नहीं है, और कंपनी, रकम या तारीख में से कुछ नहीं है');
+      toast(mergedInto ? bi('Added · now ' + C.fmtNum(mergedInto.qty, 4) + ' sh at average ' + C.fmtINR(mergedInto.avgPrice), 'जोड़ा गया · अब ' + C.fmtNum(mergedInto.qty, 4) + ' शेयर, औसत ' + C.fmtINR(mergedInto.avgPrice)) : after);
       render(true);
       if (type === 'mf' && h.sipActive) processMfSips(true);
       if (type === 'stock' || type === 'mf') refreshAll();

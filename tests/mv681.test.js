@@ -69,5 +69,49 @@ check('a renewal is exempt: it is a new FD on purpose', function () {
   assert.ok(/!h\.renewedFrom/.test(forms), 'the guard skips a renewal');
 });
 
+// ---- his rule: a missing detail never blocks the add, and never gets guessed ----
+check('a partly-read FD still adds: no principal, no tenure is not a refusal', function () {
+  var at = forms.indexOf("} else if (type === 'fd') {");
+  var block = forms.slice(at, forms.indexOf('// 2.8.2: the FD goes under', at));
+  assert.ok(!/return toast\('Principal and tenure/.test(block), 'the old hard block is gone');
+  assert.ok(/fdMissing\.push/.test(block), 'and what is missing is collected instead');
+});
+check('what it could not read is named, not filled in', function () {
+  var at = forms.indexOf("} else if (type === 'fd') {");
+  var block = forms.slice(at, forms.indexOf('// 2.8.2: the FD goes under', at));
+  ['principal', 'tenure', 'institution', 'deposit date'].forEach(function (k) {
+    assert.ok(block.indexOf("bi('" + k + "'") > 0, k + ' is named when blank');
+  });
+  assert.ok(!/h\.bank = g\('f_bank'\) \|\| /.test(block), 'nothing is invented for a blank institution');
+});
+check('a worked-out principal says it was worked out', function () {
+  var at = forms.indexOf("} else if (type === 'fd') {");
+  var block = forms.slice(at, forms.indexOf('// 2.8.2: the FD goes under', at));
+  assert.ok(/h\.principalDerived = 1/.test(block), 'the derived figure is marked');
+});
+check('the check says when it could not be made', function () {
+  assert.strictEqual(C.fdDupUnknown({ type: 'fd' }), true, 'nothing to match on');
+  assert.strictEqual(C.fdDupUnknown({ type: 'fd', fdNo: 'SFL-1' }), false, 'a deposit number is enough');
+  assert.strictEqual(C.fdDupUnknown({ type: 'fd', bank: 'Shriram Finance', principal: 93514, startDate: '2026-12-09' }), false, 'the triple is enough');
+  assert.strictEqual(C.fdDupUnknown({ type: 'fd', bank: 'Shriram Finance', principal: 93514 }), true, 'a date missing means it cannot be certain');
+  assert.ok(/could not check for a duplicate/.test(forms), 'and he is told in words');
+});
+check('adding or refusing never touches the FDs already there', function () {
+  // the duplicate path only reads; the only writes in the save path are the new holding itself
+  var at = forms.indexOf("if (type === 'fd' && isNew && !h.renewedFrom) {");
+  var block = forms.slice(at, forms.indexOf('const i = S.holdings.findIndex', at));
+  assert.ok(!/S\.holdings\s*\[[^\]]*\]\s*=/.test(block), 'no existing holding is reassigned');
+  assert.ok(!/\.fdNo\s*=/.test(block) && !/\.bank\s*=/.test(block), 'no number or name is rewritten');
+  assert.ok(!/splice|delete S\.holdings/.test(block), 'nothing is removed');
+});
+check('the scan says which fields it could not read', function () {
+  var scan = rd('js/app/fdscan.js');
+  assert.ok(/Not read: /.test(scan), 'the line exists');
+  ['institution', 'principal', 'tenure', 'rate', 'deposit date', 'maturity date', 'deposit number'].forEach(function (k) {
+    assert.ok(scan.indexOf("bi('" + k + "'") > 0, k + ' can be named');
+  });
+  assert.ok(/the FD can be saved without them/.test(scan), 'and it says the add is not blocked');
+});
+
 if (fails) { console.log('\n' + fails + ' failed'); process.exit(1); }
 console.log('\nall mv681 checks passed');

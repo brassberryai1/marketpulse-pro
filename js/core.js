@@ -606,6 +606,13 @@
     });
     return same.length ? same[0] : null;
   }
+  // 6.81: true when the fields the duplicate check needs are the ones that are missing. The caller then ADDS the FD and
+  // says the check could not be made - it never guesses that it is a duplicate, and never guesses that it is new.
+  function fdDupUnknown(h) {
+    if (!h || h.type !== 'fd') return false;
+    if (fdKey(h.fdNo)) return false;                       // a deposit number is enough to be certain
+    return !(fdKey(h.bank) && (+h.principal || 0) > 0 && String(h.startDate || ''));
+  }
   function fdMaturedUncredited(h) {
     if (!h || h.type !== 'fd' || fdInactive(h)) return false;
     return !!fdValue(h).matured;
@@ -2780,7 +2787,7 @@
     cleanSymbol: cleanSymbol, cleanCoName: cleanCoName, guessType: guessType, FIELD_ALIASES: FIELD_ALIASES,
     isSgb: isSgb, isBond: isBond, isDebt: isDebt, debtRedeemed: debtRedeemed, holdingInactive: holdingInactive, soldOut: soldOut, avgCost: avgCost, buyMore: buyMore, sellUnits: sellUnits, fdCloseEarly: fdCloseEarly,
     normIsinSym: normIsinSym, isinWhyText: isinWhyText,
-    fyOf: fyOf, fyLabel: fyLabel, realizedLedger: realizedLedger, realizedThisFy: realizedThisFy, fdMaturityValueOf: fdMaturityValueOf, fdDuplicateIn: fdDuplicateIn,
+    fyOf: fyOf, fyLabel: fyLabel, realizedLedger: realizedLedger, realizedThisFy: realizedThisFy, fdMaturityValueOf: fdMaturityValueOf, fdDuplicateIn: fdDuplicateIn, fdDupUnknown: fdDupUnknown,
     fdMaturedUncredited: fdMaturedUncredited, fdPendingCredit: fdPendingCredit, fdMature: fdMature, debtRedeem: debtRedeem, debtCost: debtCost, coverOk: coverOk, coverShort: coverShort, debtKind: debtKind, sgbSeriesInfo: sgbSeriesInfo, sgbInterest: sgbInterest, sgbMaturityDate: sgbMaturityDate, bondCoupon: bondCoupon, sgbMetrics: sgbMetrics, bondMetrics: bondMetrics, toDebt: toDebt, undoDebt: undoDebt, reclassifyDebt: reclassifyDebt, hasDebt: hasDebt, couponText: couponText, SGB_RATE: SGB_RATE, SGB_NAME: SGB_NAME, BOND_FREQ: BOND_FREQ,
     uid: uid, viewClass: viewClass, emptyState: emptyState, validateBackup: validateBackup, migrate: migrate, STATE_VERSION: STATE_VERSION, suggestOrganise: suggestOrganise, orgBase: orgBase, brokerCanon: brokerCanon, sameSource: sameSource,
     detectSource: detectSource, brokerLabels: brokerLabels, setCustomBrokers: setCustomBrokers, brokerKind: brokerKind, sheetMeta: sheetMeta, textMeta: textMeta, parseHoldingReport: parseHoldingReport, parseClientHoldingReport: parseClientHoldingReport, pickByPrice: pickByPrice, looksLikeClientHoldingReport: looksLikeClientHoldingReport, parseDematStatement: parseDematStatement, looksLikeHoldingStatement: looksLikeHoldingStatement, isinCheck: isinCheck, cleanSecName: cleanSecName, personNameGuess: personNameGuess, folderKindGuess: folderKindGuess, folderBrokerGuess: folderBrokerGuess,

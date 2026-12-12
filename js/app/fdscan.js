@@ -299,6 +299,17 @@ function bindFdScan(body, h, st) {
       out.innerHTML = got.length ? `✅ Found: ${esc(got.join(' · '))}. <b>Please check the fields before saving.</b>` :
         '⚠️ Could not read FD details from this file. The file will still be saved with the FD; fill the fields by hand.';
       if (bankMissing) out.innerHTML += '<div class="warn-t small mt">Bank / institution left blank: the page names a bank only as the bank or branch the money moves through, not as the company the deposit is with. Type the company on the receipt rather than accepting that bank.</div>';
+      // 6.81: a partly-read receipt still adds the FD. Say plainly which fields it could not read, so he fills them by
+      // hand - never guess them, never block the add on them.
+      const notRead = [];
+      if (!r.bank) notRead.push(bi('institution', 'बैंक/कंपनी'));
+      if (!(r.principal > 0)) notRead.push(bi('principal', 'मूलधन'));
+      if (!(r.tenureMonths || r.tenureDays) && !r.tenurePrinted) notRead.push(bi('tenure', 'अवधि'));
+      if (!(r.rate > 0)) notRead.push(bi('rate', 'ब्याज दर'));
+      if (!r.startDate) notRead.push(bi('deposit date', 'जमा तारीख'));
+      if (!r.maturityDate) notRead.push(bi('maturity date', 'मैच्योरिटी तारीख'));
+      if (!r.fdNo) notRead.push(bi('deposit number', 'जमा संख्या'));
+      if (notRead.length) out.innerHTML += '<div class="warn-t small mt">' + bi('Not read: ' + notRead.join(', ') + '. Fill them by hand if you have them - the FD can be saved without them.', 'नहीं पढ़ा: ' + notRead.join(', ') + '। अगर आपके पास हैं तो हाथ से भर दें - इनके बिना भी FD सहेजी जा सकती है।') + '</div>';
       out.innerHTML += `<details class="mt"><summary>Text read from the file</summary><div class="pre small">${esc(text.slice(0, 3000))}</div></details>`;
       // 2.8.2: the holder name on the receipt picks the person (fuzzy, OCR slips tolerated); unsure -> ask
       if (r.holder) { setV('f_holder', r.holder); if (st.matchHolder) st.matchHolder(r.holder, true); }

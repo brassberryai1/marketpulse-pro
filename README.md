@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.81
+# MarketPulse Pro (web app) v6.82
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.82
+
+6.82 carries his rule for a receipt that was only partly read: a missing detail never blocks the add. The scan now says plainly which fields it could not read - institution, principal, tenure, rate, dates, deposit number - and the FD saves with those left blank for him to fill by hand. Nothing is invented to fill a gap: a principal worked out from the page's own maturity amount is marked as worked out, and a blank stays blank. The duplicate check added in 6.81 stays, and it only refuses when it is certain: the same deposit number, or the same company with the same principal and deposit date. When the fields it needs are the ones that are missing, the FD is added and the app says the check could not be made - it never guesses that a receipt is a duplicate, and never guesses that it is new. Adding or refusing an FD never touches an FD already in the app: no cleanup, no re-matching, no rewriting of numbers on the cards already there.
 
 ## New in 6.81
 

@@ -1,5 +1,11 @@
 /* MarketPulse Pro - FD receipt text parser (pure functions, no DOM).
  * Works in the browser (window.FdParse) and in node (module.exports), so it can be tested: node tests/fdparse.test.js
+ * 6.84: a label is never a name. "Name of Depositor" printed on its own line, with the person's name on the line below,
+ * used to give a holder called "of Depositor": the bare "Name" label won and the rest of the label became the value.
+ * The whole label is matched now ("Name of Depositor", "Name of the Depositor", "Depositor Name", "Account Holder",
+ * "Name of Account Holder", and the same for the nominee), the name is read from the rest of that line or from the
+ * value row beneath it, and a candidate made only of label words is refused - the field stays blank and the form asks
+ * him who the FD is for instead of offering a person called "of Depositor".
  * 6.83: the same figure is printed under different words on different advices. Each field's labels are now a set of
  * wordings ("Deposit Amount", "Amount Deposited", "Principal Amount", "Deposit Rs", "Payable on Maturity", "ROI",
  * "Duration", "Tenor" ...), matched word by word with any punctuation, spacing or bracket between the words and with
@@ -188,16 +194,76 @@
     });
     return best;
   }
+  // ---- 6.84: a label is never a name ----
+  // Every word a receipt uses to name a field. A candidate name made only of these is the label read as a value, and it
+  // is refused: "of Depositor", "of the Depositor", "of Nominee" are labels, not people.
+  const NAME_STOP = { of: 1, the: 1, depositor: 1, depositors: 1, holder: 1, holders: 1, customer: 1, customers: 1, applicant: 1, applicants: 1, investor: 1, investors: 1, name: 1, names: 1, account: 1, address: 1, branch: 1, date: 1, amount: 1, no: 1, number: 1, num: 1, nominee: 1, nominees: 1, details: 1, detail: 1, sir: 1, madam: 1, status: 1, mode: 1, pan: 1, mobile: 1, email: 1, ifsc: 1, micr: 1, cif: 1, bank: 1, joint: 1, jointly: 1, first: 1, second: 1, third: 1, guardian: 1, relation: 1, scheme: 1, product: 1, type: 1, code: 1, id: 1, received: 1, from: 1, to: 1, with: 1, and: 1, a: 1, an: 1, nil: 1, none: 1, na: 1, not: 1, blank: 1, empty: 1, deposit: 1, deposits: 1, receipt: 1, advice: 1, company: 1, limited: 1, ltd: 1, finance: 1, value: 1, rate: 1, tenure: 1, maturity: 1, interest: 1, principal: 1, cheque: 1 };
+  function labelOnly(n) {
+    const w = String(n || '').toLowerCase().replace(/[^a-z ]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+    return !w.length || w.every(x => { return NAME_STOP[x]; });
+  }
+  // the holder / nominee labels as whole phrases, longest first
+  const HOLDER_WORDS = ['name of the depositor', 'name of depositor', 'name of the holder', 'name of holder', 'name of the customer', 'name of customer', 'name of the applicant', 'name of applicant', 'name of the investor', 'name of investor', 'name of account holder', 'account holder name', 'depositors name', 'depositor name', 'customer name', 'account holder', 'first holder', 'holder name', 'name'];
+  const NOM_WORDS = ['name of the nominee', 'name of nominee', 'nominees name', 'nominee name', 'nominee'];
+  const SEPL = '[ \\t.:;,\\-\\/|_()\\[\\]]{0,6}';
+  const HLAB = new RegExp('(?:^|[^A-Za-z])(?:' + lab(HOLDER_WORDS) + ')' + SEPL + '(?:\\/[ \\t]*s|s)?[ \\t]*[:\\-|]?[ \\t]*(.*)$', 'i');
+  const NLAB = new RegExp('(?:^|[^A-Za-z])(?:' + lab(NOM_WORDS) + ')' + SEPL + '[ \\t]*[:\\-|]?[ \\t]*(.*)$', 'i');
+  // a line that starts a new field ("Customer ID : ...", "Branch Name : ...") is not the value of the label above it
+  function fieldLine(x) { return /^[A-Za-z][A-Za-z .'\/()]{1,28}\s*[:;]/.test(String(x || '').trim()); }
+  function cleanName(x) {
+    let v = String(x || '').replace(/^[ \t]*[:;|][ \t]*/, '').replace(/^\d[ \t]*[).][ \t]*/, '');
+    // 6.79: OCR turns the label's colon into a letter ("Name of Depositor t MS …"); a one-character first token is that
+    if (/^[A-Za-z]\s+/.test(v)) v = v.replace(/^[A-Za-z]\s+/, '');
+    v = v.replace(/\s+\d\s*\).*$/, '').replace(/\s{2,}.*$/, '').replace(/\b(mode|cif|scheme|mobile|address|nominee|branch|joint|relation|pan|date|dob|age|customer|id|no)\b.*$/i, '').replace(/!/g, 'I').trim();
+    if (!v || labelOnly(v)) return '';
+    if (/\d/.test(v)) return '';          // a person's name on a deposit receipt carries no digits
+    return v.split(' ').length >= 2 || v.length >= 4 ? v : '';
+  }
+  // the value for a label: the rest of its own line, else the first name-like line under it
+  function valueUnder(lines, i, rest) {
+    let n = cleanName(rest);
+    if (n) return n;
+    for (let k = i + 1; k < lines.length && k <= i + 3; k++) {
+      const nx = lines[k].trim();
+      if (!nx) continue;
+      if (/^\d/.test(nx)) return '';
+      if (fieldLine(nx)) continue;
+      n = cleanName(nx);
+      return n;
+    }
+    return '';
+  }
   function holderOf(s) {
+    const lines = String(s || '').split('\n');
+    // 6.84: the whole label first, with the name on its own line below it - "Name of Depositor" / "MS INDIRADEVI DUGAR"
+    for (let i = 0; i < lines.length; i++) {
+      const m = lines[i].match(HLAB);
+      if (!m) continue;
+      const before = lines[i].slice(0, m.index).toLowerCase();
+      // "Nominee Name" and "Branch Name" are not the holder
+      if (/(nominee|branch|bank|father|mother|spouse|scheme|product|guardian)\s*$/.test(before)) continue;
+      // "Name of Nominee": a bare "Name" whose own line only continues the label is not the holder either
+      if (m[1] && labelOnly(m[1])) continue;
+      const n = valueUnder(lines, i, m[1]);
+      if (n) return n;
+    }
     const re = /(name\s*of\s*(?:the\s*)?(?:depositor|holder|customer|applicant|investor)s?|depositor'?s?\s*name|customer\s*name\s*(?:\/\s*s|\(s\)|s)?|account\s*holder(?:'?s)?(?:\s*name)?|first\s*holder|(?<!(?:branch|nominee|bank|father'?s?|mother'?s?|spouse|scheme|product)\s{0,3})\bname)\b[ \t]*[:\-]?[ \t]*(?:\d\s*[).]\s*)?[\/|]?[ \t]*([A-Za-z][A-Za-z .!]{2,45})/i;
     let m = re.exec(s);
     // label column read apart from the values (Union Bank 'FIXED DEPOSIT DETAILS'): first ': NAME ... Mobile No' line
     if (!m) { const c = /^[ \t]*[:;][ \t]*([A-Z][A-Z .]{3,45}?)[ \t]+(?:mobile|nominee|customer|cif|branch)\b/im.exec(s); if (c) m = [c[0], '', c[1]]; }
     if (!m) return '';
-    // 6.79: OCR turns the label's colon into a letter ("Name of Depositor t MS …"); a one-character first token is that
-    if (/^[A-Za-z]\s+/.test(m[2])) m[2] = m[2].replace(/^[A-Za-z]\s+/, '');
-    const n = m[2].replace(/\s+\d\s*\).*$/, '').replace(/\s{2,}.*$/, '').replace(/\b(mode|cif|scheme|mobile|address|nominee|branch|joint|relation|pan|date|dob|age|customer|id|no)\b.*$/i, '').replace(/!/g, 'I').trim();
-    return n.split(' ').length >= 2 || n.length >= 4 ? n : '';
+    return cleanName(m[2]);
+  }
+  // 6.84: the nominee reads its whole label the same way, and can never become a person called "of Nominee"
+  function nomineeOf(s) {
+    const lines = String(s || '').split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      const m = lines[i].match(NLAB);
+      if (!m) continue;
+      const n = valueUnder(lines, i, m[1]);
+      if (n && !/^(name|details|not|nil|none|na|n a)\b/i.test(n)) return n.replace(/\s{2,}/g, ' ').replace(/\b([a-z])([a-z]*)/gi, (_, f, rest) => { return f.toUpperCase() + rest.toLowerCase(); });
+    }
+    return '';
   }
 
   function parseFdText(raw) {
@@ -318,7 +384,9 @@
     else if (/quarter/i.test(flat)) r.compounding = 'quarterly';
     const nre = /nominee(?:'?s)?[ \t]*(?:name)?[ \t]*[:\-]?[ \t]*([A-Za-z][A-Za-z .]{2,40}?)(?=\s+(?:branch|type|mobile|relation|address|email|city|pin|fd|account|a\/c|date|dob|age|share)\b|\s*[:|]|[ \t]*\n|$)/ig;
     var nmm;
-    while ((nmm = nre.exec(s))) { if (!/^(name|details|not|nil|none|na|n a)\b/i.test(nmm[1].trim())) { r.nominee = nmm[1].trim().replace(/\s{2,}/g, ' ').replace(/\b([a-z])([a-z]*)/gi, (_, f, rest) => { return f.toUpperCase() + rest.toLowerCase(); }); break; } }
+    while ((nmm = nre.exec(s))) { if (!/^(name|details|not|nil|none|na|n a)\b/i.test(nmm[1].trim()) && !labelOnly(nmm[1])) { r.nominee = nmm[1].trim().replace(/\s{2,}/g, ' ').replace(/\b([a-z])([a-z]*)/gi, (_, f, rest) => { return f.toUpperCase() + rest.toLowerCase(); }); break; } }
+    // 6.84: "Name of Nominee" with the person on the line below it
+    if (!r.nominee) { const wn = nomineeOf(s.replace(/nominee(?:'?s)?[ \t]*name/ig, 'nominee')); if (wn) r.nominee = wn; }
     const hn = holderOf(s.replace(/nominee(?:'?s)?[ \t]*name/ig, 'nominee'));
     if (hn) r.holder = hn.replace(/\s{2,}/g, ' ');
     // tenure from dates; maturity date from start + tenure when only those are printed

@@ -23,7 +23,8 @@ function openForm(type, h, fopts) {
   const prevFdStatus = h.fdStatus || '';
   const titles = { stock: 'stock', mf: 'mutual fund', fd: 'fixed deposit', other: 'investment' };
   openSheet(fopts.title || ((isNew ? 'Add ' : 'Edit ') + titles[type]), body => {
-    let x = type === 'fd' ? fdHolderHtml(h, isNew) : fld('Folder (person · account)', `<select id="f_member">${memberOptions(h.memberId)}</select>`);
+    // 6.84: the duplicate warning sits at the top of the FD form, above the holder, where he cannot miss it
+    let x = type === 'fd' ? `<div id="f_dupbanner"></div>` + fdHolderHtml(h, isNew) : fld('Folder (person · account)', `<select id="f_member">${memberOptions(h.memberId)}</select>`);
     if (type === 'stock') {
       x += fld('Search company (NSE/BSE)', inp('f_search', '', 'search', 'placeholder="e.g. Reliance, TCS, HDFC Bank" autocomplete="off"') + '<div id="f_results"></div>');
       x += `<div class="grid2">${fld('NSE symbol (Yahoo .NS)', inp('f_symbol', h.symbol, 'text', 'autocapitalize="characters" placeholder="RELIANCE"'))}${fld('Exchange', `<select id="f_exch"><option${(h.exchange !== 'BSE' ? ' selected' : '')}>NSE</option><option${(h.exchange === 'BSE' ? ' selected' : '')}>BSE</option></select>`)}</div>`;
@@ -77,6 +78,7 @@ function openForm(type, h, fopts) {
       x += '<p class="hint">Update the current value whenever you get a new statement (e.g. PPF passbook, EPF passbook, NPS statement).</p>';
     }
     x += `<button class="btn block" id="f_save">${(isNew ? 'Add' : 'Save changes')}</button>`;
+    if (type === 'fd' && isNew) x += `<button class="btn block" id="f_dupopen" style="display:none">Open the existing FD</button>`;
     if (!isNew) x += '<br><br><button class="btn danger block" id="f_del">Delete</button>';
     body.innerHTML = x;
     const g = id => { const e = $(`#${id}`, body); return e ? e.value.trim() : ''; };
@@ -92,7 +94,20 @@ function openForm(type, h, fopts) {
     }
     const scanSt = { files: [] };
     let sipCalc = null;
-    if (type === 'fd') { bindFdHolder(body, h, scanSt); bindFdScan(body, h, scanSt); bindFdActs(body); if (fopts.scanFile && scanSt.handle) scanSt.handle(fopts.scanFile); }
+    if (type === 'fd') {
+      bindFdHolder(body, h, scanSt); bindFdScan(body, h, scanSt); bindFdActs(body);
+      // 6.84: the duplicate check follows the fields - it is right the moment the scan fills them, and it clears (Add
+      // comes back) as soon as an edit makes this a different FD
+      scanSt.isNew = isNew;
+      ['f_bank', 'f_fdno', 'f_p', 'f_start', 'f_mamt', 'f_rate', 'f_tm'].forEach(id => {
+        const e = $(`#${id}`, body);
+        if (!e) return;
+        const run = () => { if (typeof fdLiveDup === 'function') fdLiveDup(body, h, isNew, scanSt); };
+        e.addEventListener('input', run); e.addEventListener('change', run);
+      });
+      if (typeof fdLiveDup === 'function') fdLiveDup(body, h, isNew, scanSt);
+      if (fopts.scanFile && scanSt.handle) scanSt.handle(fopts.scanFile);
+    }
 
     function preview() {
       const p = $('#f_prev', body); if (!p) return;

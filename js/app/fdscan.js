@@ -265,6 +265,33 @@ function fdScanHtml(h) {
   const ren = !!h.renewedFrom;
   return `<div class="card soft scan-box${(ren ? ' ren-box' : '')}">${(ren ? '<b>📎 Renewal advice copy</b><div class="hint">Scan or attach the bank’s renewal advice (PDF / photo). The new FD is filled in from it (same person and bank; new principal is usually the old maturity value, new dates) and the copy is saved with both the old and the new FD.</div>' : '<b>📷 Scan FD receipt</b><div class="hint">PDF or photo of the FD receipt / advice. It is read on this device and the details are filled in below; the file is saved in Documents › FD receipts.</div>')}<div class="row mt"><button type="button" class="btn sm grow" id="fd_pick">📄 Choose PDF / photo</button><button type="button" class="btn sm ghost grow" id="fd_camb">📷 Camera</button></div><input type="file" id="fd_file" accept="application/pdf,image/*" hidden><input type="file" id="fd_cam" accept="image/*" capture="environment" hidden><div id="fd_scan_out" class="hint mt"></div><div id="fd_docs" class="mt"></div></div>`;
 }
+/* 6.84: the duplicate check runs as the form is filled, not only when he taps Add. A filled form that says nothing
+ * reads as "this is new", which is a claim the app has not earned: if what the scan read is already in the app, the
+ * form says so at the top - with the institution, deposit number, amount and date of the FD that is there - and its
+ * primary button opens that FD instead of adding a second one. Changing a field so it no longer matches brings Add
+ * back, because a second FD at the same company is a real thing. A receipt the scan could not read enough of to check
+ * says that in one line and still adds: a missing detail never blocks. */
+function fdLiveDup(body, h, isNew, st) {
+  const box = $('#f_dupbanner', body), add = $('#f_save', body), open = $('#f_dupopen', body);
+  if (!box || !add || !open) return;
+  if (!isNew || (h && h.renewedFrom)) { box.innerHTML = ''; add.style.display = ''; open.style.display = 'none'; return; }
+  const g = id => { const e = $(`#${id}`, body); return e ? String(e.value).trim() : ''; };
+  const cand = { id: h.id, type: 'fd', bank: g('f_bank'), fdNo: g('f_fdno'), principal: +g('f_p') || 0, startDate: g('f_start'), maturityAmount: +g('f_mamt') || 0, rate: +g('f_rate') || 0 };
+  const dup = C.fdDuplicateIn(S.holdings, cand);
+  const unknown = !dup && C.fdDupUnknown(cand);
+  if (dup) {
+    const what = [dup.bank || 'FD', dup.fdNo ? '#' + dup.fdNo : '', (+dup.principal > 0 ? C.fmtINR(dup.principal, 0) : ''), dup.startDate ? C.fmtDate(dup.startDate) : ''].filter(Boolean).join(' · ');
+    box.innerHTML = `<div class="card soft mt"><b>${bi('This FD is already in the app', 'यह FD ऐप में पहले से है')}</b><div class="hint">${esc(what)}</div><div class="hint">${bi('Nothing will be added. Open the FD that is there, or change a field above if this is a different deposit.', 'कुछ नहीं जोड़ा जाएगा। जो FD है उसे खोलें, या अगर यह अलग जमा है तो ऊपर कोई फ़ील्ड बदलें।')}</div></div>`;
+    add.style.display = 'none';
+    open.style.display = '';
+    open.textContent = bi('Open the existing FD', 'मौजूदा FD खोलें');
+    open.onclick = () => { while (sheetStack.length) closeTop(); openHolding(dup.id); };
+  } else {
+    open.style.display = 'none';
+    add.style.display = '';
+    box.innerHTML = (st && st.scanned && unknown) ? `<div class="hint mt">${bi('Could not check for a duplicate: the deposit number is missing, and so is the company, the amount or the date. The FD can still be added.', 'डुप्लीकेट की जाँच नहीं हो सकी: जमा संख्या नहीं है, और कंपनी, रकम या तारीख में से कुछ भी नहीं। FD फिर भी जोड़ी जा सकती है।')}</div>` : '';
+  }
+}
 function bindFdScan(body, h, st) {
   const out = $('#fd_scan_out', body);
   const setV = (id, v) => { const e = $(`#${id}`, body); if (e && v !== undefined && v !== null && v !== '' && !(typeof v === 'number' && isNaN(v))) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); } };
@@ -313,6 +340,9 @@ function bindFdScan(body, h, st) {
       out.innerHTML += `<details class="mt"><summary>Text read from the file</summary><div class="pre small">${esc(text.slice(0, 3000))}</div></details>`;
       // 2.8.2: the holder name on the receipt picks the person (fuzzy, OCR slips tolerated); unsure -> ask
       if (r.holder) { setV('f_holder', r.holder); if (st.matchHolder) st.matchHolder(r.holder, true); }
+      // 6.84: the moment the scan has filled the form, check whether this FD is already in the app
+      st.scanned = true;
+      if (typeof fdLiveDup === 'function') fdLiveDup(body, h, st.isNew !== false, st);
       drawDocs();
     }).catch(e => { out.textContent = `⚠️ ${(typeof ocrErrText === 'function' ? ocrErrText(e) : e.message)} · the file will still be saved with the FD.`; drawDocs(); });
   }

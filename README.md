@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.83
+# MarketPulse Pro (web app) v6.84
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.84
+
+6.84 answers two things he found on his own receipt. First, the holder: his Shriram advice prints "Name of Depositor" on one line and the person's name on the line below it, and the scan took the word "Name" as the label and "of Depositor" as the person, so the form asked him who "of Depositor" was and offered to create a person by that name. The whole label is the label now - Name of Depositor, Name of the Depositor, Depositor Name, Account Holder, Name of Account Holder, and the same for the nominee - and the name is read from the rest of that line or from the value row under it. A candidate made only of label words is refused, so no piece of a label can become a person: the holder field stays blank and the form asks him to pick the person, which is honest. Second, the duplicate check: 6.81 only ran it when he tapped Add, so a form filled with an FD he already had sat there silent and looked exactly like a new one - "isne yeh to nahi bataya already exist hai". The check now runs as the scan fills the form. If what it read is already in the app, the form says so at the top, with the institution, deposit number, amount and date of the FD that is there, and the primary button is "Open the existing FD" rather than Add. Change a field so it no longer matches and the warning clears and Add comes back, because a second FD at the same company is a real thing. If the scan could not read enough to check, the form says that in one line and still lets him add: a missing detail never blocks. The Add-time refusal stays as the backstop.
 
 ## New in 6.83
 

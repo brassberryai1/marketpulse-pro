@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.103
+# MarketPulse Pro (web app) v6.104
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.104
+
+6.104 adds Live calls: the broker calls the brokers themselves published, with the firm and the date on every row. The list is read from two free public pages when the build is made and baked into the app, so it needs no login, no paid feed and no server, and the screen says the day it was taken. The upside is worked out here from the target the broker published and this device's own price, never copied from the website's own number, so it cannot show a stale figure as today's; with no price or no published target it stays blank and says why. The first bake carries 138 calls from 14 brokers, 4 Nov to 11 Dec 2026, 137 of them with a published target. There is no long/mid/short filter and no derivatives tab: the free sources publish neither, and inventing them would put our word on another firm's call.
 
 ## New in 6.103
 

@@ -3282,3 +3282,34 @@ body:has(.tp-sec) .topbar { background: var(--bg); -webkit-backdrop-filter: none
    row on a narrow screen, instead of each being squeezed into two lines by the text beside them. */
 .scr-head .btn { white-space: nowrap; flex: 0 0 auto; }
 .scr-head .row.between { flex-wrap: wrap; gap: 8px 10px; }
+
+/* 6.104: Live calls. One row per broker call: who called it, when, the target they published, and the upside worked
+   out here from this device's own price. The upside sits in its own box on the right, like the screen he pointed at,
+   and it is never printed when there is no price or no target to compute it from. */
+.cl-head { display: flex; flex-direction: column; gap: 4px; }
+.cl-cov { font-size: 12px; color: var(--muted); }
+.cl-filters, .cl-brokers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cl-chip { font: inherit; font-size: 12px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--card2); color: var(--text); cursor: pointer; white-space: nowrap; }
+.cl-chip.on { background: var(--accent); border-color: var(--accent); color: #071019; font-weight: 700; }
+.cl-list { display: flex; flex-direction: column; }
+.cl-row { display: flex; align-items: center; gap: 12px; padding: 11px 2px; border-bottom: 1px solid var(--line); }
+.cl-row:last-child { border-bottom: 0; }
+.cl-main { flex: 1 1 auto; min-width: 0; }
+.cl-name { font-weight: 700; font-size: 13.5px; overflow-wrap: anywhere; }
+.cl-sym { font-weight: 500; font-size: 11px; color: var(--muted); }
+.cl-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.cl-nums { font-size: 12px; margin-top: 3px; overflow-wrap: anywhere; }
+.cl-src { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+.cl-up { flex: 0 0 auto; min-width: 92px; text-align: center; border-radius: 12px; padding: 7px 9px; background: var(--card2); border: 1px solid var(--line); }
+.cl-up span { display: block; font-size: 9.5px; letter-spacing: .4px; color: var(--muted); text-transform: uppercase; }
+.cl-up b { display: block; font-size: 15px; letter-spacing: -.3px; }
+.cl-up i { display: block; font-style: normal; font-size: 9.5px; color: var(--muted); }
+.cl-up.pos b { color: #16a06a; }
+.cl-up.neg b { color: #d0554a; }
+.cl-up.none b { font-size: 12px; color: var(--muted); font-weight: 600; }
+.cl-met { font-size: 10.5px; color: #16a06a; padding: 0 2px 8px; }
+@media (max-width: 720px) {
+  .cl-row { align-items: flex-start; }
+  .cl-up { min-width: 76px; padding: 6px 7px; }
+  .cl-up b { font-size: 13px; }
+}

@@ -40,7 +40,7 @@ check('a check row wraps its value under the label instead of squeezing it to a 
 check('the Home ring face is a share of the dial, not a fixed size', function () {
   var face = HW.match(/body\.layout-led \.led-face \{\n[\s\S]*?\n\}/);
   assert.ok(face, 'the face rule exists');
-  assert.ok(/width: 88%;/.test(face[0]), 'the disc is 84% of the dial');
+  assert.ok(/width: 96%;/.test(face[0]), 'the disc is 84% of the dial');
   assert.ok(/aspect-ratio: 1/.test(face[0]), 'and stays round');
   assert.ok(!/width: 132px/.test(face[0]), 'the fixed 132px is gone');
 });

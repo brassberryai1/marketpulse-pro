@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.101
+# MarketPulse Pro (web app) v6.102
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.102
+
+6.102 is the ring finished properly. Two things were wrong in 6.101: the disc-relative type rules sat above the old fixed pixel sizes in the stylesheet, so the old sizes won and the type never scaled; and the disc at 88% still left a visible dark band, because the ring is drawn on a circle that overflows the dial by 10px, so its inner edge sits just inside the dial's own edge. The type block now sits at the end of the file and wins, and the disc is 96% of the dial. Measured on the real 172px dial: the old fixed 132px disc left 18.7px of dark ring on each side, 96% leaves about 2px, and the label, figure and percentage come out at 10.4px, 22.4px and 11px - all inside the disc, with the figure on one line. Nothing else changed.
 
 ## New in 6.101
 

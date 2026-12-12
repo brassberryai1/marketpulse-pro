@@ -147,14 +147,16 @@ check('6.78: a passing custom row shows the number, the operator and his thresho
   var screen = { id: 's1', name: 'x', rules: [{ id: 'roe', op: '>', value: 18 }] };
   var row = K.customResult({ symbol: 'A', ctx: { r: { ROE: 22.5 }, rSector: {} } }, screen);
   assert.strictEqual(row.rules[0].state, 'pass');
-  assert.ok(/> 18/.test(row.rules[0].pairText), 'the threshold is on the row: ' + row.rules[0].pairText);
+  // 6.92: a rule is a range now, so the threshold reads 'at least 18.0%' instead of '> 18' - the row still carries it
+  assert.ok(/at least 18/.test(row.rules[0].pairText), 'the threshold is on the row: ' + row.rules[0].pairText);
   assert.ok(/22.5/.test(row.rules[0].pairText), 'and the value');
 });
 
 check('6.78: the builder writes through the same condition list the presets use', function () {
   var src = rd('js/app/screener.js');
   assert.ok(/function openScreenBuilder/.test(src), 'the builder exists');
-  assert.ok(/Object\.keys\(SCR_CONDS\)/.test(src), 'its conditions come from the one list');
+  // 6.92: the builder draws the catalogue from SCR_GROUPS and looks every id up in SCR_CONDS, so the list is still one
+  assert.ok(/var SCR_GROUPS = \[/.test(src) && /SCR_CONDS\[cid\]/.test(src), 'its conditions come from the one list');
   assert.ok(/data-scrnew/.test(src), 'and there is a way in from the screen');
 });
 

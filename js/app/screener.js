@@ -62,6 +62,13 @@ var SCR_CONDS = {
   prom_fii_dii: { kind: 'solid', en: 'Promoter + FII + DII above 60%', hi: 'प्रमोटर + FII + DII 60% से ऊपर', val: function (c) { var p = c.h.promoters, f = c.h.fii, d = c.h.dii; return (p === null || f === null || d === null) ? null : p + f + d; }, test: function (v) { return v > 60; }, unit: '%' },
   pledged: { kind: 'na', en: 'Pledged shares below 5%', hi: 'गिरवी रखे शेयर 5% से कम', why_en: 'Upstox share holdings has no pledged field; it exists only in the exchange shareholding filings, which we do not read', why_hi: 'Upstox की शेयरधारिता में गिरवी का कोई खाना नहीं है; वह सिर्फ़ एक्सचेंज की फ़ाइलों में है, जिन्हें हम नहीं पढ़ते' },
   piotroski: { kind: 'na', en: 'Piotroski score 6 or more', hi: 'पियोट्रोस्की स्कोर 6 या ज़्यादा', why_en: 'it needs gross profit, long-term debt and share count across two years, which these statements do not all carry', why_hi: 'इसके लिए दो साल का सकल लाभ, दीर्घकालीन कर्ज़ और शेयर संख्या चाहिए, जो इन ब्यौरों में पूरी नहीं है' },
+  pe: {
+    kind: 'solid', en: 'P/E ratio', hi: 'P/E अनुपात', unit: 'x',
+    // 6.92: the plain P/E he asked to range - price over earnings per share, from the same two numbers market cap uses
+    val: function (c) { var eps = scrLast(c.eps); if (!(eps > 0) || !(c.price > 0)) return null; return c.price / eps; },
+    detail: function (c) { var eps = scrLast(c.eps); if (!(eps > 0) || !(c.price > 0)) return ''; return 'price ' + scrFmt(c.price, '₹') + ' ÷ EPS ' + scrFmt(eps, '₹'); },
+    test: function (v) { return v > 0; }
+  },
   pe_hist: {
     kind: 'solid', en: 'P/E at or below its own 5-year average P/E', hi: 'P/E अपने 5 साल के औसत P/E से ज़्यादा नहीं',
     note_en: 'our P/E series: yearly EPS from Upstox against the year-end price, not screener.in\'s series', note_hi: 'हमारी P/E श्रृंखला: Upstox का सालाना EPS और साल के आख़िर का भाव, स्क्रीनर.इन की श्रृंखला नहीं',
@@ -227,7 +234,7 @@ var SCR_COND_ENDS = {
   de: ['balance-sheet'], intcov: ['income-statement'], cfo_np: ['cash-flow'], cfo_pos: ['cash-flow'], cfo_prev: ['cash-flow'],
   promoter: ['share-holdings'], prom_fii_dii: ['share-holdings'], pledged: ['share-holdings'], piotroski: ['income-statement', 'balance-sheet'],
   pe_hist: ['income-statement', 'key-ratios'], peg: ['key-ratios', 'income-statement'], pe_or_peg: ['key-ratios', 'income-statement'],
-  dma200: [], dma50: [], neverfell_sales3: ['income-statement'], neverfell_profit3: ['income-statement'], roce_sector: ['key-ratios']
+  pe: ['income-statement'], dma200: [], dma50: [], neverfell_sales3: ['income-statement'], neverfell_profit3: ['income-statement'], roce_sector: ['key-ratios']
 };
 var SCR_ALL_ENDS = ['income-statement', 'income-statement-q', 'cash-flow', 'key-ratios', 'share-holdings', 'balance-sheet'];
 function scrEndsFor(ids) {
@@ -557,7 +564,7 @@ function renderScreener(main) {
     return '<button type="button" class="chip scr-preset' + (p.id === SCR_STATE.preset ? ' on' : '') + '" data-scrpreset="' + p.id + '" aria-pressed="' + (p.id === SCR_STATE.preset) + '">' + esc(bi(p.en, p.hi)) + '</button>';
   }).join('') + scrCustomList().map(function (sc) {
     return '<button type="button" class="chip scr-preset' + (SCR_STATE.preset === 'custom' && SCR_STATE.customId === sc.id ? ' on' : '') + '" data-scrcustom="' + esc(sc.id) + '">' + esc(sc.name) + '</button>';
-  }).join('') + '<button type="button" class="chip scr-new" data-scrnew="1">＋ ' + bi('My own screen', 'अपना स्क्रीन') + '</button></div>';
+  }).join('') + '<button type="button" class="chip scr-new" data-scrnew="1">＋ ' + bi('Customise', 'कस्टमाइज़') + '</button></div>';
   var runLabel = SCR_STATE.running ? bi('Checking…', 'जाँच चल रही है…') : (SCR_STATE.scope === 'mine' ? bi('Run', 'चलाएँ') : bi('Scan now', 'स्कैन करें'));
   x += '<div class="row between mt"><button type="button" class="btn" id="scrRun"' + (SCR_STATE.running || SCR_MKT.busy ? ' disabled' : '') + '>' + runLabel + '</button>' + (SCR_MKT.busy ? '<button type="button" class="btn ghost" id="scrStop">' + bi('Stop', 'रोकें') + '</button>' : '');
   x += '<span class="small muted">' + (SCR_STATE.running ? bi(SCR_STATE.done + ' of ' + SCR_STATE.total + ' companies', SCR_STATE.done + ' में से ' + SCR_STATE.total + ' कंपनियाँ') : (SCR_STATE.at ? bi('Checked ' + scrWhen(SCR_STATE.at), scrWhenHi(SCR_STATE.at) + ' को जाँचा') : bi('Not run yet', 'अभी नहीं चला'))) + '</span></div>';
@@ -575,6 +582,7 @@ function renderScreener(main) {
     'डैश का मतलब है कि जाँच नहीं हो सकी। उसे कभी पास नहीं गिना जाता और कभी छिपाया नहीं जाता। यह कसौटी ' + P.ids.length + ' शर्तें पूछती है: मुफ़्त आँकड़ों से ' + pc.solid + ' जाँची जा सकती हैं, ' + pc.approx + ' सिर्फ़ अनुमान से, और ' + pc.na + ' बिलकुल नहीं।') + '</div>';
   x += '<div class="hint">' + bi('Data: Upstox company fundamentals (income statement, cash flow, key ratios, shareholding) and the app\'s own price history. Not investment advice.', 'आँकड़े: Upstox की कंपनी बुनियादी जानकारी (लाभ-हानि, नकदी प्रवाह, मुख्य अनुपात, शेयरधारिता) और ऐप का अपना भाव इतिहास। यह निवेश की सलाह नहीं है।') + '</div></div>';
 
+  if (CUSTOM) x += scrCustomCardHtml(CUSTOM, SCR_STATE.rows);
   // 6.88: the per-check table for the run that is on screen
   if (SCR_STATE.rows.length) x += scrCoverageTableHtml(SCR_STATE.rows, scrPresetIds());
   if (SCR_STATE.leftOut > 0) x += '<div class="hint">' + esc(scrLeftOutLine(SCR_STATE.leftOut)) + (SCR_LIVE.asOf ? ' · ' + esc(bi('exchange list of ' + SCR_LIVE.asOf, SCR_LIVE.asOf + ' की एक्सचेंज सूची')) : '') + '</div>';
@@ -931,6 +939,84 @@ var SCR_CUSTOM_KEY = 'fp_scr_custom_v1';
 function scrCustomList() { try { var a = JSON.parse(localStorage.getItem(SCR_CUSTOM_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function scrCustomSaveAll(a) { try { localStorage.setItem(SCR_CUSTOM_KEY, JSON.stringify(a)); } catch (e) { } }
 function scrCustomById(id) { return scrCustomList().filter(function (s) { return s.id === id; })[0] || null; }
+// --- 6.92: his own screen takes a range per parameter, not one threshold ---
+// A rule is { id, min, max }. Both ends are included, and an empty end means no limit. Screens saved before 6.92
+// carried one operator and one value; they are read as a range with the other end open, so nothing he saved breaks.
+function scrUnitText(u) { return u === '%' ? '%' : u === 'x' ? 'times' : u === 'Cr' ? '₹ crore' : u === '₹' ? '₹' : u === 'pp' ? 'percentage points' : ''; }
+function scrRuleBounds(r) {
+  if (!r) return { min: null, max: null };
+  var has = (r.min !== undefined) || (r.max !== undefined);
+  if (has) {
+    return {
+      min: (r.min === '' || r.min === null || r.min === undefined || !isFinite(+r.min)) ? null : +r.min,
+      max: (r.max === '' || r.max === null || r.max === undefined || !isFinite(+r.max)) ? null : +r.max
+    };
+  }
+  var v = (r.value === '' || r.value === null || r.value === undefined || !isFinite(+r.value)) ? null : +r.value;
+  if (v === null) return { min: null, max: null };
+  if (r.op === '>' || r.op === '>=') return { min: v, max: null };
+  if (r.op === '<' || r.op === '<=') return { min: null, max: v };
+  return { min: v, max: v };
+}
+function scrInRange(v, b) {
+  if (!b || (b.min === null && b.max === null)) return true;
+  if (b.min !== null && !(v >= b.min)) return false;
+  if (b.max !== null && !(v <= b.max)) return false;
+  return true;
+}
+function scrRuleText(r) {
+  var d = SCR_CONDS[r.id] || {}, b = scrRuleBounds(r);
+  if (b.min === null && b.max === null) return bi('any value', 'कोई भी मान');
+  if (b.min !== null && b.max !== null) return scrFmt(b.min, d.unit) + ' to ' + scrFmt(b.max, d.unit);
+  if (b.min !== null) return bi('at least ', 'कम से कम ') + scrFmt(b.min, d.unit);
+  return bi('at most ', 'ज़्यादा से ज़्यादा ') + scrFmt(b.max, d.unit);
+}
+// the catalogue, grouped the way he has to read it, and where each check lives
+var SCR_GROUPS = [
+  { en: 'Valuation', hi: 'वैल्यूएशन', ids: ['pe', 'mcap', 'peg', 'pe_hist', 'pe_or_peg'] },
+  { en: 'Growth', hi: 'वृद्धि', ids: ['sales5', 'profit5', 'sales3', 'profit3', 'qsales', 'qprofit', 'neverfell_sales3', 'neverfell_profit3'] },
+  { en: 'Profitability', hi: 'मुनाफ़ा', ids: ['roce', 'roe', 'opm', 'opm5', 'roce5', 'roce_sector', 'piotroski'] },
+  { en: 'Debt and cash', hi: 'कर्ज़ और नकदी', ids: ['de', 'intcov', 'cfo_np', 'cfo_pos', 'cfo_prev'] },
+  { en: 'Shareholding', hi: 'शेयरधारिता', ids: ['promoter', 'prom_fii_dii', 'pledged'] },
+  { en: 'Price', hi: 'भाव', ids: ['dma200', 'dma50'] }
+];
+// a suggested range per check: a starting point he can edit, never something already applied
+var SCR_SUG = {
+  pe: [1, 25], mcap: [500, null], peg: [null, 1.5], pe_hist: [null, 1], pe_or_peg: [null, 1],
+  sales5: [12, null], profit5: [15, null], sales3: [12, null], profit3: [15, null], qsales: [10, null], qprofit: [12, null],
+  neverfell_sales3: [null, 0], neverfell_profit3: [null, 0],
+  roce: [15, null], roe: [15, null], opm: [12, null], opm5: [0, null], roce5: [15, null], roce_sector: [0, null], piotroski: [6, null],
+  de: [null, 0.5], intcov: [5, null], cfo_np: [0.8, null], cfo_pos: [0, null], cfo_prev: [0, null],
+  promoter: [40, null], prom_fii_dii: [60, null], pledged: [null, 5],
+  dma200: [0, null], dma50: [0, null]
+};
+// a suggestion is only offered if today's scan has at least one company in that range; with no scan it is marked unproven
+function scrSugCount(id, b) {
+  var rows = SCR_STATE.rows || [];
+  if (!rows.length) return -1;
+  var d = SCR_CONDS[id] || {}, n = 0;
+  rows.forEach(function (r) {
+    if (!r || !r.ctx) return;
+    var v = null;
+    try { v = d.val(r.ctx); } catch (e) { v = null; }
+    if (v !== null && v !== undefined && isFinite(v) && scrInRange(v, b)) n++;
+  });
+  return n;
+}
+function scrSugLabel(id) {
+  var sg = SCR_SUG[id];
+  if (!sg) return '';
+  var b = { min: sg[0], max: sg[1] };
+  var n = scrSugCount(id, b);
+  if (n === 0) return bi('no suggestion: nothing in your scan fits this range', 'कोई सुझाव नहीं: आपके स्कैन में इस रेंज में कुछ नहीं');
+  var t = (b.min === null ? '' : String(b.min)) + (b.min !== null && b.max !== null ? ' to ' : '') + (b.max === null ? '' : String(b.max));
+  return bi('suggested ' + t + (n > 0 ? ' (' + n + ' in your scan)' : ' (not checked against a scan yet)'),
+    'सुझाव ' + t + (n > 0 ? ' (' + n + ' आपके स्कैन में)' : ' (अभी स्कैन से नहीं जाँचा)'));
+}
+function scrShares(price, capital) {
+  if (!(price > 0) || !(capital > 0)) return 0;
+  return Math.floor(capital / price);
+}
 function scrCmpOk(v, op, x) {
   if (op === '>') return v > x;
   if (op === '>=') return v >= x;
@@ -939,14 +1025,18 @@ function scrCmpOk(v, op, x) {
   return false;
 }
 // same rule as the presets: a condition that could not be worked out is a dash, never a pass
+// same rule as the presets: a condition that could not be worked out is a dash, never a pass
 function scrCustomResult(row, screen) {
   var rules = (screen.rules || []).map(function (r) {
     var d = SCR_CONDS[r.id] || {};
+    var b = scrRuleBounds(r);
+    var txt = scrRuleText(r);
+    if (d.kind === 'na') return { id: r.id, state: 'na', value: null, min: b.min, max: b.max, range: txt, why_en: d.why_en || 'no free source can answer this check', why_hi: d.why_hi };
     var v = null;
     try { v = d.val(row.ctx); } catch (e) { v = null; }
-    if (v === null || v === undefined || !isFinite(v)) return { id: r.id, state: 'na', value: null, op: r.op, want: r.value, why_en: d.miss_en || 'the data for this check did not arrive for this company', why_hi: d.miss_hi };
+    if (v === null || v === undefined || !isFinite(v)) return { id: r.id, state: 'na', value: null, min: b.min, max: b.max, range: txt, why_en: d.miss_en || 'the data for this check did not arrive for this company', why_hi: d.miss_hi };
     if (d.unit === 'pp') v = Math.round(v * 100) / 100;
-    return { id: r.id, state: scrCmpOk(v, r.op, +r.value) ? 'pass' : 'fail', value: v, op: r.op, want: +r.value, unit: d.unit, kind: d.kind, pairText: scrFmt(v, d.unit) + ' ' + r.op + ' ' + r.value };
+    return { id: r.id, state: scrInRange(v, b) ? 'pass' : 'fail', value: v, min: b.min, max: b.max, range: txt, unit: d.unit, kind: d.kind, pairText: scrFmt(v, d.unit) + ' in ' + txt };
   });
   var pass = rules.filter(function (r) { return r.state === 'pass'; }).length;
   var na = rules.filter(function (r) { return r.state === 'na'; }).length;
@@ -987,34 +1077,84 @@ function scrCustomRun() {
 }
 function openScreenBuilder(id) {
   var existing = id ? scrCustomById(id) : null;
-  var draft = existing ? JSON.parse(JSON.stringify(existing)) : { id: 's' + Date.now().toString(36), name: '', rules: [] };
-  var condIds = Object.keys(SCR_CONDS);
-  openSheet(existing ? bi('Edit screen', 'स्क्रीन बदलें') : bi('New screen', 'नया स्क्रीन'), body => {
+  var draft = existing ? JSON.parse(JSON.stringify(existing)) : { id: 's' + Date.now().toString(36), name: '', rules: [], capital: 5000 };
+  if (!(draft.capital > 0)) draft.capital = 5000;
+  draft.rules = (draft.rules || []).map(function (r) { var b = scrRuleBounds(r); return { id: r.id, min: b.min, max: b.max }; });
+  openSheet(existing ? bi('Edit screen', 'स्क्रीन बदलें') : bi('Customise', 'कस्टमाइज़'), body => {
+    function ruleFor(cid) { for (var i = 0; i < draft.rules.length; i++) if (draft.rules[i].id === cid) return draft.rules[i]; return null; }
+    function setEnd(cid, end, val) {
+      var r = ruleFor(cid);
+      if (!r) { r = { id: cid, min: null, max: null }; draft.rules.push(r); }
+      r[end] = (val === '' || val === null || val === undefined || !isFinite(+val)) ? null : +val;
+      if (r.min === null && r.max === null) draft.rules = draft.rules.filter(function (x) { return x !== r; });
+    }
+    function fillSet(ids) {
+      draft.rules = ids.map(function (cid) { var sg = SCR_SUG[cid] || [null, null]; return { id: cid, min: sg[0], max: sg[1] }; });
+      draw();
+    }
+    function rowHtml(cid) {
+      var d = SCR_CONDS[cid] || {}, r = ruleFor(cid), b = scrRuleBounds(r || {});
+      var nm = esc(bi(d.en || cid, d.hi || d.en || cid));
+      var unit = d.unit ? ' <span class="muted">(' + esc(scrUnitText(d.unit)) + ')</span>' : '';
+      var key = esc(String(d.en || cid).toLowerCase());
+      if (d.kind === 'na') {
+        // 6.92: a check no free data can answer stays in the list, named, and cannot be typed into at all
+        return '<div class="scr-catrow" data-name="' + key + '"><div class="scr-covtop"><span class="scr-covname">' + nm + unit + '</span><span class="muted small">' + esc(bi('cannot be checked', 'जाँच नहीं हो सकती')) + '</span></div><div class="hint scr-covwhy">' + esc(bi(d.why_en || '', d.why_hi || '')) + '</div></div>';
+      }
+      var sg = SCR_SUG[cid] || [null, null];
+      return '<div class="scr-catrow" data-name="' + key + '"><div class="scr-covtop"><span class="scr-covname">' + nm + unit + '</span>' + (r
+        ? '<button type="button" class="btn sm ghost" data-clear="' + cid + '" aria-label="' + esc(bi('Remove this range', 'यह रेंज हटाएँ')) + '">✕</button>'
+        : '<span class="muted small">' + esc(bi('market scan ✓', 'मार्केट स्कैन ✓')) + '</span>') + '</div>'
+        + '<div class="row gap mt"><input type="number" step="any" class="scr-catnum" data-min="' + cid + '" value="' + (b.min === null ? '' : b.min) + '" placeholder="' + esc(sg[0] === null ? '' : String(sg[0])) + '" aria-label="' + esc(bi('minimum for ', 'कम से कम ') + (d.en || cid)) + '">'
+        + '<input type="number" step="any" class="scr-catnum" data-max="' + cid + '" value="' + (b.max === null ? '' : b.max) + '" placeholder="' + esc(sg[1] === null ? '' : String(sg[1])) + '" aria-label="' + esc(bi('maximum for ', 'ज़्यादा से ज़्यादा ') + (d.en || cid)) + '">'
+        + '</div><div class="hint">' + esc(scrSugLabel(cid)) + '</div></div>';
+    }
     function draw() {
       var x = '<div class="card">';
-      x += fld(bi('Name', 'नाम'), inp('sc_name', draft.name, 'text', 'placeholder="' + esc(bi('e.g. Cheap quality', 'जैसे सस्ती अच्छी कंपनी')) + '"'));
-      x += '<div class="hint">' + bi('Every condition you add must pass. A condition the data cannot answer shows a dash and never counts as a pass.', 'आपकी जोड़ी हर शर्त पूरी होनी चाहिए। जिस शर्त का आँकड़ा नहीं मिला वह डैश दिखाती है और कभी पास नहीं गिनी जाती।') + '</div>';
-      x += draft.rules.map(function (r, i) {
-        var d = SCR_CONDS[r.id] || {};
-        return '<div class="row gap mt" data-rule="' + i + '"><select data-rk="id" data-i="' + i + '" style="flex:2">' + condIds.map(function (cid) {
-          var dd = SCR_CONDS[cid] || {};
-          return '<option value="' + cid + '"' + (cid === r.id ? ' selected' : '') + '>' + esc(dd.en || cid) + '</option>';
-        }).join('') + '</select><select data-rk="op" data-i="' + i + '" style="flex:0 0 64px">' + ['>', '>=', '<', '<='].map(function (o) { return '<option value="' + o + '"' + (o === r.op ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select><input data-rk="value" data-i="' + i + '" type="number" step="any" value="' + esc(r.value) + '" style="flex:1" aria-label="' + esc(bi('Value', 'मान')) + '"><button type="button" class="btn sm ghost" data-rdel="' + i + '">✕</button></div>' + (d.unit ? '<div class="hint" style="margin:-4px 0 6px 4px">' + esc(bi('in ', 'में ') + (d.unit === '%' ? '%' : d.unit === 'x' ? 'x' : d.unit === 'Cr' ? '₹ Cr' : d.unit)) + '</div>' : '');
-      }).join('');
-      x += '<button type="button" class="btn sm ghost mt" id="sc_add">＋ ' + bi('Add a condition', 'शर्त जोड़ें') + '</button>';
-      x += '<div class="row gap mt"><button type="button" class="btn grow" id="sc_save">' + bi('Save screen', 'स्क्रीन सहेजें') + '</button>' + (existing ? '<button type="button" class="btn ghost" id="sc_del">' + bi('Delete', 'हटाएँ') + '</button>' : '') + '</div>';
+      x += fld(bi('Name', 'नाम'), inp('sc_name', draft.name, 'text', 'placeholder="' + esc(bi('e.g. P/E 1 to 5 and growing', 'जैसे P/E 1 से 5 और बढ़ती कंपनी')) + '"'));
+      x += fld(bi('Capital (₹)', 'पूँजी (₹)'), inp('sc_cap', draft.capital, 'number', 'min="0" step="500"'));
+      x += '<div class="hint">' + bi('Both ends count. Leave a box empty for no limit.', 'दोनों सिरे गिने जाते हैं। कोई सीमा नहीं चाहिए तो खाना खाली छोड़ें।') + '</div>';
+      x += '<div class="hint">' + bi('Shares affordable = capital ÷ last price, rounded down. A company with no value for a check never passes that check.', 'कितने शेयर = पूँजी ÷ भाव, नीचे की ओर पूरा अंक। जिस कंपनी का आँकड़ा नहीं है वह उस जाँच में कभी पास नहीं होती।') + '</div>';
+      x += '<div class="small mt">' + esc(bi(draft.rules.length + ' checks chosen', draft.rules.length + ' जाँचें चुनी गईं')) + '</div>';
       x += '</div>';
+      x += '<div class="card"><b>' + bi('Start from a set', 'किसी सेट से शुरू करें') + '</b><div class="hint">' + bi('One tap fills every range. Nothing is locked - change any box after that.', 'एक टैप में सारी रेंज भर जाएँगी। कुछ भी बंद नहीं होता - बाद में कोई भी खाना बदलें।') + '</div><div class="row wrap gap mt">'
+        + SCR_PRESETS.map(function (p) { return '<button type="button" class="chip" data-set="' + p.id + '">' + esc(bi(p.en, p.hi)) + '</button>'; }).join('')
+        + '<button type="button" class="chip" data-set="small">' + bi('Small capital', 'छोटी पूँजी') + '</button></div></div>';
+      x += '<div class="card"><b>' + bi('Every check', 'सारी जाँचें') + '</b>';
+      x += '<div class="hint">' + bi('The grey numbers in the boxes are suggestions, not values you have set.', 'खानों में हल्के अंक सुझाव हैं, आपके सेट किए हुए मान नहीं।') + '</div>';
+      x += '<input id="sc_search" type="search" placeholder="' + esc(bi('Search a check', 'जाँच खोजें')) + '" value="" aria-label="' + esc(bi('Search a check', 'जाँच खोजें')) + '">';
+      x += SCR_GROUPS.map(function (g) {
+        var ids = (g.ids || []).filter(function (cid) { return SCR_CONDS[cid]; });
+        if (!ids.length) return '';
+        return '<div class="mt" data-grp="' + esc(g.en) + '"><div class="small"><b>' + esc(bi(g.en, g.hi)) + '</b></div>' + ids.map(rowHtml).join('') + '</div>';
+      }).join('');
+      x += '</div>';
+      x += '<div class="row gap mt"><button type="button" class="btn grow" id="sc_save">' + bi('Save screen', 'स्क्रीन सहेजें') + '</button>' + (existing ? '<button type="button" class="btn ghost" id="sc_del">' + bi('Delete', 'हटाएँ') + '</button>' : '') + '</div>';
       body.innerHTML = x;
-      $('#sc_add', body).onclick = function () { draft.rules.push({ id: condIds[0], op: '>', value: 0 }); draw(); };
-      $$('[data-rdel]', body).forEach(function (b) { b.onclick = function () { draft.rules.splice(+b.getAttribute('data-rdel'), 1); draw(); }; });
-      $$('[data-rk]', body).forEach(function (el) {
-        el.onchange = el.oninput = function () { var i = +el.getAttribute('data-i'), k = el.getAttribute('data-rk'); draft.rules[i][k] = (k === 'value' ? +el.value : el.value); };
+      var nmEl = $('#sc_name', body); if (nmEl) nmEl.oninput = function () { draft.name = this.value; };
+      var capEl = $('#sc_cap', body); if (capEl) capEl.oninput = function () { draft.capital = +this.value || 0; };
+      var sb = $('#sc_search', body);
+      if (sb) sb.oninput = function () {
+        var q = String(this.value || '').toLowerCase();
+        $$('[data-name]', body).forEach(function (el) { el.style.display = el.getAttribute('data-name').indexOf(q) >= 0 ? '' : 'none'; });
+      };
+      $$('[data-set]', body).forEach(function (b) {
+        b.onclick = function () {
+          var k = b.getAttribute('data-set');
+          var ids = k === 'small' ? ['mcap', 'roce', 'roe', 'de', 'cfo_np', 'promoter'] : ((SCR_PRESETS.filter(function (p) { return p.id === k; })[0] || {}).ids || []);
+          fillSet(ids);
+        };
       });
+      $$('[data-min]', body).forEach(function (el) { el.oninput = function () { setEnd(el.getAttribute('data-min'), 'min', el.value); }; });
+      $$('[data-max]', body).forEach(function (el) { el.oninput = function () { setEnd(el.getAttribute('data-max'), 'max', el.value); }; });
+      $$('[data-clear]', body).forEach(function (b) { b.onclick = function () { draft.rules = draft.rules.filter(function (r) { return r.id !== b.getAttribute('data-clear'); }); draw(); }; });
       $('#sc_save', body).onclick = function () {
         draft.name = ($('#sc_name', body).value || '').trim();
+        draft.capital = +($('#sc_cap', body).value || 0);
         if (!draft.name) return toast(bi('Give the screen a name', 'स्क्रीन को नाम दें'));
-        if (!draft.rules.length) return toast(bi('Add at least one condition', 'कम से कम एक शर्त जोड़ें'));
-        var all = scrCustomList().filter(function (s) { return s.id !== draft.id; });
+        if (!draft.rules.length) return toast(bi('Set at least one range', 'कम से कम एक रेंज सेट करें'));
+        if (!(draft.capital > 0)) return toast(bi('Enter the capital you want to invest', 'जितनी पूँजी लगानी है वह डालें'));
+        var all = scrCustomList().filter(function (sc) { return sc.id !== draft.id; });
         all.push(draft);
         scrCustomSaveAll(all);
         SCR_STATE.customId = draft.id; SCR_STATE.preset = 'custom'; SCR_STATE.rows = [];
@@ -1022,13 +1162,53 @@ function openScreenBuilder(id) {
       };
       var del = $('#sc_del', body);
       if (del) del.onclick = function () {
-        scrCustomSaveAll(scrCustomList().filter(function (s) { return s.id !== draft.id; }));
+        scrCustomSaveAll(scrCustomList().filter(function (sc) { return sc.id !== draft.id; }));
         if (SCR_STATE.customId === draft.id) { SCR_STATE.customId = ''; SCR_STATE.preset = 'a'; SCR_STATE.rows = []; }
         closeTop(); renderScreener();
       };
     }
     draw();
   }, '', { size: 'form' });
+}
+
+// 6.92: the screen says what it asks, what it costs, and what the capital buys - before and after a run
+function scrCustomCardHtml(screen, rows) {
+  if (!screen) return '';
+  var cap = +screen.capital || 0;
+  var rules = screen.rules || [];
+  var x = '<div class="card scr-custom"><div class="row between"><b>' + esc(screen.name || bi('Your screen', 'आपका स्क्रीन')) + '</b><span class="small muted">' + esc(bi(rules.length + ' checks · capital ₹' + C.fmtNum(cap, 0), rules.length + ' जाँचें · पूँजी ₹' + C.fmtNum(cap, 0))) + '</span></div>';
+  x += '<div class="small mt">' + rules.map(function (r) {
+    var d = SCR_CONDS[r.id] || {};
+    return esc(bi((d.en || r.id) + ': ' + scrRuleText(r), (d.hi || d.en || r.id) + ': ' + scrRuleText(r)));
+  }).join(' · ') + '</div>';
+  x += '<div class="hint">' + bi('Both ends count. A company with no value for a check never passes it.', 'दोनों सिरे गिने जाते हैं। जिस कंपनी का आँकड़ा नहीं है वह उस जाँच में कभी पास नहीं होती।') + '</div>';
+  var structs = rules.filter(function (r) { return (SCR_CONDS[r.id] || {}).kind === 'na'; });
+  if (structs.length) x += '<div class="small warn-t">' + esc(bi('This screen asks ' + structs.map(function (r) { return (SCR_CONDS[r.id] || {}).en || r.id; }).join(', ') + ', which no free data can answer, so no company can pass it. Remove those checks or the screen stays empty.',
+    'यह स्क्रीन ' + structs.map(function (r) { return (SCR_CONDS[r.id] || {}).hi || (SCR_CONDS[r.id] || {}).en || r.id; }).join(', ') + ' भी पूछती है, जो मुफ़्त आँकड़ों से नहीं निकल सकती, इसलिए कोई कंपनी पास नहीं हो सकती। इन्हें हटाएँ वरना स्क्रीन खाली रहेगा।')) + '</div>';
+  if (cap > 0 && rows && rows.length) {
+    var q = rows.filter(function (r) { return r.qualified; });
+    var priced = q.filter(function (r) { return r.ctx && r.ctx.price > 0; });
+    var fits = priced.filter(function (r) { return r.ctx.price <= cap; }).sort(function (a, b) { return (b.score || 0) - (a.score || 0); });
+    var over = priced.filter(function (r) { return r.ctx.price > cap; }).sort(function (a, b) { return a.ctx.price - b.ctx.price; });
+    var nop = q.length - priced.length;
+    x += '<div class="mt"><b>' + esc(bi('Fits ₹' + C.fmtNum(cap, 0) + ': ' + fits.length + ' of the ' + q.length + ' that pass every check', '₹' + C.fmtNum(cap, 0) + ' में आते हैं: ' + q.length + ' में से ' + fits.length)) + '</b></div>';
+    if (fits.length) {
+      x += fits.slice(0, 25).map(function (r) {
+        var sh = scrShares(r.ctx.price, cap), cost = sh * r.ctx.price;
+        return '<div class="scr-row"><span class="scr-sym">' + esc(r.symbol) + '</span><span class="scr-nm">' + esc(r.name) + '</span><span class="small">' + esc(scrFmt(r.ctx.price, '₹') + ' · ' + sh + (sh === 1 ? bi(' share = ', ' शेयर = ') : bi(' shares = ', ' शेयर = ')) + scrFmt(cost, '₹')) + '</span></div>';
+      }).join('');
+    } else {
+      var cheap = over[0];
+      x += '<div class="hint">' + esc(cheap
+        ? bi('Nothing that passes every check fits ₹' + C.fmtNum(cap, 0) + '. The cheapest that passes is ' + cheap.name + ' at ' + scrFmt(cheap.ctx.price, '₹') + ' - one share is ' + scrFmt(cheap.ctx.price - cap, '₹') + ' more than your capital.',
+          'जो हर जाँच में पास हैं उनमें से कुछ भी ₹' + C.fmtNum(cap, 0) + ' में नहीं आता। सबसे सस्ता ' + cheap.name + ' है, ' + scrFmt(cheap.ctx.price, '₹') + ' - एक शेयर आपकी पूँजी से ' + scrFmt(cheap.ctx.price - cap, '₹') + ' ज़्यादा है।')
+        : bi('No company that passes every check has a last price, so nothing could be checked against ₹' + C.fmtNum(cap, 0) + '.', 'जो हर जाँच में पास हैं उनमें से किसी का भाव नहीं मिला, इसलिए पूँजी से कुछ नहीं जाँचा जा सका।')) + '</div>';
+    }
+    if (over.length) x += '<div class="small mt">' + esc(bi('Passes but costs more than your capital: ' + over.length + ' — cheapest ' + over[0].name + ' at ' + scrFmt(over[0].ctx.price, '₹'),
+      'पास हैं पर पूँजी से महँगे: ' + over.length + ' — सबसे सस्ता ' + over[0].name + ', ' + scrFmt(over[0].ctx.price, '₹'))) + '</div>';
+    if (nop) x += '<div class="small">' + esc(bi(nop + ' had no last price, so affordability could not be judged', nop + ' का भाव नहीं मिला, इसलिए पूँजी से नहीं जाँचा जा सका')) + '</div>';
+  }
+  return x + '</div>';
 }
 
 // --- what the screen says about its own scan, on its face, every time ---

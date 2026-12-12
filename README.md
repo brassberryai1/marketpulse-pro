@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v6.91
+# MarketPulse Pro (web app) v6.92
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 6.92
+
+6.92 is the screen he builds himself. Customise opens the whole catalogue - every check the app can make, in six groups (valuation, growth, profitability, debt and cash, shareholding, price), with a search box, the unit next to each check, and a low box and a high box he fills himself. Both ends count and the screen says so; an empty box means no limit. A check no free data can answer stays in the list, named, with its reason, and cannot be typed into at all, so a screen can never quietly return nothing. Each check shows a suggested range as grey placeholder text, marked as a suggestion, and only when today's scan has companies inside it. Ready-made sets fill every range in one tap. A capital field turns the answer into shares: the result has a Fits your capital list with the last price, the shares affordable and what they cost, and a separate line for companies that pass every check but cost more than the capital, naming the cheapest, so a good company is never missing without a reason. The screen's ranges and capital are printed on the result, and the score grouping and per-check coverage table carry over. A plain P/E check is new, because that is the one he asked to range.
 
 ## New in 6.91
 

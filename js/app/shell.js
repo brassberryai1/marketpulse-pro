@@ -599,7 +599,9 @@ function scrollRestoreTo(y, holdMs) {
   scrollDeadline = Date.now() + hold;
   scrollApplyFn = function () {
     if (scrollUserMoved) return;
-    var max = Math.max(0, (document.documentElement.scrollHeight || 0) - window.innerHeight);
+    // 7.153: the screen scrolls inside #main (js/app/scrollbox-7-153.js), so its own height is the limit
+    var sb = document.documentElement.classList.contains('shell-box') && document.getElementById('main');
+    var max = sb ? Math.max(0, sb.scrollHeight - sb.clientHeight) : Math.max(0, (document.documentElement.scrollHeight || 0) - window.innerHeight);
     window.scrollTo(0, Math.min(scrollWant || 0, max));
   };
   scrollApplyFn();
@@ -613,7 +615,7 @@ function scrollRestoreTo(y, holdMs) {
         if (scrollWant === null || scrollUserMoved || Date.now() > scrollDeadline) { try { scrollRO.disconnect(); } catch (e) { } return; }
         if (scrollApplyFn) scrollApplyFn();
       });
-      try { scrollRO.observe(document.body); } catch (e) { }
+      try { scrollRO.observe(document.body); var mc = document.getElementById('main'); if (mc && document.documentElement.classList.contains('shell-box')) Array.prototype.forEach.call(mc.children, function (c) { scrollRO.observe(c); }); } catch (e) { }
     }
   }
   [80, 200, 450, 900, 1600, 2400, 3400].forEach(function (ms) { if (ms < hold) scrollRetryT.push(setTimeout(function () { if (scrollApplyFn) scrollApplyFn(); }, ms)); });

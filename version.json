@@ -1,6 +1,7 @@
 {
- "version": "7.161",
+ "version": "7.162",
  "notes": [
+  "7.162: the close now comes from the official NSE bhavcopy again, read from either of NSE's two archive files, and every attempt is written into the run log. When the official close is missing the strip under the top bar says so and names the prices it is showing, instead of calling a live-feed figure the close.",
   "7.161: your top 30, top 10 gainers and top 10 losers now run inside the live strip; the separate share strip is removed. The live strip is light with dark text.",
   "7.160: Settings > Price strips lets you show both strips, one or none. The my shares strip now shows your top 30 by value, today's top 10 gainers and top 10 losers.",
   "7.159: live share prices from Upstox while the market is open, and a new strip of your shares under the NSE / BSE ticker.",

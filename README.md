@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v7.163
+# MarketPulse Pro (web app) v7.164
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 7.164
+
+Your book gets the room it needs before it is written. If the phone is full, the app first clears what it can fetch again - the copies of your book that old updates left behind, the last dashboard picture, then the price cache - and then writes your holdings. Your book, its automatic backup and the undo copies are never the thing that is cleared. If a save still cannot fit, a red bar on the screen says your latest change is not saved, instead of a message that disappears.
 
 ## New in 7.163
 

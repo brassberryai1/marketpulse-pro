@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v7.12
+# MarketPulse Pro (web app) v7.163
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 7.163
+
+The price cache keeps itself inside a fixed size, so a full phone no longer stops it updating: the copies of your book that old updates left behind are cleared, the last dashboard picture is dropped first, and a storage failure is reported once instead of on every refresh. The free price relay is now asked at a rate it allows and a refusal pauses it, so the 429 refusals stop.
 
 ## New in 7.161
 

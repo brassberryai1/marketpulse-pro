@@ -1,6 +1,7 @@
 {
- "version": "7.162",
+ "version": "7.163",
  "notes": [
+  "7.163: the price cache keeps itself inside a fixed size, so a full phone no longer stops it updating: the copies of your book that old updates left behind are cleared, the last dashboard picture is dropped first, and a storage failure is reported once instead of on every refresh. The free price relay is now asked at a rate it allows and a refusal pauses it, so the 429 refusals stop.",
   "7.162: the close now comes from the official NSE bhavcopy again, read from either of NSE's two archive files, and every attempt is written into the run log. When the official close is missing the strip under the top bar says so and names the prices it is showing, instead of calling a live-feed figure the close.",
   "7.161: your top 30, top 10 gainers and top 10 losers now run inside the live strip; the separate share strip is removed. The live strip is light with dark text.",
   "7.160: Settings > Price strips lets you show both strips, one or none. The my shares strip now shows your top 30 by value, today's top 10 gainers and top 10 losers.",

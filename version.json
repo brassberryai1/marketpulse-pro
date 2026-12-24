@@ -1,6 +1,7 @@
 {
- "version": "7.164",
+ "version": "7.165",
  "notes": [
+  "7.165: the app moves when a screen opens. Your net worth counts up to its figure, the allocation rings draw themselves, and the Screener rings sweep to their value. It happens once each time you open a screen, never on a refresh, it is over in about half a second, and it is off if your phone asks for reduced motion. Nothing else changes.",
   "7.164: your book gets the room it needs before it is written. If the phone is full, the app first clears what it can fetch again - the copies of your book that old updates left behind, the last dashboard picture, then the price cache - and then writes your holdings. Your book, its automatic backup and the undo copies are never the thing that is cleared. If a save still cannot fit, a red bar on the screen says your latest change is not saved, instead of a message that disappears.",
   "7.163: the price cache keeps itself inside a fixed size, so a full phone no longer stops it updating: the copies of your book that old updates left behind are cleared, the last dashboard picture is dropped first, and a storage failure is reported once instead of on every refresh. The free price relay is now asked at a rate it allows and a refusal pauses it, so the 429 refusals stop.",
   "7.162: the close now comes from the official NSE bhavcopy again, read from either of NSE's two archive files, and every attempt is written into the run log. When the official close is missing the strip under the top bar says so and names the prices it is showing, instead of calling a live-feed figure the close.",
@@ -15,6 +16,12 @@
   "7.153: a tidier screen. Each screen now scrolls inside its own area between the top bar and the bottom menu, so cards no longer slide under the bars, the ticker or the data strip. The data strip and ticker line up with the sidebar and the phone icon rail instead of running under them, the last card scrolls clear of the + button, only one menu is open at a time (+, the three-dot menu, the navigation menu, the side panel, the drawer), and the Switch menu to Light/Dark row in the three-dot menu no longer runs over the rows around it."
  ],
  "history": [
+  {
+   "version": "7.165",
+   "notes": [
+    "7.165: the app moves when a screen opens. Your net worth counts up to its figure, the allocation rings draw themselves, and the Screener rings sweep to their value. It happens once each time you open a screen, never on a refresh, it is over in about half a second, and it is off if your phone asks for reduced motion. Nothing else changes."
+   ]
+  },
   {
    "version": "7.161",
    "notes": [

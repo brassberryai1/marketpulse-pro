@@ -203,12 +203,12 @@ const jsonReply = body => Promise.resolve({ ok: true, status: 200, text: () => P
   });
 
   // ---------- 4. version ----------
-  check('7.163 is the same in js/app.js, sw.js and version.json', function () {
+  check('the 7.163 release is in the history and the three version files agree', function () {
     const v = JSON.parse(rd('version.json'));
-    assert.strictEqual(v.version, '7.163');
-    assert.ok(/var APP_VERSION = '7\.163';/.test(rd('js/app.js')), 'APP_VERSION');
-    assert.ok(/var VERSION = 'b2-web-v7\.163';/.test(rd('sw.js')), 'sw VERSION');
-    assert.ok(/^7\.163:/.test(v.notes[0]), 'release note');
+    assert.ok(v.notes.some(x => /^7\.163:/.test(x)), 'the 7.163 release note is still in the history');
+    assert.ok(/var APP_VERSION = '([0-9.]+)';/.test(rd('js/app.js')), 'APP_VERSION');
+    assert.ok(new RegExp("var APP_VERSION = '" + v.version.replace(/\./g, '\\.') + "';").test(rd('js/app.js')), 'APP_VERSION matches version.json');
+    assert.ok(new RegExp("var VERSION = 'b2-web-v" + v.version.replace(/\./g, '\\.') + "';").test(rd('sw.js')), 'sw VERSION matches');
   });
 
   console.log(bad ? `\n${bad} of ${n} checks failed` : `all passed (${n})`);

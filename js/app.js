@@ -6,7 +6,7 @@ var $ = (s, r) => { return (r || document).querySelector(s); };
 var $$ = (s, r) => { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 var UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 var STATE_KEY = 'fp_state_v1', CACHE_KEY = 'fp_cache_v1', AUTO_BACKUP_KEY = 'fp_state_v1_auto_backup';
-var APP_VERSION = '7.163';
+var APP_VERSION = '7.164';
 // 3.14: Home top holdings show the invested value (FD: principal); % change list, heatmap tiles and Stocks / Mutual funds rows show today's ₹ move per share / unit (LTP or NAV minus previous close)
 // 3.13: faster start: js/app.js is split into js/app/*.js; Home loads first, other screens, xlsx, pdf.js, signals and PDFs load on first use (js/app/lazy.js). 3.12: Home 'sorted by % change' rows show LTP (NAV for funds) and today's ₹ gain (overall ₹ P&L in Overall mode)
 // 3.11: the name and the line under it come from Settings › App name (js/appname.js); before the state loads (sign-in,
@@ -169,10 +169,40 @@ function load() {
   // 2.10.1: broker fund codes (Angel One 0P0001RK6R...) saved as stocks are mutual funds: checked on every open (all folders)
   mfReclassify(raw);
 }
+// 7.164: the book is the one thing on this device that cannot be fetched again, so it gets the room it needs
+// BEFORE it is written. The order is: write, and if the device is full clear what is expendable (the copies old
+// migrations left behind, the last dashboard markup, then the price cache) and write again. Nothing here ever
+// removes, trims or rewrites fp_state_v1 itself, its automatic backup, or the undo copies - and a save that still
+// cannot fit says so on the screen, in a bar that stays until a save goes through.
+var statePutErr = null, stateSaveWarn = null;
+function putState(raw) { try { localStorage.setItem(STATE_KEY, raw); return true; } catch (e) { statePutErr = e; return false; } }
+function stateSaveFailed(e) {
+  logFail('save', e);
+  try {
+    if (!stateSaveWarn) {
+      const d = document.createElement('div');
+      d.setAttribute('role', 'alert');
+      d.id = 'stateSaveWarn';
+      d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99998;background:#b3261e;color:#fff;padding:10px 14px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35)';
+      d.textContent = 'This device is full: your latest change is not saved. Free some space or save a backup, then change something again.';
+      document.body.appendChild(d);
+      stateSaveWarn = d;
+    }
+  } catch (x) { }
+}
+function stateSaved() { try { if (stateSaveWarn) { if (stateSaveWarn.parentNode) stateSaveWarn.parentNode.removeChild(stateSaveWarn); stateSaveWarn = null; } } catch (e) { } }
 function save() {
   if (loadFailed) return;
-  try { localStorage.setItem(STATE_KEY, JSON.stringify(S)); }
-  catch (e) { logFail('save', e); toast('Could not save: device storage is full'); }
+  const raw = JSON.stringify(S);
+  if (!putState(raw)) {
+    freeSpace();
+    if (!putState(raw)) {
+      // a price is worth nothing next to the book: the cache goes, and the book is written with the room
+      try { localStorage.removeItem(CACHE_KEY); cacheOffUntil = Date.now() + 10 * 60000; } catch (e) { }
+      if (!putState(raw)) { stateSaveFailed(statePutErr); toast('Could not save: device storage is full'); return; }
+    }
+  }
+  stateSaved();
   try { if (typeof snapStamp === 'function') snapStamp(Date.now()); } catch (e) { } // 7.72: when this device's book last changed
   maybeAutoBackup();
   acctChanged(); // 2.9.0: queue an encrypted upload to Google Drive

@@ -4,6 +4,9 @@
 # It removes itself, and the snippet file, in the same commit, so it can never run twice.
 name: Apply 7.160 files
 on:
+  push:
+    paths:
+      - '.github/workflows/apply-7160.yml'
   workflow_dispatch:
 permissions:
   contents: write

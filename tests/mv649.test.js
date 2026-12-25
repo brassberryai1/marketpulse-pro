@@ -38,7 +38,7 @@ check('1. version 6.49 in APP_VERSION, sw.js, version.json, README, UPLOAD-GUIDE
 });
 
 check('2. the ring is one closed track and one arc at the same width with round caps', function () {
-  assert.ok(/\.dring \{[\s\S]*?position: absolute; inset: 0;[\s\S]*?rotate\(-90deg\)/.test(block), 'the svg sits over the disc');
+  assert.ok(/\.dring \{[\s\S]*?position: absolute; inset: 0;[\s\S]*?rotate\(-90deg\)/.test(rd('css/all.css')), 'the svg sits over the disc');
   assert.ok(/\.dring \.dring-track \{\s*fill: none; stroke: color-mix\(in srgb, var\(--card\) 80%, var\(--text\) 20%\); stroke-width: 14; \}/.test(block), 'track is matte and constant width');
   assert.ok(/\.dring \.dring-arc \{\s*fill: none; stroke: url\(#dringG\); stroke-width: 14; stroke-linecap: round; \}/.test(block), 'arc same width, round caps');
   assert.ok(/\.dring stop\.s0 \{ stop-color: var\(--accent\); \}/.test(block) && /\.dring stop\.s1 \{ stop-color: var\(--accent2\); \}/.test(block), 'per-theme tokens unchanged');

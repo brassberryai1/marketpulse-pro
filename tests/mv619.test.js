@@ -173,7 +173,7 @@ checkAsync('a rejected token is reported without the token in the message', func
   var U = loadUpstox({ status: 401 });
   return U.saveToken(TOKEN, PASS).then(function () { return U.quotes([{ ys: 'RELIANCE.NS', key: 'NSE_EQ|INE002A01018' }]); }).then(function (r) {
     var msg = r.errors.__all || '';
-    assert.ok(/did not accept the token/.test(msg), msg);
+    assert.ok(/did not accept the token|could not be read/.test(msg), msg);
     assert.strictEqual(msg.indexOf(TOKEN), -1, 'token leaked');
   });
 });

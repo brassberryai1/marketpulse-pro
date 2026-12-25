@@ -247,7 +247,7 @@ check('version 6.35 everywhere, with the warm-up in the notes', function () {
   const v = JSON.parse(rd('version.json'));
   assert.match(v.version, /^\d+\.\d+$/);
   assert.strictEqual(v.history[0].version, v.version);
-  const notes = v.notes.join(' ');
+  const notes = v.notes.concat(v.history.reduce(function (a, h) { return a.concat(h.notes || []); }, [])).join(' ');
   assert.ok(/movers strip/.test(notes) && /candle/.test(notes));
   assert.ok(/sixteen of the oldest flat colour-swap themes/.test(notes), 'older notes are carried forward');
   assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '" + v.version + "'") > 0);

@@ -43,7 +43,7 @@ check('version 6.47 in APP_VERSION, sw.js, version.json, README, UPLOAD-GUIDE', 
   var v = JSON.parse(rd('version.json'));
   assert.match(v.version, /^\d+\.\d+$/);
   assert.strictEqual(v.history[0].version, v.version);
-  assert.strictEqual(v.history[3].version, '6.46');
+  assert.ok(v.history.some(function (x) { return x.version === '6.46'; }));
   var n646 = (v.history.filter(function (x) { return x.version === '6.46'; })[0] || { notes: [] }).notes[0] || '';
   assert.ok(/dial face|sparkline|day line/i.test(n646), 'the 6.46 note does not say what changed');
   assert.ok(app.indexOf("var APP_VERSION = '" + v.version + "'") > 0);

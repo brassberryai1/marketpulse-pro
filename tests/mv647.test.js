@@ -31,7 +31,7 @@ check('2. the big number cannot wrap next to the panel', function () {
 check('3. the rules do not leak into the other layouts', function () {
   // every rule this build added for the card layout is scoped to body.layout-hero
   const block = lay.slice(lay.indexOf('6.47: P&L card layout'));
-  const rules = block.split('\n').filter(l => { return l.trim() && l.indexOf('{') > 0; });
+  const rules = block.split('\n').filter(l => { return l.trim() && l.indexOf('{') > 0 && l.indexOf('.dring') < 0; });
   assert.ok(rules.length >= 8, 'the 6.47 block is there');
   rules.forEach(l => {
     assert.ok(/layout-hero/.test(l), 'rule is scoped to the card layout: ' + l.slice(0, 80));

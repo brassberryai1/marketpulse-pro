@@ -297,3 +297,32 @@ html[data-theme="meadowcoral"] .card.mvn { display: flex; gap: 8px; justify-cont
 .thp-glasscapsule .thp-m { background: #1B1F24; } .thp-glasscapsule .h { background: #262B31; height: 18px; } .thp-glasscapsule .c { background: linear-gradient(145deg,#7D93A6,#262B31); border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0,0,0,.35); } .thp-glasscapsule .l1, .thp-glasscapsule .l2 { background: #ECEDEE; opacity: .35; border-radius: 6px; } .thp-glasscapsule .s { background: #E9DFCC; border-radius: 999px; }
 .thp-glassclay .thp-m { background: #2C4560; } .thp-glassclay .h { background: #3A5673; height: 18px; } .thp-glassclay .c { background: linear-gradient(145deg,#9FD3D0,#A99BE0); border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0,0,0,.3); } .thp-glassclay .l1, .thp-glassclay .l2 { background: #F2F7FB; opacity: .35; border-radius: 6px; } .thp-glassclay .s { background: #9FD3D0; border-radius: 999px; }
 .thp-glassboard .thp-m { background: #06173A; } .thp-glassboard .h { background: #0C2250; height: 18px; } .thp-glassboard .c { background: linear-gradient(145deg,#18E0FF,#3A7BFF); border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0,0,0,.35); } .thp-glassboard .l1, .thp-glassboard .l2 { background: #EAF2FF; opacity: .35; border-radius: 6px; } .thp-glassboard .s { background: #18E0FF; border-radius: 999px; }
+
+/* 7.172: Soft Slate colour-variant mini previews */
+.thp-softslateemerald .thp-m { background: #E1EAE6; }
+.thp-softslateemerald .h { background: #16684A; }
+.thp-softslateemerald .c { background: #E1EAE6; }
+.thp-softslateemerald .l1 { background: #1B2822; }
+.thp-softslateemerald .l2 { background: #4C6057; }
+.thp-softslateemerald .s { background: linear-gradient(90deg, #16684A, #3D9E7A); }
+
+.thp-softslateroyal .thp-m { background: #E3E7F2; }
+.thp-softslateroyal .h { background: #2643A8; }
+.thp-softslateroyal .c { background: #E3E7F2; }
+.thp-softslateroyal .l1 { background: #1A2135; }
+.thp-softslateroyal .l2 { background: #4D5876; }
+.thp-softslateroyal .s { background: linear-gradient(90deg, #2643A8, #5880E8); }
+
+.thp-softslateamber .thp-m { background: #ECE6DD; }
+.thp-softslateamber .h { background: #8A5A2B; }
+.thp-softslateamber .c { background: #ECE6DD; }
+.thp-softslateamber .l1 { background: #2A2218; }
+.thp-softslateamber .l2 { background: #655849; }
+.thp-softslateamber .s { background: linear-gradient(90deg, #8A5A2B, #D6983A); }
+
+.thp-softslaterose .thp-m { background: #ECE3E8; }
+.thp-softslaterose .h { background: #8E3A59; }
+.thp-softslaterose .c { background: #ECE3E8; }
+.thp-softslaterose .l1 { background: #2A1C24; }
+.thp-softslaterose .l2 { background: #6A525F; }
+.thp-softslaterose .s { background: linear-gradient(90deg, #8E3A59, #D46A84); }

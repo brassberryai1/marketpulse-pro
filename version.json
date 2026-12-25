@@ -1,9 +1,15 @@
 {
- "version": "7.171",
+ "version": "7.172",
  "notes": [
-  "7.171: Remove Focus, Cockpit, and Wealth & Goals layouts"
+  "7.172: Add 4 Soft Slate premium colour-variant themes (Emerald, Royal, Champagne, Rose) with one-tap colour switcher"
  ],
  "history": [
+  {
+   "version": "7.171",
+   "notes": [
+    "7.171: Remove Focus, Cockpit, and Wealth & Goals layouts"
+   ]
+  },
   {
    "version": "7.170",
    "notes": [

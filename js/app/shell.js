@@ -176,14 +176,14 @@ function themeInfo(id) { return THEMES.filter(t => { return t[0] === id; })[0] |
 // ---------------- layouts (structure, separate from colour themes) ----------------
 // classic: side menu + full cards (as before) · compact: dense lists, smaller cards and type ·
 // grid: big tile dashboard with quick tiles; primary navigation is selected separately below
-var LAYOUTS = [['classic', 'Classic', 'Full-size cards and comfortable spacing'], ['compact', 'Compact', 'Dense lists, smaller cards and text: more on one screen'], ['grid', 'Cards / grid', 'Big tile dashboard with quick-access tiles'], ['dial', 'Dial', 'Big round day P&L dial on top, round side rail and round buttons'], ['hero', 'P&L card', 'Big Today P&L card on top, themed rail or bottom bar'], ['strip', 'Silver strip', 'Brushed silver strip with date, time, P&L and indices'], ['led', 'LED panel', 'Hardware LED panel: switches, dial, orbs, return window and breakdown']];
+var LAYOUTS = [['classic', 'Classic', 'Full-size cards and comfortable spacing'], ['compact', 'Compact', 'Dense lists, smaller cards and text: more on one screen'], ['grid', 'Cards / grid', 'Big tile dashboard with quick-access tiles'], ['dial', 'Dial', 'Big round day P&L dial on top, round side rail and round buttons'], ['hero', 'P&L card', 'Big Today P&L card on top, themed rail or bottom bar'], ['strip', 'Silver strip', 'Brushed silver strip with date, time, P&L and indices'], ['led', 'LED panel', 'Hardware LED panel: switches, dial, orbs, return window and breakdown'], ['focus', 'Focus / Minimal', 'Clean total value, day P&L and growth line — zero clutter'], ['cockpit', 'Cockpit / Pro Split', 'Net worth, day P&L, top gainers/losers and watchlist side-by-side'], ['wealth', 'Wealth & Goals', 'Goal progress, upcoming FD/dividend cashflow and asset mix on top']];
 function layoutInfo(v) { return LAYOUTS.filter(l => { return l[0] === v; })[0] || LAYOUTS[0]; }
 
 // ---------------- 6.45: Home layout, chosen separately from the colour theme ----------------
 // The shape of the top of Home is its own setting. A colour theme still brings its own layout (THEME_LAYOUT above) until
 // one is picked here; after that the choice is stored in settings.layout and no theme can move it. The three shapes:
 // Dial = the big round day P&L / NIFTY 50 gauge, Card = the big Today P&L card, Grid = tiles and cards in a grid.
-var HOME_LAYOUTS = [['dial', 'Dial', 'Round day P&L gauge on top'], ['hero', 'Card', 'Big Today P&L card on top'], ['grid', 'Grid', 'Tiles and cards in a grid'], ['led', 'LED panel', 'LED dial, switches, return window and breakdown']];
+var HOME_LAYOUTS = [['dial', 'Dial', 'Round day P&L gauge on top'], ['hero', 'Card', 'Big Today P&L card on top'], ['grid', 'Grid', 'Tiles and cards in a grid'], ['led', 'LED panel', 'LED dial, switches, return window and breakdown'], ['focus', 'Focus / Minimal', 'Clean total value, day P&L and growth line — zero clutter'], ['cockpit', 'Cockpit / Pro Split', 'Net worth, day P&L, top gainers/losers and watchlist side-by-side'], ['wealth', 'Wealth & Goals', 'Goal progress, upcoming FD/dividend cashflow and asset mix on top']];
 function homeLayoutNow() { const n = layoutName(); return HOME_LAYOUTS.filter(l => { return l[0] === n; })[0] ? n : ''; }
 function homeLayoutRowHtml() {
   const cur = homeLayoutNow();

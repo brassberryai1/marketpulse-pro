@@ -380,8 +380,13 @@ function renderDashboard(el) {
   // number this screen last showed, with the time it was saved.
   try { localStorage.setItem('fp_first', JSON.stringify({ t: Math.round(t.value), d: Math.round(t.dayChange), pct: t.dayChangePct, at: Date.now() })); } catch (e) { }
   const sc = scopeColor();
-  const ledLayout = (layoutName() === 'led'); // 6.56: the Hardware LED panel layout draws its own top block
-  let h = `<div class="dgrid">${(ledLayout ? ledPanelHtml(t) : '')}${dialHeroHtml(t)}${heroBannerHtml()}`;
+  const curLayout = layoutName();
+  const ledLayout = (curLayout === 'led'); // 6.56: the Hardware LED panel layout draws its own top block
+  const extraTop = ledLayout ? ledPanelHtml(t)
+    : (curLayout === 'focus' ? focusHeroHtml(t)
+    : (curLayout === 'cockpit' ? cockpitHtml(t)
+    : (curLayout === 'wealth' ? wealthHtml(t) : '')));
+  let h = `<div class="dgrid">${extraTop}${dialHeroHtml(t)}${heroBannerHtml()}`;
   h += `<div class="card hero span2" style="${(sc ? `background:linear-gradient(135deg,${esc(sc)},var(--accent2))` : '')}">${astBgHtml()}<div class="lbl">${esc(isScoped() ? scopeName() + ' · net worth' : 'Family net worth')}${(clsApplies() ? ` · ${esc(viewClsLabel(clsFilter))} only <button type="button" class="cls-clear" data-clsclear="1" aria-label="Show every asset again">✕ Show all</button>` : '')}${(personFilter ? ` · ${personFolders(personFilter).length} folders` : '')}</div>`;
   if (!personFilter) h += `<div class="big">${C.fmtINR(t.value, 0)}</div>`;
   // 6.01: gauge for today's move (shown only by the Ice Dial, Sand Ring, Mint Arc, Lavender Pill and Graphite Knob themes); --g is 0..100, 50 = flat, +-3% = the ends
@@ -2375,4 +2380,86 @@ function bindLedPanel(root) {
   if (fb) fb.oninput = () => sync('b');
   ledPaintWin(el);
   }
+
+// 7.170: Focus / Minimal layout — clean total value, day P&L, and compact asset pills.
+function focusHeroHtml(t) {
+  const sp = classSplit(t || { rows: [], byClass: {} });
+  const eq = (sp.stock || 0) + (sp.mf || 0);
+  const cash = (sp.fd || 0) + (sp.bond || 0) + (sp.other || 0);
+  const dayCls = (t.dayChange || 0) >= 0 ? 'gain' : 'loss';
+  const pills = [
+    ['Stocks', sp.stock || 0],
+    ['MFs', sp.mf || 0],
+    ['FDs & Cash', cash]
+  ].filter(p => Math.abs(p[1]) >= 1 || eq === 0);
+  return `<section class="card span2 focus-hero" aria-label="Focus portfolio summary">`
+    + `<div class="lbl">${esc(isScoped() ? scopeName() + ' · portfolio' : 'Total portfolio value')}</div>`
+    + `<div class="big">${C.fmtINR(t.value || 0, 0)}</div>`
+    + `<div class="focus-day ${dayCls}">${sgn(t.dayChange || 0, C.fmtINR)} <span class="muted">(${C.fmtPct(t.dayChangePct || 0)} today)</span></div>`
+    + `<div class="row gap wrap mt">${pills.map(p => `<span class="chip">${esc(p[0])}: <b>${C.fmtShort(p[1])}</b></span>`).join('')}</div>`
+    + `</section>`;
+}
+
+// 7.170: Cockpit / Pro Split layout — net worth, day P&L, top gainers/losers, and watchlist preview.
+function cockpitHtml(t) {
+  const rows = (t && t.rows) || [];
+  const agg = (typeof A !== 'undefined' && A.aggregateStocks)
+    ? A.aggregateStocks(rows, CACHE.quotes, CACHE.stats).filter(a => a.priceSource !== 'cost' && isFinite(a.dayPct))
+    : [];
+  const gainers = agg.filter(a => a.dayPct > 0).sort((a, b) => b.dayPct - a.dayPct).slice(0, 3);
+  const losers = agg.filter(a => a.dayPct < 0).sort((a, b) => a.dayPct - b.dayPct).slice(0, 3);
+  const watch = (S.watch && Array.isArray(S.watch)) ? S.watch.slice(0, 4) : [];
+  const dayCls = (t.dayChange || 0) >= 0 ? 'gain' : 'loss';
+  const rowList = (items, empty) => items.length
+    ? items.map(a => `<div class="row between small"><span>${esc(a.symbol || a.name || '')}</span><b class="${a.dayPct >= 0 ? 'gain' : 'loss'}">${C.fmtPct(a.dayPct)}</b></div>`).join('')
+    : `<div class="muted small">${esc(empty)}</div>`;
+  const watchHtml = watch.length
+    ? watch.map(w => {
+        const sym = (w && (w.symbol || w.name)) || String(w || '');
+        const q = CACHE.quotes && CACHE.quotes[C.yahooSymbol ? C.yahooSymbol(sym, w.exchange) : (sym + '.NS')];
+        return `<div class="row between small"><span>${esc(sym)}</span><b>${q && isFinite(q.price) ? C.fmtINR(q.price, 2) : '—'}</b></div>`;
+      }).join('')
+    : `<div class="muted small">Add stocks to Watchlist to track them here.</div>`;
+  return `<section class="span2 cockpit-grid" aria-label="Cockpit pro split">`
+    + `<div class="card"><div class="lbl">${esc(isScoped() ? scopeName() + ' · net worth' : 'Net worth')}</div>`
+    + `<div class="big">${C.fmtINR(t.value || 0, 0)}</div>`
+    + `<div class="small ${dayCls}">${sgn(t.dayChange || 0, C.fmtShort)} (${C.fmtPct(t.dayChangePct || 0)} today)</div>`
+    + `<div class="mt small muted">Invested ${C.fmtShort(t.invested || 0)} · P&amp;L ${sgn(t.pnl || 0, C.fmtShort)}</div></div>`
+    + `<div class="card"><h3>Top gainers</h3>${rowList(gainers, 'No gainers today')}</div>`
+    + `<div class="card"><h3>Top losers</h3>${rowList(losers, 'No losers today')}</div>`
+    + `<div class="card"><h3>Watchlist</h3>${watchHtml}</div>`
+    + `</section>`;
+}
+
+// 7.170: Wealth & Goals layout — goal progress, upcoming cashflow estimate, and asset mix bar.
+function wealthHtml(t) {
+  const sp = classSplit(t || { rows: [], byClass: {} });
+  const eq = (sp.stock || 0) + (sp.mf || 0);
+  const debt = (sp.fd || 0) + (sp.bond || 0);
+  const gold = sp.sgb || 0;
+  const total = Math.max(1, eq + debt + gold + (sp.other || 0));
+  const eqPct = Math.round(eq / total * 100);
+  const debtPct = Math.round(debt / total * 100);
+  const goldPct = Math.round(gold / total * 100);
+  const goals = (S.goals && Array.isArray(S.goals)) ? S.goals : [];
+  const goalHtml = goals.length
+    ? goals.slice(0, 3).map(g => {
+        const target = Math.max(1, +g.target || 0);
+        const cur = +g.current || Math.min(target, +(t.value || 0));
+        const pct = Math.max(0, Math.min(100, Math.round(cur / target * 100)));
+        return `<div class="asset-row"><div class="row between small"><b>${esc(g.name || 'Goal')}</b><span>${pct}% of ${C.fmtShort(target)}</span></div><div class="wealth-bar"><i style="width:${pct}%"></i></div></div>`;
+      }).join('')
+    : `<div class="muted small">No goals added yet. <button type="button" class="btn ghost sm" onclick="if(typeof openGoals==='function')openGoals()">Add a goal</button></div>`;
+  const dv = (typeof divIncome === 'function') ? divIncome() : null;
+  const estDiv = dv ? (isScoped() ? scopeIds().reduce((a, id) => a + (dv.byMember[id] || 0), 0) : dv.total) : 0;
+  return `<section class="span2 wealth-stack" aria-label="Wealth and goals">`
+    + `<div class="card"><div class="row between wrap gap"><h3 style="margin:0">Goal progress</h3><button type="button" class="btn ghost sm" onclick="if(typeof openGoals==='function')openGoals()">Manage ›</button></div><div class="mt">${goalHtml}</div></div>`
+    + `<div class="card"><h3>Asset mix</h3>`
+    + `<div class="asset-row"><div class="row between small"><span>Equity (Stocks &amp; MFs)</span><b>${eqPct}% · ${C.fmtShort(eq)}</b></div><div class="wealth-bar"><i style="width:${eqPct}%"></i></div></div>`
+    + `<div class="asset-row"><div class="row between small"><span>Debt (FDs &amp; Bonds)</span><b>${debtPct}% · ${C.fmtShort(debt)}</b></div><div class="wealth-bar"><i style="width:${debtPct}%"></i></div></div>`
+    + `<div class="asset-row"><div class="row between small"><span>Gold (SGB)</span><b>${goldPct}% · ${C.fmtShort(gold)}</b></div><div class="wealth-bar"><i style="width:${goldPct}%"></i></div></div>`
+    + `<div class="small muted mt">Estimated 12m dividends: <b>${estDiv ? C.fmtINR(estDiv, 0) : '—'}</b></div></div>`
+    + `</section>`;
+}
+
 

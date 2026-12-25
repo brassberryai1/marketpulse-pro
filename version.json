@@ -1,9 +1,15 @@
 {
- "version": "7.172",
+ "version": "7.173",
  "notes": [
-  "7.172: Add 4 Soft Slate premium colour-variant themes (Emerald, Royal, Champagne, Rose) with one-tap colour switcher"
+  "7.173: Fix Soft Slate colour themes CSS variables and single-line colour switcher strip"
  ],
  "history": [
+  {
+   "version": "7.172",
+   "notes": [
+    "7.172: Add 4 Soft Slate premium colour-variant themes (Emerald, Royal, Champagne, Rose) with one-tap colour switcher"
+   ]
+  },
   {
    "version": "7.171",
    "notes": [

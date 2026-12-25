@@ -197,7 +197,7 @@ function trioPlusHtml(cur) {
     '<span class="small muted">Soft Slate · Colour options</span>' +
     SOFT_SLATE_OPTS.map(o => {
       const on = cur === o[0];
-      return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-tp="theme" data-v="' + o[0] + '" aria-pressed="' + on + '"><i class="dot" style="background:' + o[2] + '"></i>' + esc(o[1]) + '</button>';
+      return '<button type="button" class="chip' + (on ? ' on' : '') + '" style="flex:0 0 auto;white-space:nowrap;" data-tp="theme" data-v="' + o[0] + '" aria-pressed="' + on + '"><i class="dot" style="background:' + o[2] + '"></i>' + esc(o[1]) + '</button>';
     }).join('') + '</div>';
   return tiles + strip;
 }

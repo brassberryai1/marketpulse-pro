@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v7.164
+# MarketPulse Pro (web app) v7.166
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 7.166
+
+7.166: the app says the same version everywhere again, and the 7.165 motion finally reaches a phone that still had the 7.164 copy of the app. Your net worth counts up to its figure, the allocation rings draw themselves and the Screener rings sweep to their value - once each time a screen opens, never on a refresh, over in about half a second, and off if your phone asks for reduced motion. Nothing else changes.
 
 ## New in 7.164
 

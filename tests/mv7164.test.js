@@ -161,12 +161,12 @@ check('save(): the warning goes away when a later save goes through', function (
 });
 
 // ---------- 5. version ----------
-check('7.164 is the same in js/app.js, sw.js and version.json', function () {
+check('the version is the same in js/app.js, sw.js and version.json', function () {
   const v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '7.164');
-  assert.ok(/var APP_VERSION = '7\.164';/.test(rd('js/app.js')), 'APP_VERSION');
-  assert.ok(/var VERSION = 'b2-web-v7\.164';/.test(rd('sw.js')), 'sw VERSION');
-  assert.ok(/^7\.164:/.test(v.notes[0]), 'release note');
+  const esc = v.version.replace(/\./g, '\\.');
+  assert.ok(new RegExp("var APP_VERSION = '" + esc + "';").test(rd('js/app.js')), 'APP_VERSION');
+  assert.ok(new RegExp("var VERSION = 'b2-web-v" + esc + "';").test(rd('sw.js')), 'sw VERSION');
+  assert.ok(new RegExp('^' + esc + ':').test(v.notes[0]), 'release note');
 });
 
 console.log(bad ? `\n${bad} of ${n} checks failed` : `all passed (${n})`);

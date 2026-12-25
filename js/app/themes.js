@@ -66,6 +66,10 @@ var THEME_KITS = [['auto', 'Default', 'Classic look, light or dark with your pho
   ['softblue', 'Soft Blue', 'White soft 3D, royal blue and yellow, embossed keys, round dial, vertical mix bars'],
   ['softcapsule', 'Soft Capsule', 'Light grey soft 3D, digital numbers, dark capsules with liquid fill, coloured badges'],
   ['softslate', 'Soft Slate', 'Grey soft 3D, slate-blue tall capsules, raised square keys, profile row'],
+  ['softslateemerald', 'Soft Slate · Emerald', 'Soft 3D sculpted grey-green, emerald capsules and dark instrument accents'],
+  ['softslateroyal', 'Soft Slate · Royal', 'Soft 3D sculpted cool slate, royal blue capsules and dark instrument accents'],
+  ['softslateamber', 'Soft Slate · Champagne', 'Soft 3D sculpted warm stone, champagne amber capsules and dark accents'],
+  ['softslaterose', 'Soft Slate · Rose', 'Soft 3D sculpted blush slate, rose capsules and dark instrument accents'],
   // 7.50: four 3D glass looks (frosted panels, bright edges, glossy keys), each its own home top, font, buttons and bottom bar
   ['glasslayer', 'Glass Layered', 'Teal night glass, nested glass sheets for your mix, letter-spaced type, dot dock'],
   ['glasscapsule', 'Glass Capsule', 'Charcoal glass, split ivory and black capsule, big capsule buttons, round icon bar'],
@@ -175,18 +179,27 @@ function openPuPaletteSheet(root) {
 // 7.05-fix5: one-look Theme Plus tiles (no colour sheet), so a tap applies it straight away.
 // 7.47: Royal Navy, Aurora Orb and Liquid Gold removed; the soft-3D trio uses the same one-tap tiles
 var TRIO_TILES = [['softblue', 'Soft Blue', 'White soft 3D, blue dial', '#1F3BB3'], ['softcapsule', 'Soft Capsule', 'Grey soft 3D, liquid capsules', '#F5A623'], ['softslate', 'Soft Slate', 'Grey soft 3D, slate capsules', '#51698F'],
+  ['softslateemerald', 'Soft Slate · Emerald', 'Soft 3D, emerald capsules', '#16684A'], ['softslateroyal', 'Soft Slate · Royal', 'Soft 3D, royal blue capsules', '#2643A8'], ['softslateamber', 'Soft Slate · Champagne', 'Soft 3D, champagne capsules', '#8A5A2B'], ['softslaterose', 'Soft Slate · Rose', 'Soft 3D, rose capsules', '#8E3A59'],
   // 7.50: the four 3D glass looks join the same one-tap tiles
   ['glasslayer', 'Glass Layered', 'Teal glass, nested sheets', '#169C8B'], ['glasscapsule', 'Glass Capsule', 'Charcoal glass capsules', '#E9DFCC'], ['glassclay', 'Glass Clay', 'Steel-blue frosted tiles', '#9FD3D0'], ['glassboard', 'Glass Board', 'Navy neon glass, mix ring', '#18E0FF'],
   // 7.71: designs 10-13 join the same one-tap tiles
   ['planner10', 'Planner', 'White sheet, navy and orange', '#F26B1D'], ['vision11', 'Vision', 'Cream soft 3D, podium', '#F2994A'], ['earth12', 'Earth', 'Green and brown, leaf tiles', '#C9A36A'], ['fireglass13', 'Fire Glass', 'Glass menu over flames', '#FF7A1A']];
+var SOFT_SLATE_OPTS = [['softslate', 'Slate', '#51698F'], ['softslateemerald', 'Emerald', '#16684A'], ['softslateroyal', 'Royal', '#2643A8'], ['softslateamber', 'Champagne', '#8A5A2B'], ['softslaterose', 'Rose', '#8E3A59']];
 function isTrioTheme(id) { return TRIO_TILES.some(p => { return p[0] === id; }); }
 function trioPlusHtml(cur) {
-  return TRIO_TILES.map(p => {
+  const tiles = TRIO_TILES.map(p => {
     const on = cur === p[0];
     return '<button type="button" class="thp thp-hw thp-trio thp-' + p[0] + (on ? ' on' : '') + '" data-thk="' + p[0] + '" aria-pressed="' + on + '">' + newDot('th-' + p[0]) +
       '<span class="hw-slit" style="--hwled:' + p[3] + '"></span>' +
       '<b>' + esc(p[1]) + (on ? ' \u2713' : '') + '</b><small>' + esc(p[2]) + '</small></button>';
   }).join('');
+  const strip = '<div class="softslate-opts" style="grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 2px">' +
+    '<span class="small muted">Soft Slate · Colour options</span>' +
+    SOFT_SLATE_OPTS.map(o => {
+      const on = cur === o[0];
+      return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-tp="theme" data-v="' + o[0] + '" aria-pressed="' + on + '"><i class="dot" style="background:' + o[2] + '"></i>' + esc(o[1]) + '</button>';
+    }).join('') + '</div>';
+  return tiles + strip;
 }
 function themeSummary() {
   const T = window.ThemeOpts;

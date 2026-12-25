@@ -59,6 +59,10 @@ function dayIndex(iso) { return Math.round(Date.parse(iso + 'T00:00:00Z') / 8640
 // 7.162: on 24 Dec 2026 the same request answered 403 from the runners for four sessions in a row, and nothing in the
 // log said which URL was asked, what came back, or whether a cookie had been obtained. Every attempt now prints the
 // URL, the status, the bytes, the headers NSE's edge returns and the cookie state, so the next failure explains itself.
+// 7.167: on 24 Dec 2026 the run did not even get a 403 to retry on - the archive answered 200 and then sent nothing, and
+// an empty body was treated as a final answer, so the one attempt was spent and the run fell through to the live feed.
+// A 200 with zero bytes is now retried on the same path as 403, 429 and 5xx, for both archive names, and the log says
+// when it happens.
 let NSE_COOKIE = '', COOKIE_NOTE = 'not asked for yet';
 async function nseCookies() {
   if (NSE_COOKIE) return NSE_COOKIE;
@@ -101,7 +105,12 @@ async function fetchRes(url, tries, accept, withCookie) {
       note(res, url, buf.length, Date.now() - t0, withCookie ? 'with cookie' : 'no cookie');
       if (res.ok && buf.length) return { res, buf };
       last = new Error('HTTP ' + res.status + ' (' + buf.length + ' bytes)');
-      if (res.status !== 403 && res.status !== 429 && res.status < 500) break;
+      // 7.167: a 200 with an empty body is a failure like any other. NSE's edge does answer 200 and then send nothing,
+      // which is how the 24 Dec close was lost: the attempt went on an empty body, the loop broke, and the run fell
+      // through to the live feed. Retried on the same path as 403, 429 and 5xx, for both archive names.
+      const emptyBody = res.ok && !buf.length;
+      if (emptyBody) console.log('  ' + url + ' -> HTTP ' + res.status + ' with an empty body, retrying');
+      if (!emptyBody && res.status !== 403 && res.status !== 429 && res.status < 500) break;
     } catch (e) { last = e; console.log('  ' + url + ' -> ' + (e && (e.cause && e.cause.code || e.message) || e)); }
     await sleep(800 * (i + 1));
   }

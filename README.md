@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v7.166
+# MarketPulse Pro (web app) v7.167
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 7.167
+
+7.167: the official close is no longer lost when NSE's archive answers with an empty file. The evening run now retries that answer, on both of NSE's file names, instead of spending its one try on it and falling back to the live feed - which is what happened to the 24 December close. Nothing else changes.
 
 ## New in 7.166
 

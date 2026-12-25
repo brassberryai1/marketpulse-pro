@@ -1,9 +1,15 @@
 {
- "version": "7.168",
+ "version": "7.169",
  "notes": [
-  "7.168: Hide theme count label, trim theme list to 99, repair 7 previews, desktop CSS polish, CI tests"
+  "7.169: Tax-Loss Harvesting + 1.25L LTCG meter, MF XIRR vs Nifty 50, What-If SIP/Rebalance simulator, Missing Avg Price alert menu, themecontrast test fix"
  ],
  "history": [
+  {
+   "version": "7.168",
+   "notes": [
+    "7.168: Hide theme count label, trim theme list to 99, repair 7 previews, desktop CSS polish, CI tests"
+   ]
+  },
   {
    "version": "7.167",
    "notes": [

@@ -105,44 +105,22 @@ var THEMES = [
   // 2.12.0: modern theme kits with distinct typography and navigation patterns
   ['aurora', 'Aurora Glass', true, '#0b1021', ['#0b1021', '#38bdf8', '#a78bfa']],
   ['carbon', 'Carbon Lime', true, '#10130f', ['#10130f', '#a3e635', '#22c55e']],
-  ['blossom', 'Blossom', false, '#fff7fa', ['#fff7fa', '#ec4899', '#fb7185']],
-  ['cobalt', 'Cobalt Paper', false, '#f5f7ff', ['#f5f7ff', '#2563eb', '#06b6d4']],
   // 2.13.0: Harbor restored (green and blue, rounded cards, bundled Poppins) from the unmerged 2.12.0 Harbor branch
-  ['harbor', 'Harbor', false, '#f9fcfa', ['#f4f7f6', '#12665d', '#2856a3']],
   // 2.14.0: seven more kits, each with its own colour, shape, depth and touch feedback (css/themes2.css)
   ['ledger', 'Ledger Paper', false, '#f6f1e7', ['#f6f1e7', '#8c2f1b', '#1d1a16']],
-  ['terminal', 'Terminal', true, '#04080a', ['#04080a', '#39ff88', '#ffb000']],
   ['royal', 'Royal Gold', true, '#0b1020', ['#0b1020', '#d4af37', '#f6e27a']],
-  ['sakura', 'Sakura Pop', false, '#fff0f6', ['#fff0f6', '#ff6fa5', '#b794f6']],
   ['cyber', 'Cyber Edge', true, '#0a0a12', ['#0a0a12', '#fcee0a', '#00f0ff']],
-  ['nordic', 'Nordic Frost', false, '#e5e9f0', ['#eceff4', '#5e81ac', '#88c0d0']],
-  ['solar', 'Solar Flare', false, '#fff3d6', ['#fff3d6', '#ff6b00', '#ffb300']],
   // 2.18.0: three more kits (css/kits-2-18.css): warm Indian ivory with Hindi-friendly type, a dark flat "night reading" slate, and an AAA high-contrast theme
-  ['saffron', 'Saffron Ivory', false, '#8c2f12', ['#fff8ec', '#b4520a', '#e8870e']],
   ['slate', 'Monsoon Slate', true, '#0b121a', ['#0f1720', '#2dd4bf', '#f59e0b']],
   ['access', 'High Contrast', false, '#000000', ['#ffffff', '#0033cc', '#ffd400']],
   // 3.15: five kits modelled on the user's reference screens (css/kits-3-15.css)
-  ['wallet', 'Wallet Night', true, '#2b2f45', ['#2b2f45', '#ff5a1f', '#ff8a3d']],
   ['coral', 'Coral Teal', false, '#ff7a5c', ['#f7f2ef', '#ff7a5c', '#00897b']],
-  ['lavsoft', 'Lavender Soft', false, '#e9e8f5', ['#e9e8f5', '#6c2bd9', '#ff4d5e']],
   ['graphite', 'Graphite Neon', true, '#1c1e21', ['#1c1e21', '#2ee6b0', '#ff9a3c']],
   ['mgold', 'Midnight Gold', true, '#1a1d24', ['#1a1d24', '#f2b53a', '#ffd27a']],
   // 3.16: eight light-shadow kits modelled on the user's reference screens (css/kits-3-16.css)
-  ['forest', 'Forest Leaf', true, '#2f5d46', ['#2f5d46', '#8a5a3c', '#e8913a']],
   ['vcream', 'Vision Cream', false, '#efe9e2', ['#efe9e2', '#f07f1d', '#0e7a5a']],
-  ['neuteal', 'Neu Teal', false, '#e4ebf1', ['#e4ebf1', '#43b4d6', '#1f7fa3']],
-  ['pearl', 'Pearl Glow', false, '#e6e8ef', ['#e6e8ef', '#1d2547', '#ffa860']],
-  ['lilac', 'Lilac Docs', false, '#dcdcf2', ['#dcdcf2', '#2e2d63', '#7a6bff']],
-  ['ocean', 'Ocean Glass', true, '#22406b', ['#22406b', '#a9bde0', '#f6c344']],
   ['sage', 'Sage Productive', false, '#cfd9d7', ['#cfd9d7', '#18535c', '#f6a01a']],
-  ['orix', 'Orix', false, '#e9e5df', ['#e9e5df', '#312c51', '#f0c38e']],
   // 4.02: seven kits modelled on the user's reference screens (css/kits-4-02.css): pill buttons with glow, chips, toggles, tabs, icon tiles
-  ['mintneu', 'Mint Neu', false, '#e9ecea', ['#e9ecea', '#8ee0c4', '#0f7a5f']],
-  ['frostglass', 'Frost Glass', false, '#2c3e56', ['#b9c7d3', '#1f6f7a', '#aea9dc']],
-  ['grglow', 'Graphite Glow', true, '#2a2d33', ['#2a2d33', '#3d6bff', '#ff2a3d']],
-  ['clay', 'Clay Icons', false, '#eceef1', ['#eceef1', '#2b3240', '#3a56c8']],
-  ['neonring', 'Neon Ring', true, '#1e2130', ['#1e2130', '#a78bfa', '#2dd4bf']],
-  ['dusk', 'Lavender Dusk', true, '#24253a', ['#2b2d42', '#9dbbff', '#e7e2fd']],
   ['chgold', 'Charcoal Gold', true, '#1f2124', ['#1f2124', '#e2b552', '#2c4a7c']],
   // 6.24: the five from his reference pictures
   ['rosecream', 'Rose & Cream (light)', false, '#fdf6f3', ['#fdf6f3', '#b02a4a', '#d9556f']],

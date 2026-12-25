@@ -118,9 +118,7 @@ var THEMES = [
   ['graphite', 'Graphite Neon', true, '#1c1e21', ['#1c1e21', '#2ee6b0', '#ff9a3c']],
   ['mgold', 'Midnight Gold', true, '#1a1d24', ['#1a1d24', '#f2b53a', '#ffd27a']],
   // 3.16: eight light-shadow kits modelled on the user's reference screens (css/kits-3-16.css)
-  ['forest', 'Forest Leaf', true, '#2f5d46', ['#2f5d46', '#8a5a3c', '#e8913a']],
   ['vcream', 'Vision Cream', false, '#efe9e2', ['#efe9e2', '#f07f1d', '#0e7a5a']],
-  ['ocean', 'Ocean Glass', true, '#22406b', ['#22406b', '#a9bde0', '#f6c344']],
   ['sage', 'Sage Productive', false, '#cfd9d7', ['#cfd9d7', '#18535c', '#f6a01a']],
   // 4.02: seven kits modelled on the user's reference screens (css/kits-4-02.css): pill buttons with glow, chips, toggles, tabs, icon tiles
   ['chgold', 'Charcoal Gold', true, '#1f2124', ['#1f2124', '#e2b552', '#2c4a7c']],

@@ -1,9 +1,15 @@
 {
- "version": "7.170",
+ "version": "7.171",
  "notes": [
-  "7.170: Add 3 new Home layouts: Focus / Minimal, Cockpit / Pro Split, and Wealth & Goals"
+  "7.171: Remove Focus, Cockpit, and Wealth & Goals layouts"
  ],
  "history": [
+  {
+   "version": "7.170",
+   "notes": [
+    "7.170: Add 3 new Home layouts: Focus / Minimal, Cockpit / Pro Split, and Wealth & Goals"
+   ]
+  },
   {
    "version": "7.169",
    "notes": [

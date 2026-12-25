@@ -1,9 +1,15 @@
 {
- "version": "7.175",
+ "version": "7.176",
  "notes": [
-  "7.175: Stop Last session strip and Theme jump bar from floating over scrolling cards"
+  "7.176: Fix Soft Slate colour chips click handler to call setThemeChoice/applyTheme"
  ],
  "history": [
+  {
+   "version": "7.175",
+   "notes": [
+    "7.175: Stop Last session strip and Theme jump bar from floating over scrolling cards"
+   ]
+  },
   {
    "version": "7.174",
    "notes": [

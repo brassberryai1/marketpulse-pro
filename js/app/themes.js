@@ -332,6 +332,7 @@ function renderThemesTab(el) {
         applyTheme(); writeUiHint(); toast(v === 'default' ? 'Menu colour follows theme' : v.charAt(0).toUpperCase() + v.slice(1) + ' menu colour');
       }
       else if (k === 'menuIconColor') { applyTheme(); writeUiHint(); toast(v === 'default' ? 'Menu icons keep their current styling' : v === 'theme' ? 'Menu icons use the theme colour' : 'Menu icons use distinct colours'); }
+      else if (k === 'theme') { setThemeChoice(v, el); toast(themeInfo(v)[1]); }
       else if (k === 'dataStyle') { styleOverride = {}; applyDataStyle(); toast((v === 'column' ? 'Column' : 'Heat') + ' style everywhere'); }
       else { applyAppearance(); writeUiHint(); if (k === 'sidebar') setTimeout(measureBottomNav, 60); }
     };

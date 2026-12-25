@@ -1,9 +1,15 @@
 {
- "version": "7.169",
+ "version": "7.170",
  "notes": [
-  "7.169: Tax-Loss Harvesting + 1.25L LTCG meter, MF XIRR vs Nifty 50, What-If SIP/Rebalance simulator, Missing Avg Price alert menu, themecontrast test fix"
+  "7.170: Add 3 new Home layouts: Focus / Minimal, Cockpit / Pro Split, and Wealth & Goals"
  ],
  "history": [
+  {
+   "version": "7.169",
+   "notes": [
+    "7.169: Tax-Loss Harvesting + 1.25L LTCG meter, MF XIRR vs Nifty 50, What-If SIP/Rebalance simulator, Missing Avg Price alert menu, themecontrast test fix"
+   ]
+  },
   {
    "version": "7.168",
    "notes": [

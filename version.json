@@ -1,9 +1,15 @@
 {
- "version": "7.173",
+ "version": "7.174",
  "notes": [
-  "7.173: Fix Soft Slate colour themes CSS variables and single-line colour switcher strip"
+  "7.174: Wire Soft Slate colour variants into Home screen SOFT_THEMES and make colour strip single-line"
  ],
  "history": [
+  {
+   "version": "7.173",
+   "notes": [
+    "7.173: Fix Soft Slate colour themes CSS variables and single-line colour switcher strip"
+   ]
+  },
   {
    "version": "7.172",
    "notes": [

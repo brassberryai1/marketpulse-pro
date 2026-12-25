@@ -50,7 +50,7 @@ function pulseHeroHtml(t) {
 // each with its own top of Home (css/kits-6-47-sculpted.css). Every figure is the same summary the net worth card uses
 // (net worth, today's or the last session's change, invested, total P&L and the class split); nothing is invented.
 // No half gauge: Soft Blue's dial is a full round clock face.
-var SOFT_THEMES = ['softblue', 'softcapsule', 'softslate'];
+var SOFT_THEMES = ['softblue', 'softcapsule', 'softslate', 'softslateemerald', 'softslateroyal', 'softslateamber', 'softslaterose'];
 function softTheme() { const th = String((S.settings && S.settings.theme) || ''); return SOFT_THEMES.indexOf(th) >= 0 ? th : ''; }
 // Equity, MF, FD, Gold (gold + SGBs) and Bonds as a share of the whole portfolio, always in this order and always all five
 function softClasses(t) {

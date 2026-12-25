@@ -3315,7 +3315,6 @@ body:has(.tp-sec) .topbar { background: var(--bg); -webkit-backdrop-filter: none
 .cl-brokers.cl-scroll::-webkit-scrollbar { display: none; }
 .cl-brokers.cl-scroll .cl-chip { flex: 0 0 auto; }
 
-
 /* == 7.87: the screen stays where he put it ==
    On a phone the page was moving under his finger for four separate reasons, all of them in the browser's own
    viewport handling rather than in the app's layout:
@@ -3340,6 +3339,7 @@ html, body { overscroll-behavior-x: none; }
   .sheet-body { padding-bottom: calc(28px + max(env(safe-area-inset-bottom, 0px), 20px)); }
   .modal { max-height: 82dvh; }
 }
+
 /* == css/themes2.css == */
 /* MarketPulse Pro 2.13.0 - eight new theme kits + styles for the live market bar, Live market screen and search engines.
  * Each kit changes colour, type, shape, depth and touch feedback (hover / press / focus), not just the palette.
@@ -3696,7 +3696,6 @@ html[data-theme="solar"] .lq-status.st-live { color: #0b7a3b; }
   .lb-track { mask-image: linear-gradient(90deg, #000 97%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 97%, transparent); }
 }
 
-
 /* == css/kits-2-18.css == */
 /* MarketPulse Pro 2.18.0 - (1) contrast fixes for themes whose small text / accent fell below WCAG AA,
  * (2) privacy mode (hide amounts), (3) three new theme kits: Saffron Ivory, Monsoon Slate, High Contrast.
@@ -3812,7 +3811,6 @@ html[data-theme="access"] .bar-fill, html[data-theme="access"] .fd-prog i { back
 .thp-access .thp-m { background: #fff; border: 2px solid #000; } .thp-access .h { background: #000; border-bottom: 4px solid #ffd400; height: 24px; }
 .thp-access .c { background: #fff; border: 3px solid #000; border-radius: 6px; top: 32px; height: 36px; }
 .thp-access .l1, .thp-access .l2 { background: #000; height: 10px; border-radius: 2px; } .thp-access .s { background: #0033cc; border-radius: 4px; }
-
 
 /* == css/kits-3-15.css == */
 /* MarketPulse Pro 3.15 - five theme kits modelled on reference screens:
@@ -4081,7 +4079,6 @@ html[data-theme="mgold"] .sheet { background: #1d2129; }
 .thp-graphite .c { background: #2a2d31; border: 1px solid #2ee6b0; border-radius: 10px; top: 28px; height: 40px; box-shadow: 0 0 8px rgba(46, 230, 176, .35); } .thp-graphite .l1 { background: #2ee6b0; opacity: .7; } .thp-graphite .l2 { background: #ff9a3c; opacity: .7; } .thp-graphite .s { background: transparent; border: 2px solid #ff9a3c; border-radius: 50%; }
 .thp-mgold .thp-m { background: radial-gradient(60% 50% at 60% 40%, rgba(242, 181, 58, .35), transparent 70%), #1a1d24; } .thp-mgold .h { background: transparent; height: 18px; }
 .thp-mgold .c { background: var(--mg-mtn) bottom / 100% 60% no-repeat, #23272f; border: 1px solid rgba(242, 181, 58, .35); border-radius: 10px; top: 28px; height: 40px; } .thp-mgold .l1, .thp-mgold .l2 { background: #3a3f4a; } .thp-mgold .s { background: #f2b53a; border-radius: 50%; box-shadow: 0 0 8px #f2b53a; }
-
 
 /* == css/kits-3-16.css == */
 /* MarketPulse Pro 3.16 - eight theme kits modelled on reference screens, all with light, soft, diffuse shadows:
@@ -4486,7 +4483,6 @@ html.carved-title.dark body .tb-title, html.carved-title.dark body .mh-gold {
 .thp-orix .thp-m { background: #e9e5df; } .thp-orix .h { background: #e9e5df; height: 18px; }
 .thp-orix .c { background: #312c51; border-radius: 12px; top: 28px; height: 40px; } .thp-orix .l1 { background: #f0c38e; } .thp-orix .l2 { background: #f1aa9b; } .thp-orix .s { background: #48426d; border-radius: 50%; }
 
-
 /* == css/kits-4-02.css == */
 /* MarketPulse Pro 4.02 - seven theme kits modelled on Rajiv's reference screens. Each one restyles buttons (pill shape, glow on
  * hover / focus, pressed state), chips, toggles, tabs (segmented controls and the bottom bar), cards and icon tiles:
@@ -4815,7 +4811,6 @@ html[data-theme="chgold"] .sheet { background: #2a2c30; }
 .thp-chgold .thp-m { background: #1f2124; } .thp-chgold .h { background: #1f2124; height: 18px; }
 .thp-chgold .c { background: #2c4a7c; border: 1px solid #e2b552; border-radius: 10px; top: 28px; height: 40px; } .thp-chgold .l1 { background: #e2b552; } .thp-chgold .l2 { background: #4a4d54; } .thp-chgold .s { background: #3a5a8e; border: 1px solid #e2b552; border-radius: 999px; }
 
-
 /* == css/ui3d.css == */
 /* MarketPulse Pro 4.15 - "3D style": an opt-in soft 3D look (Settings > Theme > 3D style). Off by default, so nothing here
  * changes the current look unless html.ui3d is set. Only box-shadow, background-image (a light sheen over the theme's
@@ -4864,7 +4859,6 @@ html.ui3d .chip.on { box-shadow: var(--u3-in); }
 /* inputs look pressed in */
 html.ui3d .field input, html.ui3d .field select, html.ui3d .field textarea, html.ui3d .search, html.ui3d select.sel, html.ui3d .sel { border-color: transparent; box-shadow: var(--u3-in); }
 @media (prefers-reduced-motion: reduce) { html.ui3d .btn, html.ui3d .icon-btn, html.ui3d .chip { transition: none; } }
-
 
 /* == css/softglass.css == */
 /* MarketPulse Pro 4.17 - "Soft Glass 3D": frosted translucent cards, tinted gradient stat tiles, big radii, raised pill buttons,
@@ -5029,7 +5023,6 @@ html.dark[data-theme^="softglass"] .member-chip, html.dark[data-theme^="softglas
 .thp-softglassrosenight .thp-m { background: linear-gradient(170deg,#5a2d45,#2a1a26); } .thp-softglassrosenight .h { background: #613049; height: 18px; } .thp-softglassrosenight .c { background: rgba(255, 255, 255, .45); border: 1px solid rgba(255, 255, 255, .7); border-radius: 14px; top: 28px; height: 40px; } .thp-softglassrosenight .l1 { background: #e0657f; } .thp-softglassrosenight .l2 { background: #f7a982; } .thp-softglassrosenight .s { background: #e0657f; border-radius: 999px; }
 .thp-softglassjade .thp-m { background: linear-gradient(170deg,#effaf1,#d9e5dc); } .thp-softglassjade .h { background: #2f5a4a; height: 18px; } .thp-softglassjade .c { background: rgba(255, 255, 255, .45); border: 1px solid rgba(255, 255, 255, .7); border-radius: 14px; top: 28px; height: 40px; } .thp-softglassjade .l1 { background: #17855f; } .thp-softglassjade .l2 { background: #6aa879; } .thp-softglassjade .s { background: #17855f; border-radius: 999px; }
 .thp-softglassjadenight .thp-m { background: linear-gradient(170deg,#25503c,#14251d); } .thp-softglassjadenight .h { background: #234538; height: 18px; } .thp-softglassjadenight .c { background: rgba(255, 255, 255, .45); border: 1px solid rgba(255, 255, 255, .7); border-radius: 14px; top: 28px; height: 40px; } .thp-softglassjadenight .l1 { background: #31ad82; } .thp-softglassjadenight .l2 { background: #9bd073; } .thp-softglassjadenight .s { background: #31ad82; border-radius: 999px; }
-
 
 /* == css/kits-4-21.css == */
 /* MarketPulse Pro 4.21 - Editorial theme pair (ivory paper + dark ink), price-alert and evening-summary cards.
@@ -5343,7 +5336,6 @@ html.bgimg body::before { content: ''; position: fixed; inset: 0; z-index: -1; b
 html.bgimg { background: #070b14; }
 html.bgimg body, html.bgimg #app, html.bgimg main { background-color: transparent !important; background-image: none !important; }
 html.bgimg .card:not(.hero), html.bgimg .list-item { background-color: rgba(12, 16, 26, .6) !important; }
-
 
 /* == css/kits-6-01.css == */
 /* MarketPulse Pro 6.01 - twelve new themes built from the user's reference screens. Pure CSS on the existing components (no new files, fonts or requests).
@@ -5831,7 +5823,6 @@ html:not(.menu-dark):not(.menu-light):not(.menu-custom)html[data-theme="icesquir
 html:not(.menu-dark):not(.menu-light):not(.menu-custom)html[data-theme="icesquircle"] .bottom-nav { background: #dde8f2; border-color: transparent; } html:not(.menu-dark):not(.menu-light):not(.menu-custom)html[data-theme="icesquircle"] .bottom-nav button { color: #45607c; } html:not(.menu-dark):not(.menu-light):not(.menu-custom)html[data-theme="icesquircle"] .bottom-nav button.on { color: #ffffff; background: #ea580c; border-radius: 18px; }
 .thp-icesquircle .thp-m { background: #dde8f2; } .thp-icesquircle .h { background: #f97316; height: 18px; } .thp-icesquircle .c { background: #e5eef7; border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0,0,0,.25); } .thp-icesquircle .l1, .thp-icesquircle .l2 { background: #c2570c; opacity: .55; border-radius: 6px; } .thp-icesquircle .s { background: #c2570c; border-radius: 999px; }
 
-
 /* == css/kits-6-10.css == */
 /* MarketPulse Pro 6.10 - six themes from the user's reference screens: Onyx Gold (onyxgold), Slate Navy (slatenavy), Dusk Sunset (dusksunset), Harbor Beige (harborbeige), Prism (prismdark), Meadow Coral (meadowcoral).
  * Pure CSS on the existing components, same approach as 6.01 (no new fonts or requests). They replace Mocha, Gadget, Dracula, Sand, Violet night and Sunset; js/app/shell.js THEME_REPLACED maps a saved old id to its new one.
@@ -6124,6 +6115,14 @@ html[data-theme="meadowcoral"] .card.mvn { display: flex; gap: 8px; justify-cont
 .thp-prismdark .thp-m { background: #1c1e25; } .thp-prismdark .h { background: #343844; height: 18px; } .thp-prismdark .c { background: linear-gradient(135deg,#4fd1c5,#b565d9); border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0,0,0,.25); } .thp-prismdark .l1, .thp-prismdark .l2 { background: #f2f4f8; opacity: .35; border-radius: 6px; } .thp-prismdark .s { background: #ffa13d; border-radius: 999px; }
 .thp-meadowcoral .thp-m { background: #f4efe9; } .thp-meadowcoral .h { background: #ef5b4c; height: 18px; } .thp-meadowcoral .c { background: linear-gradient(145deg,#ff8a6a,#ff8a3d); border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(176,96,58,.25); } .thp-meadowcoral .l1, .thp-meadowcoral .l2 { background: #2e2a28; opacity: .3; border-radius: 6px; } .thp-meadowcoral .s { background: #ef5b4c; border-radius: 999px; }
 
+/* Missing theme previews added for the 7 soft/glass themes flagged by tests/mv618.test.js */
+.thp-softblue .thp-m { background: #E8EBF0; } .thp-softblue .h { background: #1F3BB3; height: 18px; } .thp-softblue .c { background: linear-gradient(145deg,#3354d1,#1F3BB3); border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(28,35,64,.22); } .thp-softblue .l1, .thp-softblue .l2 { background: #1C2340; opacity: .28; border-radius: 6px; } .thp-softblue .s { background: #F2C230; border-radius: 999px; }
+.thp-softcapsule .thp-m { background: #E6E6E6; } .thp-softcapsule .h { background: #E8901A; height: 18px; } .thp-softcapsule .c { background: linear-gradient(145deg,#f3a742,#E8901A); border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0,0,0,.18); } .thp-softcapsule .l1, .thp-softcapsule .l2 { background: #2E2E33; opacity: .28; border-radius: 6px; } .thp-softcapsule .s { background: #2F8FE8; border-radius: 999px; }
+.thp-softslate .thp-m { background: #E3E5E8; } .thp-softslate .h { background: #51698F; height: 18px; } .thp-softslate .c { background: linear-gradient(145deg,#7F95B8,#51698F); border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(43,47,54,.2); } .thp-softslate .l1, .thp-softslate .l2 { background: #2B2F36; opacity: .28; border-radius: 6px; } .thp-softslate .s { background: #51698F; border-radius: 999px; }
+.thp-glasslayer .thp-m { background: #0F2026; } .thp-glasslayer .h { background: #17313A; height: 18px; } .thp-glasslayer .c { background: linear-gradient(145deg,#1BB5A1,#17313A); border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0,0,0,.35); } .thp-glasslayer .l1, .thp-glasslayer .l2 { background: #EEF6F4; opacity: .35; border-radius: 6px; } .thp-glasslayer .s { background: #F39C12; border-radius: 999px; }
+.thp-glasscapsule .thp-m { background: #1B1F24; } .thp-glasscapsule .h { background: #262B31; height: 18px; } .thp-glasscapsule .c { background: linear-gradient(145deg,#7D93A6,#262B31); border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0,0,0,.35); } .thp-glasscapsule .l1, .thp-glasscapsule .l2 { background: #ECEDEE; opacity: .35; border-radius: 6px; } .thp-glasscapsule .s { background: #E9DFCC; border-radius: 999px; }
+.thp-glassclay .thp-m { background: #2C4560; } .thp-glassclay .h { background: #3A5673; height: 18px; } .thp-glassclay .c { background: linear-gradient(145deg,#9FD3D0,#A99BE0); border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0,0,0,.3); } .thp-glassclay .l1, .thp-glassclay .l2 { background: #F2F7FB; opacity: .35; border-radius: 6px; } .thp-glassclay .s { background: #9FD3D0; border-radius: 999px; }
+.thp-glassboard .thp-m { background: #06173A; } .thp-glassboard .h { background: #0C2250; height: 18px; } .thp-glassboard .c { background: linear-gradient(145deg,#18E0FF,#3A7BFF); border-radius: 12px; top: 28px; height: 40px; box-shadow: 3px 3px 7px rgba(0,0,0,.35); } .thp-glassboard .l1, .thp-glassboard .l2 { background: #EAF2FF; opacity: .35; border-radius: 6px; } .thp-glassboard .s { background: #18E0FF; border-radius: 999px; }
 
 /* == css/kits-6-24.css == */
 /* MarketPulse Pro · four theme previews for Rajiv, from his four reference images (11:31 pm, 9 Dec 2026).
@@ -6284,7 +6283,6 @@ html[data-theme="tangerine"] .topbar .hamburger span { background: #2c2419; }
 html[data-theme="bronzepaper"] .topbar .tb-sub { color: #6b5f4a; } /* 5.6:1 on #fffdf7 */
 html[data-theme="bronzepaper"] .topbar .member-chip { color: #8a5a2b; } /* 5.2:1 */
 
-
 /* == css/kits-6-37.css == */
 /* MarketPulse Pro 6.37 · Easier menu hierarchy & smarter, sharper theme polish across all themes. */
 
@@ -6429,7 +6427,6 @@ td.num, .nav-price, .sa-price, .mv-pct, .mv-px {
     transition: none !important;
   }
 }
-
 
 /* == css/layout-dial.css == */
 /* MarketPulse Pro 6.02 · Layout "Dial": big round day P&L centrepiece (js/app/home.js dialHeroHtml), round rail and round bottom buttons.
@@ -6793,7 +6790,6 @@ body.layout-dial.nav-style-tabs .main, body.layout-hero.nav-style-tabs .main { p
 .dial-disc .dring stop.s1 { stop-color: var(--accent, #2f80ed); }
 .dial-hero.down .dring stop.s0 { stop-color: var(--loss, #ff4d6d); }
 
-
 /* == css/kits-6-42.css == */
 /* MarketPulse Pro 6.42 · Pill Stone (dark) - built from the reference image Rajiv sent on 10 Dec.
  * The image is a near-black slate ground with four pills on it: a warm cream pill, a black pill beside it, a muted
@@ -7009,7 +7005,6 @@ html[data-theme="pillstone"] .seg button.on { background: linear-gradient(180deg
 .thp-pillstone .l2 { background: #2e343d; border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px; }
 .thp-pillstone .s { background: linear-gradient(180deg, #22262b, #0e1114); border: 1px solid rgba(255, 255, 255, .25); border-radius: 999px; }
 
-
 /* == css/fix-6-42.css == */
 /* MarketPulse Pro 6.42 · drawer fixes.
  * Two defects he reported twice, fixed here rather than inside the theme sheet so they hold for every theme.
@@ -7053,7 +7048,6 @@ body.has-sidepanel #drawer .pin-btn:focus { opacity: 1; pointer-events: auto; }
 html.no-blur:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-theme="auroraglass"], [data-theme="sunsetglass"], [data-theme="bronzeglass"], [data-theme="navyglass"], [data-theme="lunaglass"]) :is(.topbar, .drawer, .sheet, .card.hero) {
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
-
 
 /* == css/glass-6-42.css == */
 /* MarketPulse Pro 6.42 · Glass family: Cyber, Royal, Aurora, Sunset.
@@ -7466,7 +7460,6 @@ html.no-blur:is([data-theme="cyberglass"], [data-theme="royalglass"], [data-them
 }
 
 
-
 /* == css/touch-6-44.css == */
 /* MarketPulse Pro 6.44 · touch.
  *
@@ -7527,7 +7520,6 @@ button:active,
   transition: none;
   filter: brightness(1.12);
 }
-
 
 /* == css/kits-6-45.css == */
 /* MarketPulse Pro 6.45 · three round-gauge colour themes and the Home layout switch.
@@ -7628,7 +7620,6 @@ body .dgrid > .mkt-hero { order: -1; }
    line and the loading chip were white on white - present in the DOM, invisible on screen. They now
    inherit the card's text colour, which each theme already sets against its own card. */
 html body .card.hero .hero-status .pstat:not(.warn) { color: inherit; }
-
 
 /* == css/kits-6-47-sculpted.css == */
 /* MarketPulse Pro 6.50 · Exact 7 Sculpted Matte 3D Dial Themes (Assets Pie Collection)
@@ -8915,7 +8906,6 @@ html[data-theme="fireglass13"] .fg-chs small { font-size: 11.5px; color: var(--m
   html:is([data-theme="planner10"], [data-theme="vision11"], [data-theme="earth12"], [data-theme="fireglass13"]) :is(.pl-best, .pl-pill, .pl-movers, .vi-c, .vi-btn, .vi-chip, .ea-pill, .ea-leaf, .ea-key, .fg-best):active, html:is([data-theme="planner10"], [data-theme="vision11"], [data-theme="earth12"], [data-theme="fireglass13"]) body .btn:active { transform: none; }
 }
 
-
 /* == css/dial-detail-6-48.css == */
 /* MarketPulse Pro 6.48 · the five class orbs under the dial and the one big-round dial detail.
  * Drawn from the theme's own variables (--card, --text, --accent, --line) and nothing else, so a theme outside the seven
@@ -8986,7 +8976,6 @@ body.layout-led .led-orbs .dial-orbs.dial-orbs-fig .dial-orb-fig b { display: bl
 body.layout-led .led-orbs .dial-orbs.dial-orbs-fig .dial-orb-fig.on b { color: #fff; }
 body.layout-led .led-orbs .dial-orbs.dial-orbs-fig .dof-dot { width: 13px; height: 13px; margin-bottom: 1px; }
 body.layout-led .led-orbs .dial-orbs.dial-orbs-fig .dial-orb-fig::after { display: none; }
-
 
 /* == css/kits-6-51-hardware.css == */
 /* MarketPulse Pro 6.51 · 5 Hardware Matte + Glowing LED Slit Themes (161123.jpg style)
@@ -9768,7 +9757,6 @@ body.layout-led .led-face-val { white-space: nowrap; }
   body.layout-led .led-face-pct { font-size: 7.4cqw; }
 }
 
-
 /* == css/fix-7-02.css == */
 /* 7.02 - two things he saw on the Live calls screen and one that follows from the same cause.
  *
@@ -9821,7 +9809,6 @@ html.no-blur .topbar .icon-btn { backdrop-filter: none !important; -webkit-backd
    upside badge. The badge column matters more than the add button here, so the button stands down while a calls list
    is on screen (it comes back the moment another screen is shown). */
 body:has(.cl-list) .gfab { display: none; }
-
 
 /* == css/fix-7-03.css == */
 /* 7.03: the Indian side of Live calls is a list of houses, each a tap to its own research page. */
@@ -9942,7 +9929,6 @@ html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwt
   box-shadow: 0 6px 14px rgba(0, 0, 0, .55), inset 0 1.5px 1.5px rgba(255, 255, 255, .24), 0 0 0 7px var(--well), 0 1px 0 8px rgba(255, 255, 255, .10) !important;
 }
 
-
 /* == css/sort-7-12.css == */
 /* MarketPulse Pro 7.12 · Sort button and "Sort by" bottom sheet for the Home Portfolio breakdown sheets
    (js/sort-7-12.js). Built on the app's own .chip and .btn, so every theme styles it; colours come from the theme
@@ -9994,7 +9980,6 @@ html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwt
 /* an order other than the default is on: the theme's own .chip.on colours carry it, so the glyph and dot follow its text colour */
 .sheet-head .s12-btn.on .s12-bic { color: currentColor; }
 .sheet-head .s12-btn.on .s12-dot { background: currentColor; box-shadow: none; }
-
 
 /* == css/sheetrows-7-13.css == */
 /* MarketPulse Pro 7.13 · Table rows in the Home Portfolio breakdown sheets (js/sheetrows-7-13.js).
@@ -10073,6 +10058,43 @@ html:is([data-theme="hwgunmetal"], [data-theme="hwcarboncyan"], [data-theme="hwt
   .s13-cp small, .s13-cv small { font-size: 11px; }
 }
 
+/* 7.88: the heading row scrolls with its list instead of sticking under the sheet's own title bar. Two bars stacked at
+   the top of a phone sheet cost a row of screen, and the sticky one cut the first visible row in half - which is what he
+   saw in the class sheet. The sheet already keeps its title fixed, so the column names do not need a second fixed bar. */
+.s13-h { position: static; top: auto; z-index: auto; }
+
+
+/* 7.90: three-line fund rows in the Mutual Funds sheet. One block per fund, full width, because the three facts a fund
+   has do not fit two columns: the name on its own line so a long scheme name never collapses to an ellipsis, the folio
+   and units beside the NAV, then invested / value / return with the fund's own XIRR where one is honest. */
+.s13-tbl.s13-mf3 { display: block; }
+.s13-mf3 > .s13-row.s13-mfrow { display: block; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.s13-mf3 .mf3-nm { display: block; font-size: 14.5px; font-weight: 700; line-height: 1.28; }
+.s13-mf3 .mf3-l2 { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; font-size: 11.5px; color: var(--muted); min-width: 0; }
+.s13-mf3 .mf3-folio { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s13-mf3 .mf3-nav { flex: 0 0 auto; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 650; color: var(--text); }
+.s13-mf3 .mf3-l3 { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; margin-top: 4px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.s13-mf3 .mf3-inv { color: var(--muted); }
+.s13-mf3 .mf3-val { font-weight: 800; }
+.s13-mf3 .mf3-ret { font-weight: 750; }
+.s13-mf3 .mf3-ret.gain { color: var(--gain); }
+.s13-mf3 .mf3-ret.loss { color: var(--loss); }
+.s13-mf3 .mf3-xirr { color: var(--muted); font-weight: 650; }
+.s13-mf3 .mf3-sip:empty { display: none; }
+.s13-mf3 .s13-mfrow[data-id] { cursor: pointer; }
+.s13-mf3 .s13-mfrow[data-id]:active .mf3-nm { text-decoration: underline; }
+
+/* 7.90: an index tile's own sheet - the family's holdings in the index, then the companies the index is made of */
+.idx-sh-head { padding: 2px 0 10px; }
+.idx-sh-sec { margin-top: 14px; }
+.idx-sh-t { font-size: 10.5px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 0 0 5px; }
+.idx-sh-t2 { margin-top: 16px; }
+.idx-c-list { margin-top: 2px; }
+.idx-c-row { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 10px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--line); font-size: 12.5px; }
+.idx-c-row:first-child { border-top: 0; }
+.idx-c-sym { font-weight: 750; white-space: nowrap; }
+.idx-c-nm { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.idx-c-own { color: var(--accent); font-weight: 750; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; }
 
 /* == css/soft-full.css == */
 /* 7.51: Soft Blue, Soft Capsule, Soft Slate carried across the WHOLE app, not only the home top.
@@ -10231,7 +10253,6 @@ html[data-theme="softcapsule"] body .toast :is(button, .toast-undo) { color: #FF
   html:is([data-theme="softblue"], [data-theme="softcapsule"], [data-theme="softslate"]) body :is(.list-item, .bk-row, .btn, .opt, .menu-row, .drawer-nav button, .radio-card, .opt-card, .folder-tile, .seg button) { transition: none; }
 }
 
-
 /* == css/snap-7-72.css == */
 /* MarketPulse Pro · 7.72: the snapshot strip under the top bar.
  * One thin line on every screen: the build, this device's holding count, the session whose close
@@ -10246,7 +10267,6 @@ html[data-theme="softcapsule"] body .toast :is(button, .toast-undo) { color: #FF
 .snap-strip:active { opacity: .7; }
 @supports not (background: color-mix(in srgb, red 50%, blue)) { .snap-strip { background: var(--bg); } }
 @media (prefers-color-scheme: dark) { .snap-strip .snap-local { color: #ffb84d; } }
-
 
 /* 7.80: readable small text, aligned figures */
 .li-sub,.hint{font-size:12.5px;line-height:1.45}

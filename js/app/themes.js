@@ -193,8 +193,8 @@ function trioPlusHtml(cur) {
       '<span class="hw-slit" style="--hwled:' + p[3] + '"></span>' +
       '<b>' + esc(p[1]) + (on ? ' \u2713' : '') + '</b><small>' + esc(p[2]) + '</small></button>';
   }).join('');
-  const strip = '<div class="softslate-opts" style="grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 2px">' +
-    '<span class="small muted">Soft Slate · Colour options</span>' +
+  const strip = '<div class="softslate-opts" style="grid-column:1/-1;display:flex;flex-wrap:nowrap;overflow-x:auto;align-items:center;gap:6px;margin:4px 0 2px;padding:2px 0;-webkit-overflow-scrolling:touch">' +
+    '<span class="small muted">Soft Slate:</span>' +
     SOFT_SLATE_OPTS.map(o => {
       const on = cur === o[0];
       return '<button type="button" class="chip' + (on ? ' on' : '') + '" style="flex:0 0 auto;white-space:nowrap;" data-tp="theme" data-v="' + o[0] + '" aria-pressed="' + on + '"><i class="dot" style="background:' + o[2] + '"></i>' + esc(o[1]) + '</button>';

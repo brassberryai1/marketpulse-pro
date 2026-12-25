@@ -2458,7 +2458,7 @@ html[data-side] .drawer .drawer-nav button.active { background: color-mix(in srg
 html[data-side] .drawer .drawer-nav button.active svg { fill: var(--accent); }
 
 /* ---- Theme page (Settings > Theme) ---- */
-.tp-jump { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px; position: sticky; top: calc(var(--top-h) + env(safe-area-inset-top, 0px)); z-index: 5; background: var(--bg); scrollbar-width: none; }
+.tp-jump { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px; position: relative; z-index: 1; background: var(--bg); scrollbar-width: none; }
 .tp-jump::-webkit-scrollbar { display: none; }
 .tp-jump button { flex: 0 0 auto; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 700; cursor: pointer; }
 .tp-sec { scroll-margin-top: calc(var(--top-h) + 60px); }
@@ -2832,7 +2832,7 @@ html[data-menu-icons="colorful"] .nav-rudder button:nth-child(6n) svg { color: #
 .cndl.pending, .cndl.early, .cndl.closed { background: color-mix(in srgb, var(--loss) 10%, transparent); }
 
 /* 2.19.2 today strip */
-.today-strip{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;margin:0 0 8px;border-radius:10px;background:var(--card,#1b1f2a);border:1px solid var(--line,rgba(127,127,127,.25));font-size:13px;cursor:pointer}
+.today-strip{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;margin:0 0 8px;border-radius:10px;background:var(--card,#1b1f2a);border:1px solid var(--line,rgba(127,127,127,.25));font-size:13px;cursor:pointer}
 .today-strip b{font-size:15px}.today-strip b small{font-weight:500;font-size:12px}
 
 /* 2.19.4: Check accounts - duplicate entries and stray names */

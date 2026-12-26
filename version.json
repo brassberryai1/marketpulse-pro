@@ -1,9 +1,15 @@
 {
- "version": "7.178",
+ "version": "7.179",
  "notes": [
-  "7.178: the non-trading line stacks on a phone, so the count, the value and the total all read instead of the total being pushed off the screen"
+  "7.179: Portfolio Breakdown now shows Gold and Silver as their own lines: Sovereign Gold Bonds and gold ETFs on Gold, silver ETFs on Silver, and Other > Gold / Silver entries with them. Each line names what is on it (2 SGBs · 1 ETF / share). Nothing moves value: a holding only changes which line it is counted on, so the rows still add up to the same total."
  ],
  "history": [
+  {
+   "version": "7.178",
+   "notes": [
+    "7.178: the non-trading line stacks on a phone, so the count, the value and the total all read instead of the total being pushed off the screen"
+   ]
+  },
   {
    "version": "7.177",
    "notes": [

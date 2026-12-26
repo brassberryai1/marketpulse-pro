@@ -515,7 +515,7 @@ function tradeSplitHtml(split, deadVal, deadView) {
   const n = split.nonTradingCount;
   const grand = split.trading + split.nonTrading + (+deadVal || 0);
   return `<div class="nt-line"><div class="nt-l"><span class="badge warn">NON-TRADING</span> <b>${n} holding${(n === 1 ? '' : 's')} · ${C.fmtShort(split.nonTrading)}</b><small>no market price from any source · shown at what they cost · kept out of the trading value above</small></div>`
-    + `<div class="nt-r"><small>Total incl. non-trading</small><b>${C.fmtShort(grand)}</b><small>trading ${C.fmtShort(split.trading)} + non-trading ${C.fmtShort(split.nonTrading)}${((+deadVal > 0) ? ' + the unlisted/delisted list below' : '')}</small></div></div>`;
+    + `<div class="nt-r"><b>Total incl. non-trading ${C.fmtShort(grand)}</b><small>trading ${C.fmtShort(split.trading)} + non-trading ${C.fmtShort(split.nonTrading)}${((+deadVal > 0) ? ' + the unlisted/delisted list below' : '')}</small></div></div>`;
 }
 function renderHoldings(el, opts) {
   opts = opts || {};

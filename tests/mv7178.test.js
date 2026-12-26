@@ -1,4 +1,4 @@
-/* node tests/mv7177.test.js - 7.177: a holding with no price from any source is named on its own line under the total
+/* node tests/mv7178.test.js - 7.177 / 7.178: a holding with no price from any source is named on its own line under the total
  * instead of sitting inside the trading total at what it cost. He approved it himself on 26 Dec 2026 ("Ha best idea"):
  * the total shows a little less, but it is clear what is what, and his net worth does not move by a rupee.
  *
@@ -131,18 +131,19 @@ check('the delisted / unlisted rules he already set are untouched', function () 
 });
 
 // ---------- 6. the version, in one commit ----------
-check('version 7.177 in js/app.js, sw.js, version.json and README together', function () {
+check('version 7.178 in js/app.js, sw.js, version.json and README together', function () {
   const v = JSON.parse(rd('version.json'));
-  assert.strictEqual(v.version, '7.177');
-  assert.ok(/^7\.177:/.test(v.notes[0]), 'the release note is first');
-  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '7.177';") > 0, 'APP_VERSION');
-  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v7.177';") > 0, 'sw cache name');
-  assert.ok(/^# MarketPulse Pro \(web app\) v7\.177$/m.test(rd('README.md')), 'README header');
+  assert.strictEqual(v.version, '7.178');
+  assert.ok(/^7\.178:/.test(v.notes[0]), 'the release note is first');
+  assert.ok(rd('js/app.js').indexOf("var APP_VERSION = '7.178';") > 0, 'APP_VERSION');
+  assert.ok(rd('sw.js').indexOf("var VERSION = 'b2-web-v7.178';") > 0, 'sw cache name');
+  assert.ok(/^# MarketPulse Pro \(web app\) v7\.178$/m.test(rd('README.md')), 'README header');
 });
 
 check('the new stylesheet rule is in the file the app actually loads', function () {
   assert.ok(/\.nt-line \{/.test(rd('css/app.css')), 'the line has its own rule in the source stylesheet');
-  assert.ok(/\.nt-line \.nt-r \{ text-align: right/.test(rd('css/app.css')), 'the grand total sits on the right, as the figures above it do');
+  assert.ok(/\.nt-line \{ display: block;/.test(rd('css/app.css')), 'the two halves stack, so nothing is pushed off a phone screen');
+  assert.ok(/\.nt-line \.nt-r \{ margin-top: 7px; padding-top: 7px; border-top: 1px solid var\(--line\); \}/.test(rd('css/app.css')), 'the total gets its own row under a rule');
   assert.ok(rd('index.html').indexOf('css/all.css') > 0, 'the shell loads the bundle');
   const all = rd('css/all.css');
   assert.ok(all.indexOf('/* == css/app.css == */') >= 0 && /\.nt-line \{/.test(all), 'the bundle carries the rule too, or the phone never sees it');

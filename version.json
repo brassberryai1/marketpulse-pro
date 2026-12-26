@@ -1,9 +1,15 @@
 {
- "version": "7.177",
+ "version": "7.178",
  "notes": [
-  "7.177: holdings with no price from any source sit on their own NON-TRADING line under the total; the trading value leaves them out and the total under it still counts them, so net worth does not change"
+  "7.178: the non-trading line stacks on a phone, so the count, the value and the total all read instead of the total being pushed off the screen"
  ],
  "history": [
+  {
+   "version": "7.177",
+   "notes": [
+    "7.177: holdings with no price from any source sit on their own NON-TRADING line under the total; the trading value leaves them out and the total under it still counts them, so net worth does not change"
+   ]
+  },
   {
    "version": "7.176",
    "notes": [

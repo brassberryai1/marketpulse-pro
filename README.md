@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v7.177
+# MarketPulse Pro (web app) v7.178
 
 **MarketPulse Pro** · Portfolio tracker
 
@@ -6,6 +6,10 @@ Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all dat
 
 ## Project documents
 [PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [APIs](docs/API.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Features](docs/FEATURES.md) · [Security](docs/SECURITY.md) · [Integrations](docs/INTEGRATIONS.md) · [Testing](docs/TESTING.md) · [Debugging](docs/DEBUGGING.md)
+
+## New in 7.178
+
+7.178: the new non-trading line stacks on a phone. In 7.177 its two halves sat side by side, and on a narrow screen the total on the right was the part pushed off the edge - the one number the line exists to show. The count and value are on the first row, the total including them on its own row under a rule, and both wrap.
 
 ## New in 7.177
 

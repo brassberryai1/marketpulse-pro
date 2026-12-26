@@ -272,7 +272,10 @@ function soldSectionHtml(lock) {
  * sixth folded into "others" so the ring stays readable, and the percentage printed next to each name so the
  * ring is never the only place a number lives. The denominator is stated in words under it: it is the value of
  * the rows this screen is showing right now, not of the whole portfolio, because the chips above can filter. */
-function weightDonutHtml(rows, total) {
+// 7.181: the ring's percentages are shares of the figure the list prints under it, so the slices always add up to that
+// total. It used to divide by trading + non-trading only, so with unlisted / zero-value rows on screen the pie and the
+// total disagreed by exactly their value - the rupee he would notice. The unlisted value is now its own slice.
+function weightDonutHtml(rows, total, deadVal) {
   if (!(total > 0) || !rows || !rows.length) return '';
   var named = rows.slice().sort(function (a, b) { return (+b.value || 0) - (+a.value || 0); });
   var top = named.slice(0, 6);
@@ -281,7 +284,10 @@ function weightDonutHtml(rows, total) {
   var parts = top.map(function (r, i) {
     return { label: holdLabel(r), n: +r.value || 0, cls: 'w' + (i + 1) };
   });
-  if (restVal > 0) parts.push({ label: rest.length + ' others', n: restVal, cls: 'w7' });
+  // 7.181: the unlisted / zero-value rows are part of the total the list prints, so their value sits inside the ring's
+  // last slice instead of being left out of it - the slices now add up to exactly the total printed under the ring.
+  var deadN = +deadVal || 0;
+  if (restVal > 0 || deadN > 0) parts.push({ label: (rest.length ? rest.length + ' others' : '') + (deadN > 0 ? (rest.length ? ' + unlisted' : 'Unlisted / zero') : ''), n: restVal + deadN, cls: 'w7' });
   var ring = chartDonut(parts, 104);
   var key = parts.map(function (p) {
     var pc = (p.n / total) * 100;
@@ -575,7 +581,7 @@ function renderHoldings(el, opts) {
   // 7.177: the holdings with no price anywhere, named where the total is, with their count and the value they carry,
   // and the grand total under it so his own figure never moves by a rupee - only the split does.
   if (!comb) h += tradeSplitHtml(split, deadVal, holdFilter.cls === 'dead');
-  if (!comb && rows.length > 1 && holdFilter.cls !== 'dead') h += weightDonutHtml(rows, val + split.nonTrading);   // 6.98: the weight donut
+  if (!comb && rows.length > 1 && holdFilter.cls !== 'dead') h += weightDonutHtml(rows, val + split.nonTrading + (+deadVal || 0), deadVal);   // 6.98: the weight donut · 7.181: the same total the list prints
   if (comb) { }
   else if (!rows.length) h += `<div class="card empty"><div class="em">📭</div>${(S.holdings.length ? 'No holdings match these filters.' : 'No holdings yet. Tap + to add one, or use Import.')}</div>`;
   else if (foldersOn || S.settings.sort === 'member') h += foldTreeHtml(rows);

@@ -1,9 +1,15 @@
 {
- "version": "7.180",
+ "version": "7.181",
  "notes": [
-  "7.180: The class strip under the net worth total now splits the same way Portfolio Breakdown does, so Gold there is the gold line (SGBs and gold ETFs) and Silver is the silver line. Before this the card could read Stocks ₹48,256 while the breakdown under it read Stocks ₹8,598 - two answers to the same question on one screen."
+  "7.181: The holdings ring now divides by the same total the list prints under it, so its slices add up to that figure to the rupee. Unlisted and zero-value rows, which the list counts in its total, were left out of the ring before, so the pie and the total disagreed by their value."
  ],
  "history": [
+  {
+   "version": "7.180",
+   "notes": [
+    "7.180: The class strip under the net worth total now splits the same way Portfolio Breakdown does, so Gold there is the gold line (SGBs and gold ETFs) and Silver is the silver line. Before this the card could read Stocks ₹48,256 while the breakdown under it read Stocks ₹8,598 - two answers to the same question on one screen."
+   ]
+  },
   {
    "version": "7.179",
    "notes": [

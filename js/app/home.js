@@ -393,8 +393,11 @@ function renderDashboard(el) {
     h += `<div><small>${dayWord()}</small><b>${sgn(t.dayChange, C.fmtShort)}</b><small>${C.fmtPct(t.dayChangePct)}</small>${(t.dayFlagged ? `<small class="day-flag" title="${esc(`Left out of the day change: ${t.dayFlags.slice(0, 8).join(', ')} (move over ±${C.DAY_PCT_MAX}% for a stock or ±${C.MF_DAY_PCT_MAX}% for a fund: price data looks wrong)`)}">⚠ ${t.dayFlagged} left out</small>` : '')}</div></div>`;
   }
   ((() => {
-    const sp = classSplit(t);
-    const parts = [['stock', 'Stocks'], ['mf', 'MF'], ['fd', 'FD'], ['sgb', 'SGB'], ['bond', 'Bonds'], ['other', 'Other']].filter(k => { return Math.abs(sp[k[0]]) >= 1; });
+    // 7.180: this strip sits under the same total as Portfolio Breakdown, so it splits the same way. Gold here means
+    // the gold line (SGBs and gold ETFs), Silver the silver line - otherwise the card would say Stocks 48,256 while the
+    // breakdown under it said Stocks 8,598, which is exactly the kind of two-answers-on-one-screen he does not accept.
+    const sp = (() => { const o = { stock: 0, mf: 0, fd: 0, gold: 0, silver: 0, bond: 0, other: 0 }; (t.rows || []).forEach(r => { const k = ledClsOf(r.h); o[k] = (o[k] || 0) + (+r.value || 0); }); return o; })();
+    const parts = [['stock', 'Stocks'], ['mf', 'MF'], ['fd', 'FD'], ['gold', 'Gold'], ['silver', 'Silver'], ['bond', 'Bonds'], ['other', 'Other']].filter(k => { return Math.abs(sp[k[0]]) >= 1; });
     if (parts.length > 1) h += `<div class="nw-split">${parts.map(k => { return `<div><small>${k[1]}</small><b>${C.fmtShort(sp[k[0]])}</b></div>`; }).join('')}</div>`;
   }))();
   if (S.holdings.length) h += `<div class="ret-lbl">Returns · ${esc(isScoped() ? scopeName() : 'whole family')}</div>${heroReturnsHtml(t.rows)}`;

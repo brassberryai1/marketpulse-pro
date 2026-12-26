@@ -1,9 +1,15 @@
 {
- "version": "7.176",
+ "version": "7.177",
  "notes": [
-  "7.176: Fix Soft Slate colour chips click handler to call setThemeChoice/applyTheme"
+  "7.177: holdings with no price from any source sit on their own NON-TRADING line under the total; the trading value leaves them out and the total under it still counts them, so net worth does not change"
  ],
  "history": [
+  {
+   "version": "7.176",
+   "notes": [
+    "7.176: Fix Soft Slate colour chips click handler to call setThemeChoice/applyTheme"
+   ]
+  },
   {
    "version": "7.175",
    "notes": [

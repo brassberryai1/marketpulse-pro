@@ -776,7 +776,7 @@ function istDayKey(ms) { return new Date((ms || Date.now()) + 5.5 * 3600000).toI
 function fmtDay(ms) { return ms ? new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '—'; }
 function fmtTime(ms) { return ms ? new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : '—'; }
 function memberDot(id) { const m = member(id); return `<i class="dot" style="background:${esc((m && m.color) || '#999')}"></i>`; }
-function priceTag(src) { if (src === 'manual') return ' <span class="badge" title="No market price: value per share set by you">YOUR VALUE</span>'; if (src === 'file') return ' <span class="badge" title="Price from the imported statement">STATEMENT PRICE</span>'; return src === 'cost' ? ' <span class="badge warn" title="No live price has arrived: counted at what you paid">AT COST</span>' : (src === 'stale' ? ' <span class="badge" title="Latest refresh failed: last known price">LAST KNOWN</span>' : ''); }
+function priceTag(src) { if (src === 'manual') return ' <span class="badge" title="No market price: value per share set by you">YOUR VALUE</span>'; if (src === 'file') return ' <span class="badge" title="Price from the imported statement">STATEMENT PRICE</span>'; return src === 'cost' ? ' <span class="badge warn" title="No price from any source: kept out of the trading total, still in the total at what it cost">NON-TRADING</span>' : (src === 'stale' ? ' <span class="badge" title="Latest refresh failed: last known price">LAST KNOWN</span>' : ''); }
 
 // Sortable table. cols: [{k, label, v(item) -> sort value, td(item) -> '<td>..</td>', hideSm}]
 var TSORT = {};

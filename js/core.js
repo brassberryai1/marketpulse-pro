@@ -888,6 +888,21 @@
     return moved;
   }
   function hasDebt(st, kind) { return ((st && st.holdings) || []).some(h => { return kind === 'sgb' ? isSgb(h) : isBond(h); }); }
+  // 7.177: a row with no price from any source - no live quote, nothing in the bhavcopy, no statement price, no NAV -
+  // is valued at what it cost, and that cost figure used to sit inside the trading total as if it were a market value.
+  // He asked for it out of that total and named on its own line. The rule is only about a missing price: a row with an
+  // old or stale price still has a price and stays in trading.
+  function hasNoPrice(r) { return !!(r && r.m && r.m.priceSource === 'cost'); }
+  function tradeSplit(rows) {
+    const out = { trading: 0, nonTrading: 0, nonTradingCount: 0, tradingCount: 0, total: 0 };
+    (rows || []).forEach(r => {
+      const v = +r.value || 0;
+      out.total += v;
+      if (hasNoPrice(r)) { out.nonTrading += v; out.nonTradingCount++; }
+      else { out.trading += v; out.tradingCount++; }
+    });
+    return out;
+  }
   function summarize(state, ctx, opts) {
     opts = opts || {};
     const c = { members: state.members, quotes: ctx.quotes || {}, navs: ctx.navs || {} };
@@ -2896,7 +2911,7 @@
     num: num, fmtINR: fmtINR, fmtShort: fmtShort, fmtNum: fmtNum, fmtPct: fmtPct,
     parseDate: parseDate, isoDate: isoDate, addMonths: addMonths, fmtDate: fmtDate, isMarketOpen: isMarketOpen, isPollWindow: isPollWindow, lastPollEnd: lastPollEnd, istNow: istNow,
     yahooSymbol: yahooSymbol, fdValue: fdValue, fdSolveRate: fdSolveRate, fdMaturityDate: fdMaturityDate, fdAmountAt: fdAmountAt,
-    stockMetrics: stockMetrics, mfMetrics: mfMetrics, dayMove: dayMove, quoteIsCurrent: quoteIsCurrent, navIsCurrent: navIsCurrent, prevWeekdayKey: prevWeekdayKey, isHoliday: isHoliday, setExtraHolidays: setExtraHolidays, lastSessionKey: lastSessionKey, navDayKey: navDayKey, otherMetrics: otherMetrics, holdingRow: holdingRow, summarize: summarize, fdInactive: fdInactive, fdRedeemed: fdRedeemed, DAY_PCT_MAX: DAY_PCT_MAX, MF_DAY_PCT_MAX: MF_DAY_PCT_MAX,
+    stockMetrics: stockMetrics, mfMetrics: mfMetrics, dayMove: dayMove, quoteIsCurrent: quoteIsCurrent, navIsCurrent: navIsCurrent, prevWeekdayKey: prevWeekdayKey, isHoliday: isHoliday, setExtraHolidays: setExtraHolidays, lastSessionKey: lastSessionKey, navDayKey: navDayKey, otherMetrics: otherMetrics, holdingRow: holdingRow, summarize: summarize, hasNoPrice: hasNoPrice, tradeSplit: tradeSplit, fdInactive: fdInactive, fdRedeemed: fdRedeemed, DAY_PCT_MAX: DAY_PCT_MAX, MF_DAY_PCT_MAX: MF_DAY_PCT_MAX,
     sortRows: sortRows, filterRows: filterRows, CLASS_LABEL: CLASS_LABEL, assetClass: assetClass,
     parseYahooChart: parseYahooChart, parseYahooSearch: parseYahooSearch, parseMfLatest: parseMfLatest, parseMfNavOnOrBefore: parseMfNavOnOrBefore, mfSipDates: mfSipDates, applyMfSipSchedule: applyMfSipSchedule, parseAmfiNav: parseAmfiNav,
     parseRss: parseRss, newsUrl: newsUrl, parseYahooSpark: parseYahooSpark, parseNewsJson: parseNewsJson, groupNewsUrl: groupNewsUrl, matchNewsSymbol: matchNewsSymbol, newsShortName: newsShortName, newsQuery: newsQuery, decodeEntities: decodeEntities,

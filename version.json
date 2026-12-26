@@ -1,9 +1,15 @@
 {
- "version": "7.179",
+ "version": "7.180",
  "notes": [
-  "7.179: Portfolio Breakdown now shows Gold and Silver as their own lines: Sovereign Gold Bonds and gold ETFs on Gold, silver ETFs on Silver, and Other > Gold / Silver entries with them. Each line names what is on it (2 SGBs · 1 ETF / share). Nothing moves value: a holding only changes which line it is counted on, so the rows still add up to the same total."
+  "7.180: The class strip under the net worth total now splits the same way Portfolio Breakdown does, so Gold there is the gold line (SGBs and gold ETFs) and Silver is the silver line. Before this the card could read Stocks ₹48,256 while the breakdown under it read Stocks ₹8,598 - two answers to the same question on one screen."
  ],
  "history": [
+  {
+   "version": "7.179",
+   "notes": [
+    "7.179: Portfolio Breakdown now shows Gold and Silver as their own lines: Sovereign Gold Bonds and gold ETFs on Gold, silver ETFs on Silver, and Other > Gold / Silver entries with them. Each line names what is on it (2 SGBs · 1 ETF / share). Nothing moves value: a holding only changes which line it is counted on, so the rows still add up to the same total."
+   ]
+  },
   {
    "version": "7.178",
    "notes": [

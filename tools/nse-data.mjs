@@ -206,18 +206,42 @@ function trackedSymbols() {
 // HIGH_PRICE, LOW_PRICE, LAST_PRICE, CLOSE_PRICE, AVG_PRICE, TTL_TRD_QNTY, ...
 // 7.162: the UDIFF file names its columns differently; they are mapped onto the names the rest of this file reads, so
 // one parser serves both files, and only the cash-market stock rows are taken from the UDIFF file.
+// 7.182: a bhavcopy is stamped with the date its own rows carry, never with the date the loop asked for.
+// Source of the defect: 25 Dec 2026 is an NSE holiday and the archive has no file for it, but a request for
+// sec_bhavdata_full_25122026.csv answered with the 24 Dec file. The rows parsed, so the run stamped "official close
+// 25 Dec" over 24 Dec's prices - a figure confidently wrong about its own day. The date now comes out of the file:
+// DATE1 in sec_bhavdata_full ("24-Dec-2026"), TradDt or BizDt in the UDIFF file ("2026-12-24"). No date in the file
+// means the file is not used at all, so a requested date can never be stamped onto another session's rows.
+const BHAV_MON = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12 };
+function bhavDate(v) {
+  const s = String(v || '').trim();
+  let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+  if (m) return m[1] + '-' + m[2] + '-' + m[3];
+  m = /^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/.exec(s);
+  if (m) {
+    const mo = BHAV_MON[m[2].toUpperCase()];
+    if (mo) return m[3] + '-' + String(mo).padStart(2, '0') + '-' + String(+m[1]).padStart(2, '0');
+  }
+  return '';
+}
+// the stamp is the file's date, full stop. requestedIso is passed only so the caller can log the mismatch.
+function bhavStamp(requestedIso, rowsIso) { return rowsIso || ''; }
+
 const UDIFF_NAMES = { TCKRSYMB: 'SYMBOL', SCTYSRS: 'SERIES', PRVSCLSGPRIC: 'PREV_CLOSE', OPNPRIC: 'OPEN_PRICE', HGHPRIC: 'HIGH_PRICE', LWPRIC: 'LOW_PRICE', CLSPRIC: 'CLOSE_PRICE', TTLTRADGVOL: 'TTL_TRD_QNTY' };
 function parseBhav(txt) {
   const lines = String(txt).split(/\r?\n/).filter(l => l.trim());
-  if (!lines.length) return new Map();
+  if (!lines.length) return { rows: new Map(), date: '' };
   const head = lines[0].split(',').map(s => UDIFF_NAMES[s.trim().toUpperCase()] || s.trim().toUpperCase());
   const iSgmt = head.indexOf('SGMT'), iTp = head.indexOf('FININSTRMTP');
   const at = n => head.indexOf(n);
   const iSym = at('SYMBOL'), iSer = at('SERIES'), iPrev = at('PREV_CLOSE'), iOpen = at('OPEN_PRICE');
   const iHigh = at('HIGH_PRICE'), iLow = at('LOW_PRICE'), iClose = at('CLOSE_PRICE'), iVol = at('TTL_TRD_QNTY');
-  if (iSym < 0 || iClose < 0) return new Map();
+  // 7.182: the date the rows themselves carry - DATE1 in sec_bhavdata_full, TradDt / BizDt in UDIFF
+  const iDate = [at('DATE1'), at('TRADDT'), at('BIZDT')].filter(i => { return i >= 0; })[0];
+  if (iSym < 0 || iClose < 0) return { rows: new Map(), date: '' };
   const num = (p, k) => { const v = parseFloat(String(k < 0 ? '' : p[k] || '').replace(/,/g, '')); return isFinite(v) ? v : 0; };
   const out = new Map();
+  const seenDates = {};
   for (let i = 1; i < lines.length; i++) {
     const p = lines[i].split(',');
     if (p.length < 9) continue;
@@ -225,6 +249,7 @@ function parseBhav(txt) {
     if (iTp >= 0 && String(p[iTp] || '').trim().toUpperCase() !== 'STK') continue;
     const sym = String(p[iSym] || '').trim().toUpperCase();
     if (!sym) continue;
+    if (iDate >= 0) { const d = bhavDate(p[iDate]); if (d) seenDates[d] = (seenDates[d] || 0) + 1; }
     const close = num(p, iClose);
     if (!(close > 0)) continue;
     const ser = String(iSer < 0 ? '' : p[iSer] || '').trim().toUpperCase();
@@ -233,7 +258,9 @@ function parseBhav(txt) {
     if (had && had.rank <= rank) continue;
     out.set(sym, { rank, v: [r2(num(p, iOpen)), r2(num(p, iHigh)), r2(num(p, iLow)), r2(close), r2(num(p, iPrev)), Math.round(num(p, iVol))] });
   }
-  return out;
+  // the session date the rows agree on; a file whose rows carry more than one date is stamped with the majority
+  const date = Object.keys(seenDates).sort((a, b) => { return seenDates[b] - seenDates[a] || (a < b ? 1 : -1); })[0] || '';
+  return { rows: out, date };
 }
 
 // 7.162: each session is tried against both archive names and every attempt is printed. The first file that answers
@@ -248,9 +275,13 @@ async function bhavForDay(iso) {
     let txt = '';
     try { txt = /\.zip$/i.test(url) ? unzipCsv(got.buf) : got.buf.toString('utf8'); } catch (e) { console.log('  ' + url + ' -> unreadable: ' + (e && e.message || e)); continue; }
     if (!txt || txt.length < 5000) { console.log('  ' + url + ' -> too small to be a bhavcopy (' + txt.length + ' chars)'); continue; }
-    const rows = parseBhav(txt);
+    const parsed = parseBhav(txt);
+    const rows = parsed.rows;
     if (rows.size < 100) { console.log('  ' + url + ' -> only ' + rows.size + ' usable rows'); continue; }
-    return { date: iso, rows, url };
+    const stamp = bhavStamp(iso, parsed.date);
+    if (!stamp) { console.log('  ' + url + ' -> the rows carry no session date, so this file is not used'); continue; }
+    if (stamp !== iso) console.log('  ' + url + ' -> asked for ' + iso + ', the rows are ' + stamp + '; stamping the rows\' own date');
+    return { date: stamp, requested: iso, rows, url };
   }
   return null;
 }
@@ -502,7 +533,7 @@ async function cmdProbe() {
         try {
           const got = await fetchRes(url, 1, null, withCookie);
           let n = 0;
-          try { const txt = /\.zip$/i.test(url) ? unzipCsv(got.buf) : got.buf.toString('utf8'); n = parseBhav(txt).size; } catch (e) { n = 0; }
+          try { const txt = /\.zip$/i.test(url) ? unzipCsv(got.buf) : got.buf.toString('utf8'); n = parseBhav(txt).rows.size; } catch (e) { n = 0; }
           tests.push(tag + ': ' + got.res.status + ', ' + got.buf.length + ' bytes' + (n ? ', ' + n + ' rows' : ', no rows'));
         } catch (e) { tests.push(tag + ': ' + (e && (e.cause && e.cause.code || e.message) || e)); }
       }

@@ -1,9 +1,15 @@
 {
- "version": "7.181",
+ "version": "7.182",
  "notes": [
-  "7.181: The holdings ring now divides by the same total the list prints under it, so its slices add up to that figure to the rupee. Unlisted and zero-value rows, which the list counts in its total, were left out of the ring before, so the pie and the total disagreed by their value."
+  "7.182: A bhavcopy is now stamped with the session date its own rows carry, never with the date the run asked for. On 25 Dec 2026, an NSE holiday with no file, the archive answered with the 24 Dec file and the run published it as the official close of 25 Dec. The date is now read from the file (DATE1, or TradDt / BizDt in the UDIFF file), a file whose rows are another day is stamped with that day, and a file with no date in it is not used at all. A holiday now leaves the last real session standing with its own date."
  ],
  "history": [
+  {
+   "version": "7.181",
+   "notes": [
+    "7.181: The holdings ring now divides by the same total the list prints under it, so its slices add up to that figure to the rupee. Unlisted and zero-value rows, which the list counts in its total, were left out of the ring before, so the pie and the total disagreed by their value."
+   ]
+  },
   {
    "version": "7.180",
    "notes": [

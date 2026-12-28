@@ -50,8 +50,8 @@ check('the arrow carries the direction, so no double sign', function () {
   assert.ok(/function signed\(n\) \{ return \(isFinite\(n\) && n < 0 \? '−' : ''\) \+ inr\(Math\.abs\(n\)\); \}/.test(src), 'no leading plus');
   assert.ok(/↑ /.test(src) && /↓ /.test(src), 'both arrows exist');
 });
-check('a fund says Units and NAV, a share says Shares and LTP', function () {
-  assert.ok(/isStock \? 'Shares' : \(isMf \? 'Units'/.test(src), 'units for a fund');
+check('a fund says Units and NAV, a share says Shares and LTP, an SGB says Grams', function () {
+  assert.ok(/isStock \? 'Shares' : \(isMetal \? 'Grams' : \(units \? 'Units'/.test(src), 'units for a fund, grams for an SGB');
   assert.ok(/\(isMf \? 'NAV' : 'LTP'\)/.test(src), 'NAV for a fund');
 });
 check('the page loads it after holdings.js, so the override lands', function () {

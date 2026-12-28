@@ -1,9 +1,15 @@
 {
- "version": "7.193",
+ "version": "7.194",
  "notes": [
-  "7.193: 7.193: On a phone, a report card's first-line figure that is a bare number now carries its column's label, so the portfolio card's holdings count no longer reads as a naked 6, and a section's note under its title takes its own line instead of wrapping into the title. Labels and wording come from the table's own headers; no figure changes."
+  "7.194: 7.194: Fixes the 7.193 report-card release, which shipped a broken line in the renderer so the app did not load. The card's first-line label and the title note from 7.193 are unchanged; this only repairs the code."
  ],
  "history": [
+  {
+   "version": "7.193",
+   "notes": [
+    "7.193: 7.193: On a phone, a report card's first-line figure that is a bare number now carries its column's label, so the portfolio card's holdings count no longer reads as a naked 6, and a section's note under its title takes its own line instead of wrapping into the title. Labels and wording come from the table's own headers; no figure changes."
+   ]
+  },
   {
    "version": "7.192",
    "notes": [

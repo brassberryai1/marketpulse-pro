@@ -1,0 +1,64 @@
+name: Apply 7.184 row CSS
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Write the 7.184 block
+        run: |
+          cat > /tmp/block184.css <<'CSSEOF'
+  /* 7.184: a row that carries a range bar is three lines on a phone, not one labelled block per column. He scrolls
+     hundreds of holdings: the name (with its dots), the price with today's change as a percentage beside it, then one
+     thin line for the day's low, high and where the price sits inside it. Nothing is dropped and no figure moves; the
+     columns are the same cells, laid out instead of stacked. Other report tables are untouched. */
+  .tbl.cardify tr:has(td[data-label="In range"]), .tbl.cardify tr:has(td[data-label="52W range"]) { display: grid; grid-template-columns: auto auto 1fr; gap: 1px 10px; padding: 8px 12px; margin-bottom: 6px; }
+  .tbl.cardify tr:has(td[data-label="In range"]) td, .tbl.cardify tr:has(td[data-label="52W range"]) td { padding: 0; border: 0; }
+  .tbl.cardify tr:has(td[data-label="In range"]) td:first-child, .tbl.cardify tr:has(td[data-label="52W range"]) td:first-child { grid-column: 1 / -1; grid-row: 1; border-bottom: 0; margin: 0 0 1px; padding: 0; font-size: 14px; }
+  .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Price"], .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="Price"] { grid-column: 1; grid-row: 2; flex-direction: row; align-items: baseline; gap: 6px; font-size: 13.5px; }
+  .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Price"] small, .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="Price"] small { display: inline; font-size: 10.5px; }
+  .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Today"], .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="Today"] { grid-column: 2; grid-row: 2; flex-direction: row; align-items: baseline; font-size: 13px; font-weight: 700; }
+  .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Day low"], .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Day high"],
+  .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="52W low"], .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="52W high"] { grid-row: 3; flex-direction: row; align-items: center; gap: 4px; font-size: 10.5px; color: var(--muted); font-weight: 600; }
+  .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Day low"], .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="52W low"] { grid-column: 1; }
+  .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Day high"], .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="52W high"] { grid-column: 2; }
+  .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="In range"], .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="52W range"] { grid-column: 3; grid-row: 3; align-items: center; }
+  .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Price"]::before, .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Today"]::before, .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="In range"]::before,
+  .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="Price"]::before, .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="Today"]::before, .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="52W range"]::before { display: none; }
+  .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Day low"]::before { content: "L"; display: inline; margin: 0; font-size: 9.5px; }
+  .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Day high"]::before { content: "H"; display: inline; margin: 0; font-size: 9.5px; }
+  .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="52W low"]::before { content: "L"; display: inline; margin: 0; font-size: 9.5px; }
+  .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="52W high"]::before { content: "H"; display: inline; margin: 0; font-size: 9.5px; }
+  .tbl.cardify tr:has(td[data-label="In range"]) .rbar, .tbl.cardify tr:has(td[data-label="52W range"]) .rbar { min-width: 44px; height: 5px; }
+CSSEOF
+      - name: Apply it to css/app.css, rebuild css/all.css, commit
+        run: |
+          python3 - <<'PYEOF'
+src = open('css/app.css').read()
+block = open('/tmp/block184.css').read()
+if '7.184: a row that carries a range bar' not in src:
+    anchor = '  .tbl.cardify tbody tr:hover td { filter: none; }\n'
+    assert anchor in src, 'anchor missing'
+    open('css/app.css', 'w').write(src.replace(anchor, anchor + block, 1))
+    print('block appended')
+else:
+    print('block already present')
+PYEOF
+          python3 tools/build-css.py
+          git config user.name "marketpulse-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add css/app.css css/all.css
+          git diff --cached --quiet || git commit -m "7.184: report rows are three lines on a phone (css)"
+          git push
+      - name: Remove this workflow
+        run: |
+          git rm .github/workflows/build-css-7184.yml
+          git commit -m "7.184: remove the one-shot CSS workflow"
+          git push

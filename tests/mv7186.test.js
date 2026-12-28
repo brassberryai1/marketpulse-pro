@@ -49,6 +49,8 @@ check('a missing figure is a dash, never a guess', function () {
 check('a holding priced at cost is not reported as a 0% move', function () {
   assert.ok(/var priced = !!m\.hasPrice && m\.priceSource !== 'cost';/.test(src), 'cost-priced holdings are not priced');
   assert.ok(/at cost, no market price/.test(src), 'and the card says so instead of ₹0 (0.00%)');
+  // a holding with no invested amount says that first: "no cost saved" is the more useful truth than "at cost"
+  assert.ok(/!costKnown\s*\? '<span class="hc-ov muted"[^>]*>no cost saved/.test(src), 'no cost saved wins over at cost');
 });
 check('nothing invested means no gain is claimed', function () {
   assert.ok(/var costKnown = isFinite\(\+r\.invested\) && \+r\.invested > 0;/.test(src), 'the invested amount is the cost test');

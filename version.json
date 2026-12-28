@@ -1,9 +1,15 @@
 {
- "version": "7.195",
+ "version": "7.194",
  "notes": [
-  "7.195: 7.195: A report card's title is a flex row, so the note under it stayed beside the title. On a phone the title row now wraps and the note sits on its own line beneath the title. Text and figures unchanged."
+  "7.194: 7.194: Fixes the 7.193 report-card release, which shipped a broken line in the renderer so the app did not load. The card's first-line label and the title note from 7.193 are unchanged; this only repairs the code."
  ],
  "history": [
+  {
+   "version": "7.195",
+   "notes": [
+    "7.195: 7.195: A report card's title is a flex row, so the note under it stayed beside the title. On a phone the title row now wraps and the note sits on its own line beneath the title. Text and figures unchanged."
+   ]
+  },
   {
    "version": "7.194",
    "notes": [

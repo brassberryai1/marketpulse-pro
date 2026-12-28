@@ -3428,6 +3428,13 @@ html, body { overscroll-behavior-x: none; }
   .rep-cards { display: block !important; }
   .tbl-wrap.rep-table { display: none !important; }
 }
+/* 7.190c: a report card on a phone must fit the screen. The first line held the symbol, the fund's long name and the
+   price in one nowrap row, which made the card 758px wide inside a 390px screen, so the right-hand figures were cut off. */
+@media (max-width: 699px) {
+  .rep-cards, .rep-card { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .rc-l1, .rc-l { min-width: 0; flex-wrap: wrap; }
+  .rc-t, .rc-main, .rc-k { min-width: 0; overflow-wrap: anywhere; }
+}
 
 /* == css/themes2.css == */
 /* MarketPulse Pro 2.13.0 - eight new theme kits + styles for the live market bar, Live market screen and search engines.

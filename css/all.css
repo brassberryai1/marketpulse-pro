@@ -559,8 +559,26 @@ html.dark .sub-card { background: rgba(255,255,255,.04); }
   .tbl.cardify td:first-child small { display: inline; font-size: 11px; margin-left: 6px; }
   .tbl.cardify td[data-label="Price"]::before, .tbl.cardify td[data-label="LTP"]::before, .tbl.cardify td[data-label="Today"]::before { display: none; }
   .tbl.cardify td[colspan] { flex: 1 0 100%; justify-content: center; }
+/* 7.190: report rows as cards - the table stays in the DOM for CSV/Excel, hidden on a phone */
+  .rep-table { display: none; }
+  .rep-cards { display: block; }
+  .rep-card { padding: 9px 12px; margin-bottom: 6px; border-radius: 14px; background: var(--card2); cursor: pointer; font-variant-numeric: tabular-nums; }
+  html.dark .rep-card { background: rgba(255,255,255,.04); }
+  .rep-card:active { opacity: .75; }
+  .rc-l1 { display: flex; align-items: baseline; gap: 8px; font-size: 14px; }
+  .rc-l1 .rc-t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rc-l1 .rc-main { flex: 0 0 auto; font-weight: 750; font-size: 13.5px; white-space: nowrap; }
+  .rc-l1 .rc-t small { display: inline; font-size: 11px; margin-left: 6px; }
+  .rc-l { display: flex; justify-content: space-between; gap: 10px; margin-top: 3px; font-size: 12px; color: var(--muted); }
+  .rc-l .rc-k { min-width: 0; }
+  .rc-l .rc-k:last-child { text-align: right; }
+  .rc-l .gain, .rc-l .loss { font-weight: 700; }
+  .rc-l.rc-last { border-top: 1px solid var(--line); padding-top: 6px; margin-top: 7px; }
+  .rc-l.rc-last .rc-k { color: var(--text); font-weight: 600; }
+  .rep-card .rbar { min-width: 40px; height: 5px; }
   .tbl.cardify tr.tfoot td::before { display: none; }
   .tbl.cardify .rbar { min-width: 40px; height: 5px; }
+.rep-cards { display: none; }
 /* 7.186: the holding card - four lines, the shape he asked for on 28 Dec ("Sab is type ke chaye") */
 .hcard { padding: 10px 12px; margin-bottom: 8px; border-radius: 14px; background: var(--card2); cursor: pointer; font-variant-numeric: tabular-nums; }
 html.dark .hcard { background: rgba(255,255,255,.04); }

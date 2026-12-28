@@ -33,7 +33,12 @@
 
   // one account's change: the figure, or the plain truth that nothing here has a price today
   function changeHtml(a) {
-    if (!a.dayKnown) return '<span class="pf-day muted" title="No holding in this account has a price for today">— no price today</span>';
+    if (!a.dayKnown) {
+      // a fixed deposit or a bond at face has no day change by nature; only a holding that should have a price and has
+      // none is "no price today", the same split the 7.187 card makes
+      if (a.allByNature) return '<span class="pf-day muted" title="Everything here is valued at its own amount - a deposit or a bond at face - so there is no market price and no day change to report">at cost, no market price</span>';
+      return '<span class="pf-day muted" title="No holding in this account has a price for today">— no price today</span>';
+    }
     return '<span class="pf-day ' + klass(a.day) + '" data-amt>' + arrow(a.day) + signed(a.day) + ' (' + pct(a.dayPct) + ')</span>';
   }
   function gainHtml(t) {

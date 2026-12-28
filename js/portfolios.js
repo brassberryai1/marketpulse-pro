@@ -26,19 +26,23 @@
   function gainKnown(r) { return priced(r) && costKnown(r) && isFinite(r.pnl); }
 
   function zero() {
-    return { n: 0, value: 0, invested: 0, pnl: 0, pnlBase: 0, pnlRows: 0, day: 0, dayBase: 0, dayRows: 0, unpriced: 0, dayMissing: 0 };
+    return { n: 0, value: 0, invested: 0, pnl: 0, pnlBase: 0, pnlRows: 0, day: 0, dayBase: 0, dayRows: 0, unpriced: 0, dayMissing: 0, byNat: 0 };
   }
   function add(t, r) {
     t.n++;
     t.value += num(r.value);
     t.invested += num(r.invested);
     if (psrc(r) === 'cost') t.unpriced++;
+    if (byNature(r)) t.byNat++;
     if (dayKnown(r)) { t.day += num(r.dayChange); t.dayBase += num(r.value) - num(r.dayChange); t.dayRows++; }
     else if (!byNature(r)) t.dayMissing++;
     if (gainKnown(r)) { t.pnl += num(r.pnl); t.pnlBase += num(r.invested); t.pnlRows++; }
   }
   function finish(t) {
     t.dayKnown = t.dayRows > 0;
+    // an account made only of holdings valued by nature (a fixed deposit, a bond at face) has no day change because
+    // nothing about it moves with the market - that is not a missing price and must not be worded as one
+    t.allByNature = t.n > 0 && t.byNat === t.n;
     t.dayPct = (t.dayKnown && t.dayBase) ? t.day / Math.abs(t.dayBase) * 100 : NaN;
     t.gainKnown = t.pnlRows > 0;
     t.pnlPct = (t.gainKnown && t.pnlBase) ? t.pnl / Math.abs(t.pnlBase) * 100 : NaN;

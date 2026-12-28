@@ -84,6 +84,14 @@ check('an account with no price today reports no change, not a flat 0.00%', func
   assert.ok(/no price today/.test(view), 'and the row says so in words');
 });
 
+check('an account of deposits only is not worded as a missing price', function () {
+  const rows = [row({ memberId: 'a', value: 5000, invested: 5000, m: { hasPrice: false, priceSource: 'face' } })];
+  const a = P.build(rows, id => ({ name: id })).accounts[0];
+  assert.strictEqual(a.dayKnown, false, 'a deposit has no day change');
+  assert.strictEqual(a.allByNature, true, 'and nothing here is missing a price');
+  assert.ok(/at cost, no market price/.test(view), 'so the row says that, not "no price today"');
+});
+
 check('a holding with no saved cost claims no gain', function () {
   const rows = [row({ memberId: 'a', value: 100, invested: 0, pnl: 100, dayChange: 1 })];
   const a = P.build(rows, id => ({ name: id })).accounts[0];

@@ -1,8 +1,0 @@
-name: Retired one-shot
-on:
-  workflow_dispatch:
-jobs:
-  nothing:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "retired - this file is kept only until it is removed"

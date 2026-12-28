@@ -25,8 +25,10 @@
 
   function card(r) {
     if (!r) return '';
-    var isMf = r.type === 'mf';
-    var isStock = r.type === 'stock';
+    var ac = (C && C.assetClass) ? C.assetClass(r.h) : r.type;
+    var isMf = ac === 'mf';
+    var isStock = ac === 'stock';
+    var isMetal = ac === 'sgb';
     var m = r.m || {};
     var h = r.h || {};
     var price = m.hasPrice ? +m.price : NaN;
@@ -48,7 +50,7 @@
     var ltpTxt = m.hasPrice ? (isMf ? C.fmtNum(price, 4) : inr2(price)) : '—';
     var ltpPct = dayKnown ? ' <i class="' + klass(r.dayChangePct) + '">(' + pct(r.dayChangePct) + ')</i>' : '';
     // line 3: shares or units, today's gain
-    var qtyLbl = isStock ? 'Shares' : (isMf ? 'Units' : (units ? 'Units' : ''));
+    var qtyLbl = isStock ? 'Shares' : (isMetal ? 'Grams' : (units ? 'Units' : ''));
     var dayTxt = dayKnown
       ? '<b class="' + klass(r.dayChange) + '">' + arrow(r.dayChange) + signed(r.dayChange) + ' (' + pct(r.dayChangePct) + ')</b>'
       : '<b class="muted">—</b>';
@@ -66,7 +68,10 @@
   if (typeof base === 'function') {
     window.rowHtml = function (r, mode) {
       try {
-        if (phone() && mode !== 'day' && r && (r.type === 'stock' || r.type === 'mf' || r.type === 'sgb' || r.type === 'bond' || r.type === 'fd')) {
+        // every class he holds gets the card: equity, mutual funds, SGB and bonds. A fixed deposit keeps its own row,
+        // which carries its rate and maturity - a card that hid those would be a worse screen, not a better one.
+        var ac = r ? ((C && C.assetClass) ? C.assetClass(r.h) : r.type) : '';
+        if (phone() && mode !== 'day' && r && (ac === 'stock' || ac === 'mf' || ac === 'sgb' || ac === 'bond')) {
           var h = card(r);
           if (typeof isinFlag === 'function') h = isinFlag(h, r.h);
           return h;

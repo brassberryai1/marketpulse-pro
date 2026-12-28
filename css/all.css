@@ -3435,6 +3435,18 @@ html, body { overscroll-behavior-x: none; }
   .rc-l1, .rc-l { min-width: 0; flex-wrap: wrap; }
   .rc-t, .rc-main, .rc-k { min-width: 0; overflow-wrap: anywhere; }
 }
+/* 7.192: the phone report card fits the screen. A long nowrap status line above the table widened the report section
+   past the viewport (main measured 820px inside a 390px screen), so a card laid itself out 758px wide and its
+   right-hand pair was cut off. The container is capped at the viewport, the status lines wrap, and the label/value
+   pairs wrap instead of clipping. Nothing is removed and the table stays in the DOM for the CSV/Excel buttons. */
+@media (max-width: 699px) {
+  .main { min-width: 0; width: 100%; max-width: 100vw; }
+  .rp-body, .rp-2, .rp-2 > .card { min-width: 0; max-width: 100%; }
+  .rp-status, .pstat { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .rep-cards, .rep-card { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .rc-l1, .rc-l { flex-wrap: wrap; }
+  .rc-t, .rc-main, .rc-k { min-width: 0; overflow-wrap: anywhere; }
+}
 
 /* == css/themes2.css == */
 /* MarketPulse Pro 2.13.0 - eight new theme kits + styles for the live market bar, Live market screen and search engines.

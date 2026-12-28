@@ -36,17 +36,26 @@
     var avg = isStock ? +h.avgPrice : (units > 0 && +r.invested > 0 ? +r.invested / units : +h.avgPrice || 0);
     var dayKnown = m.hasPrice && m.dayKnown !== false && isFinite(r.dayChange);
     var val = (isStock && h.position === 'short') ? m.marketValue : r.value;
-    // a holding with nothing invested has no cost to measure a gain against: it says so instead of showing ₹0 (0.00%)
-    var pnlKnown = isFinite(r.pnl) && +r.invested > 0;
+    // Two truths the four lines must not contradict each other about (28 Dec):
+    //  - the app's own summary counts a holding's invested amount, so ATP is printed only when that amount exists. A
+    //    holding that carries a per-unit cost but no invested amount (digital gold and PPF in his book both do) says
+    //    "no cost saved" instead of printing an ATP beside Invested ₹0.
+    //  - a holding priced at cost (SGB with no live price: priceSource 'cost', value equal to invested) has no market
+    //    move to report, so it reads "at cost, no market price" rather than a ₹0 (0.00%) that claims it has not moved.
+    var priced = !!m.hasPrice && m.priceSource !== 'cost';
+    var costKnown = isFinite(+r.invested) && +r.invested > 0;
+    var pnlKnown = priced && costKnown && isFinite(r.pnl);
     var sym = isStock ? (C.stockLabel ? C.stockLabel(h) : h.symbol) : (r.name || '');
     var dot = (typeof memberDot === 'function') ? memberDot(r.memberId) : '';
 
     // line 1: the symbol, its dots, and the overall gain or loss
     var ov = pnlKnown
       ? '<span class="hc-ov ' + klass(r.pnl) + '">' + arrow(r.pnl) + signed(r.pnl) + ' (' + pct(r.pnlPct) + ')</span>'
-      : '<span class="hc-ov muted" title="This holding has no saved cost, so there is no gain to show against one">no cost saved</span>';
+      : (!priced
+        ? '<span class="hc-ov muted" title="This holding has no market price, so its value is its cost and there is no gain or loss to report">at cost, no market price</span>'
+        : '<span class="hc-ov muted" title="This holding has no saved invested amount, so there is no gain to show against one">no cost saved</span>');
     // line 2: average cost, last price with today's percentage
-    var atp = avg > 0 ? inr2(avg) : '—';
+    var atp = (costKnown && avg > 0) ? inr2(avg) : '—';
     var ltpTxt = m.hasPrice ? (isMf ? C.fmtNum(price, 4) : inr2(price)) : '—';
     var ltpPct = dayKnown ? ' <i class="' + klass(r.dayChangePct) + '">(' + pct(r.dayChangePct) + ')</i>' : '';
     // line 3: shares or units, today's gain

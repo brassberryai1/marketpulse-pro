@@ -39,12 +39,18 @@ check('the four lines are the ones he asked for', function () {
 });
 check('a missing figure is a dash, never a guess', function () {
   assert.ok(/var ltpTxt = m\.hasPrice \?/.test(src) && /: '—';/.test(src), 'no price means a dash');
-  assert.ok(/var atp = avg > 0 \? inr2\(avg\) : '—';/.test(src), 'no cost means a dash');
+  assert.ok(/var atp = \(costKnown && avg > 0\) \? inr2\(avg\) : '—';/.test(src), 'no cost means a dash');
   assert.ok(/var dayTxt = dayKnown/.test(src) && /'<b class="muted">—<\/b>'/.test(src), 'an unknown day is a dash');
 });
+check('a holding priced at cost is not reported as a 0% move', function () {
+  assert.ok(/var priced = !!m\.hasPrice && m\.priceSource !== 'cost';/.test(src), 'cost-priced holdings are not priced');
+  assert.ok(/at cost, no market price/.test(src), 'and the card says so instead of ₹0 (0.00%)');
+});
 check('nothing invested means no gain is claimed', function () {
-  assert.ok(/var pnlKnown = isFinite\(r\.pnl\) && \+r\.invested > 0;/.test(src), 'no cost basis, no gain');
+  assert.ok(/var costKnown = isFinite\(\+r\.invested\) && \+r\.invested > 0;/.test(src), 'the invested amount is the cost test');
+  assert.ok(/var pnlKnown = priced && costKnown && isFinite\(r\.pnl\);/.test(src), 'no cost basis, no gain');
   assert.ok(/no cost saved/.test(src), 'and it says so');
+  assert.ok(/var atp = \(costKnown && avg > 0\) \? inr2\(avg\) : '—';/.test(src), 'ATP is not printed beside Invested ₹0');
 });
 check('the arrow carries the direction, so no double sign', function () {
   assert.ok(/function signed\(n\) \{ return \(isFinite\(n\) && n < 0 \? '−' : ''\) \+ inr\(Math\.abs\(n\)\); \}/.test(src), 'no leading plus');

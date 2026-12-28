@@ -51,9 +51,9 @@
     // line 1: the symbol, its dots, and the overall gain or loss
     var ov = pnlKnown
       ? '<span class="hc-ov ' + klass(r.pnl) + '">' + arrow(r.pnl) + signed(r.pnl) + ' (' + pct(r.pnlPct) + ')</span>'
-      : (!priced
-        ? '<span class="hc-ov muted" title="This holding has no market price, so its value is its cost and there is no gain or loss to report">at cost, no market price</span>'
-        : '<span class="hc-ov muted" title="This holding has no saved invested amount, so there is no gain to show against one">no cost saved</span>');
+      : (!costKnown
+        ? '<span class="hc-ov muted" title="This holding has no saved invested amount, so there is no gain to show against one">no cost saved</span>'
+        : '<span class="hc-ov muted" title="This holding has no market price, so its value is its cost and there is no gain or loss to report">at cost, no market price</span>');
     // line 2: average cost, last price with today's percentage
     var atp = (costKnown && avg > 0) ? inr2(avg) : '—';
     var ltpTxt = m.hasPrice ? (isMf ? C.fmtNum(price, 4) : inr2(price)) : '—';

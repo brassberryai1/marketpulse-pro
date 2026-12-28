@@ -1,4 +1,4 @@
-/* node tests/mv7188.test.js - 7.188: the accounts list.
+/* node tests/mv7191.test.js - 7.191: the accounts list.
  * He sent a portfolios screen from another app on 28 Dec with "Asa bhi chaye": a total card with the day's change and
  * the all-time gain, then a row per member-and-broker account with its value and change, each opening to its holdings
  * in the same four-line card 7.187 put on the phone.
@@ -26,7 +26,7 @@ function check(name, fn) {
 }
 
 const pure = rd('js/portfolios.js');
-const view = rd('js/app/portfolios-7-188.js');
+const view = rd('js/app/portfolios-7-191.js');
 const hold = rd('js/app/holdings.js');
 const html = rd('index.html');
 const P = require('../js/portfolios.js');
@@ -113,7 +113,7 @@ check('the holdings inside an account are the 7.187 card, not a second shape', f
 
 check('it is loaded after holdings.js and the pure module is loaded first', function () {
   const i = html.indexOf('js/app/holdings.js');
-  const j = html.indexOf('js/app/portfolios-7-188.js');
+  const j = html.indexOf('js/app/portfolios-7-191.js');
   const k = html.indexOf('js/portfolios.js');
   assert.ok(i > 0 && j > i, 'the view loads after holdings');
   assert.ok(k > 0 && k < i, 'the pure module loads before the screens');

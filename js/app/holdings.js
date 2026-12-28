@@ -553,7 +553,7 @@ function renderHoldings(el, opts) {
   let h = (opts.top || '') + '<div class="toolbar"><input class="search" id="hq" placeholder="Search ' + (lock === 'stock' ? 'stocks' : (lock === 'mf' ? 'mutual funds' : 'holdings')) + '" value="' + esc(holdFilter.q) + '">';
   h += `<button class="btn ghost sm" id="sortBtn">⇅ ${esc((SORTS.filter(s => { return s[0] === S.settings.sort; })[0] || SORTS[0])[1])}${(S.settings.sortDir === 'asc' ? ' ↑' : ' ↓')}</button>`;
   h += `<button class="btn ghost sm" id="auditBtn" type="button" title="Check every holding's symbol, ISIN and price against the source">🩺 Audit data</button></div>`;
-  // 7.188: the accounts view is a phone view; on a wide screen the same setting falls back to the list
+  // 7.191: the accounts view is a phone view; on a wide screen the same setting falls back to the list
   holdView = S.settings.holdView === 'combined' ? 'combined' : (S.settings.holdView === 'folders' ? 'folders' : (S.settings.holdView === 'portfolios' && !isWide() ? 'portfolios' : 'list'));
   const comb = holdView === 'combined';
   const foldersOn = holdView === 'folders';
@@ -578,7 +578,7 @@ function renderHoldings(el, opts) {
   const missIsin = (typeof isinMissing === 'function' ? isinMissing().length : 0);
   const isinCheck = missIsin + (typeof suspectHoldings === 'function' ? suspectHoldings().length : 0);
   if (isinCheck && !comb && !pfOn) h += `<div class="row wrap gap" style="margin:8px 0"><button type="button" class="btn sm ghost" data-fillisin="1">🆔 Fix ISINs${(missIsin ? ` (${missIsin} missing)` : '')}</button><span class="small muted">the Screener reads a company by ISIN · you tick each row</span></div>`;
-  // 7.188: the accounts view carries its own total card, so the strip, the donut and the split line stay out of it
+  // 7.191: the accounts view carries its own total card, so the strip, the donut and the split line stay out of it
   if (pfOn) { }
   else if (comb) h += renderCombined(t);
   else h += `<div class="sum-strip"><div><span class="muted">Value</span><b>${C.fmtShort(val)}</b>${((holdFilter.cls !== 'dead' && (split.nonTradingCount || deadTotal(deadRows) > 0)) ? '<small>trading only</small>' : '')}</div><div><span class="muted">Invested</span><b>${C.fmtShort(inv)}</b></div><div><span class="muted">P&amp;L</span><b class="${cls(pnl)}">${sgn(pnl, C.fmtShort)}</b></div><div><span class="muted">${dayWord()}</span><b class="${cls(day)}">${sgn(day, C.fmtShort)}</b></div></div>`;

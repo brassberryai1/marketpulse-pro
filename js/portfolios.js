@@ -1,4 +1,4 @@
-/* MarketPulse Pro 7.188: the accounts list - one row per member-and-broker account with its value and its change,
+/* MarketPulse Pro 7.191: the accounts list - one row per member-and-broker account with its value and its change,
  * under one total card. Pure logic, no DOM: Node (module.exports) compatible; js/app/portfolios-7-188.js draws it.
  *
  * He sent a portfolios screen from another app on 28 Dec with "Asa bhi chaye": a total with today's change and the

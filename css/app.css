@@ -592,7 +592,7 @@ html.dark .hcard { background: rgba(255,255,255,.04); }
 .hc-l4 { border-top: 1px solid var(--line); padding-top: 6px; margin-top: 7px; }
 .hc-l4 span { color: var(--text); font-weight: 600; }
 .hc-sym { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%; }
-/* 7.188: the accounts list - one total card, then a row per member-and-broker account, each opening to its holdings */
+/* 7.191: the accounts list - one total card, then a row per member-and-broker account, each opening to its holdings */
 .hv-seg.hv-seg4 button { font-size: 12px; padding: 9px 2px; }
 .pf-card { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; background: var(--card); }
 .pf-head { display: flex; align-items: center; gap: 8px; }

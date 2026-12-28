@@ -1,4 +1,4 @@
-/* MarketPulse Pro · 7.188: the accounts list - a total card, then one row per account, each opening to its holdings.
+/* MarketPulse Pro · 7.191: the accounts list - a total card, then one row per account, each opening to its holdings.
  *
  * He sent a portfolios screen from another app on 28 Dec with "Asa bhi chaye": the total with today's change and the
  * all-time gain at the top, then a row per member-and-broker account with its value and its change, each row opening

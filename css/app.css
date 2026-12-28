@@ -3459,3 +3459,9 @@ html, body { overscroll-behavior-x: none; }
   #main h3 { flex-wrap: wrap; }
   #main h3 > .muted.small { flex: 1 0 100%; margin-top: 3px; }
 }
+/* 7.196: the note took its own line in 7.195 but left the card's collapse chevron below it. The chevron stays on the
+   title line at the right; only the note moves down. */
+@media (max-width: 699px) {
+  #main h3 > .muted.small { order: 2; flex: 1 0 100%; margin-top: 3px; }
+  #main h3 > .cz-chev { order: 1; margin-left: auto; }
+}

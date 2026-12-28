@@ -12,32 +12,56 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Write the 7.184 block
+      - name: Write the 7.184 block (base64, byte exact)
         run: |
-          cat > /tmp/block184.css <<'CSSEOF'
-  /* 7.184: a row that carries a range bar is three lines on a phone, not one labelled block per column. He scrolls
-     hundreds of holdings: the name (with its dots), the price with today's change as a percentage beside it, then one
-     thin line for the day's low, high and where the price sits inside it. Nothing is dropped and no figure moves; the
-     columns are the same cells, laid out instead of stacked. Other report tables are untouched. */
-  .tbl.cardify tr:has(td[data-label="In range"]), .tbl.cardify tr:has(td[data-label="52W range"]) { display: grid; grid-template-columns: auto auto 1fr; gap: 1px 10px; padding: 8px 12px; margin-bottom: 6px; }
-  .tbl.cardify tr:has(td[data-label="In range"]) td, .tbl.cardify tr:has(td[data-label="52W range"]) td { padding: 0; border: 0; }
-  .tbl.cardify tr:has(td[data-label="In range"]) td:first-child, .tbl.cardify tr:has(td[data-label="52W range"]) td:first-child { grid-column: 1 / -1; grid-row: 1; border-bottom: 0; margin: 0 0 1px; padding: 0; font-size: 14px; }
-  .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Price"], .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="Price"] { grid-column: 1; grid-row: 2; flex-direction: row; align-items: baseline; gap: 6px; font-size: 13.5px; }
-  .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Price"] small, .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="Price"] small { display: inline; font-size: 10.5px; }
-  .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Today"], .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="Today"] { grid-column: 2; grid-row: 2; flex-direction: row; align-items: baseline; font-size: 13px; font-weight: 700; }
-  .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Day low"], .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Day high"],
-  .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="52W low"], .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="52W high"] { grid-row: 3; flex-direction: row; align-items: center; gap: 4px; font-size: 10.5px; color: var(--muted); font-weight: 600; }
-  .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Day low"], .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="52W low"] { grid-column: 1; }
-  .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Day high"], .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="52W high"] { grid-column: 2; }
-  .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="In range"], .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="52W range"] { grid-column: 3; grid-row: 3; align-items: center; }
-  .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Price"]::before, .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Today"]::before, .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="In range"]::before,
-  .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="Price"]::before, .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="Today"]::before, .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="52W range"]::before { display: none; }
-  .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Day low"]::before { content: "L"; display: inline; margin: 0; font-size: 9.5px; }
-  .tbl.cardify tr:has(td[data-label="In range"]) td[data-label="Day high"]::before { content: "H"; display: inline; margin: 0; font-size: 9.5px; }
-  .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="52W low"]::before { content: "L"; display: inline; margin: 0; font-size: 9.5px; }
-  .tbl.cardify tr:has(td[data-label="52W range"]) td[data-label="52W high"]::before { content: "H"; display: inline; margin: 0; font-size: 9.5px; }
-  .tbl.cardify tr:has(td[data-label="In range"]) .rbar, .tbl.cardify tr:has(td[data-label="52W range"]) .rbar { min-width: 44px; height: 5px; }
-CSSEOF
+          cat > /tmp/block184.b64 <<'B64EOF'
+          ICAvKiA3LjE4NDogYSByb3cgdGhhdCBjYXJyaWVzIGEgcmFuZ2UgYmFyIGlzIHRocmVlIGxpbmVzIG9uIGEgcGhvbmUsIG5vdCBvbmUgbGFiZWxsZWQgYmxv
+          Y2sgcGVyIGNvbHVtbi4gSGUgc2Nyb2xscwogICAgIGh1bmRyZWRzIG9mIGhvbGRpbmdzOiB0aGUgbmFtZSAod2l0aCBpdHMgZG90cyksIHRoZSBwcmljZSB3
+          aXRoIHRvZGF5J3MgY2hhbmdlIGFzIGEgcGVyY2VudGFnZSBiZXNpZGUgaXQsIHRoZW4gb25lCiAgICAgdGhpbiBsaW5lIGZvciB0aGUgZGF5J3MgbG93LCBo
+          aWdoIGFuZCB3aGVyZSB0aGUgcHJpY2Ugc2l0cyBpbnNpZGUgaXQuIE5vdGhpbmcgaXMgZHJvcHBlZCBhbmQgbm8gZmlndXJlIG1vdmVzOyB0aGUKICAgICBj
+          b2x1bW5zIGFyZSB0aGUgc2FtZSBjZWxscywgbGFpZCBvdXQgaW5zdGVhZCBvZiBzdGFja2VkLiBPdGhlciByZXBvcnQgdGFibGVzIGFyZSB1bnRvdWNoZWQu
+          ICovCiAgLnRibC5jYXJkaWZ5IHRyOmhhcyh0ZFtkYXRhLWxhYmVsPSJJbiByYW5nZSJdKSwgLnRibC5jYXJkaWZ5IHRyOmhhcyh0ZFtkYXRhLWxhYmVsPSI1
+          MlcgcmFuZ2UiXSkgeyBkaXNwbGF5OiBncmlkOyBncmlkLXRlbXBsYXRlLWNvbHVtbnM6IGF1dG8gYXV0byAxZnI7IGdhcDogMXB4IDEwcHg7IHBhZGRpbmc6
+          IDhweCAxMnB4OyBtYXJnaW4tYm90dG9tOiA2cHg7IH0KICAudGJsLmNhcmRpZnkgdHI6aGFzKHRkW2RhdGEtbGFiZWw9IkluIHJhbmdlIl0pIHRkLCAudGJs
+          LmNhcmRpZnkgdHI6aGFzKHRkW2RhdGEtbGFiZWw9IjUyVyByYW5nZSJdKSB0ZCB7IHBhZGRpbmc6IDA7IGJvcmRlcjogMDsgfQogIC50YmwuY2FyZGlmeSB0
+          cjpoYXModGRbZGF0YS1sYWJlbD0iSW4gcmFuZ2UiXSkgdGQ6Zmlyc3QtY2hpbGQsIC50YmwuY2FyZGlmeSB0cjpoYXModGRbZGF0YS1sYWJlbD0iNTJXIHJh
+          bmdlIl0pIHRkOmZpcnN0LWNoaWxkIHsgZ3JpZC1jb2x1bW46IDEgLyAtMTsgZ3JpZC1yb3c6IDE7IGJvcmRlci1ib3R0b206IDA7IG1hcmdpbjogMCAwIDFw
+          eDsgcGFkZGluZzogMDsgZm9udC1zaXplOiAxNHB4OyB9CiAgLnRibC5jYXJkaWZ5IHRyOmhhcyh0ZFtkYXRhLWxhYmVsPSJJbiByYW5nZSJdKSB0ZFtkYXRh
+          LWxhYmVsPSJQcmljZSJdLCAudGJsLmNhcmRpZnkgdHI6aGFzKHRkW2RhdGEtbGFiZWw9IjUyVyByYW5nZSJdKSB0ZFtkYXRhLWxhYmVsPSJQcmljZSJdIHsg
+          Z3JpZC1jb2x1bW46IDE7IGdyaWQtcm93OiAyOyBmbGV4LWRpcmVjdGlvbjogcm93OyBhbGlnbi1pdGVtczogYmFzZWxpbmU7IGdhcDogNnB4OyBmb250LXNp
+          emU6IDEzLjVweDsgfQogIC50YmwuY2FyZGlmeSB0cjpoYXModGRbZGF0YS1sYWJlbD0iSW4gcmFuZ2UiXSkgdGRbZGF0YS1sYWJlbD0iUHJpY2UiXSBzbWFs
+          bCwgLnRibC5jYXJkaWZ5IHRyOmhhcyh0ZFtkYXRhLWxhYmVsPSI1MlcgcmFuZ2UiXSkgdGRbZGF0YS1sYWJlbD0iUHJpY2UiXSBzbWFsbCB7IGRpc3BsYXk6
+          IGlubGluZTsgZm9udC1zaXplOiAxMC41cHg7IH0KICAudGJsLmNhcmRpZnkgdHI6aGFzKHRkW2RhdGEtbGFiZWw9IkluIHJhbmdlIl0pIHRkW2RhdGEtbGFi
+          ZWw9IlRvZGF5Il0sIC50YmwuY2FyZGlmeSB0cjpoYXModGRbZGF0YS1sYWJlbD0iNTJXIHJhbmdlIl0pIHRkW2RhdGEtbGFiZWw9IlRvZGF5Il0geyBncmlk
+          LWNvbHVtbjogMjsgZ3JpZC1yb3c6IDI7IGZsZXgtZGlyZWN0aW9uOiByb3c7IGFsaWduLWl0ZW1zOiBiYXNlbGluZTsgZm9udC1zaXplOiAxM3B4OyBmb250
+          LXdlaWdodDogNzAwOyB9CiAgLnRibC5jYXJkaWZ5IHRyOmhhcyh0ZFtkYXRhLWxhYmVsPSJJbiByYW5nZSJdKSB0ZFtkYXRhLWxhYmVsPSJEYXkgbG93Il0s
+          IC50YmwuY2FyZGlmeSB0cjpoYXModGRbZGF0YS1sYWJlbD0iSW4gcmFuZ2UiXSkgdGRbZGF0YS1sYWJlbD0iRGF5IGhpZ2giXSwKICAudGJsLmNhcmRpZnkg
+          dHI6aGFzKHRkW2RhdGEtbGFiZWw9IjUyVyByYW5nZSJdKSB0ZFtkYXRhLWxhYmVsPSI1MlcgbG93Il0sIC50YmwuY2FyZGlmeSB0cjpoYXModGRbZGF0YS1s
+          YWJlbD0iNTJXIHJhbmdlIl0pIHRkW2RhdGEtbGFiZWw9IjUyVyBoaWdoIl0geyBncmlkLXJvdzogMzsgZmxleC1kaXJlY3Rpb246IHJvdzsgYWxpZ24taXRl
+          bXM6IGNlbnRlcjsgZ2FwOiA0cHg7IGZvbnQtc2l6ZTogMTAuNXB4OyBjb2xvcjogdmFyKC0tbXV0ZWQpOyBmb250LXdlaWdodDogNjAwOyB9CiAgLnRibC5j
+          YXJkaWZ5IHRyOmhhcyh0ZFtkYXRhLWxhYmVsPSJJbiByYW5nZSJdKSB0ZFtkYXRhLWxhYmVsPSJEYXkgbG93Il0sIC50YmwuY2FyZGlmeSB0cjpoYXModGRb
+          ZGF0YS1sYWJlbD0iNTJXIHJhbmdlIl0pIHRkW2RhdGEtbGFiZWw9IjUyVyBsb3ciXSB7IGdyaWQtY29sdW1uOiAxOyB9CiAgLnRibC5jYXJkaWZ5IHRyOmhh
+          cyh0ZFtkYXRhLWxhYmVsPSJJbiByYW5nZSJdKSB0ZFtkYXRhLWxhYmVsPSJEYXkgaGlnaCJdLCAudGJsLmNhcmRpZnkgdHI6aGFzKHRkW2RhdGEtbGFiZWw9
+          IjUyVyByYW5nZSJdKSB0ZFtkYXRhLWxhYmVsPSI1MlcgaGlnaCJdIHsgZ3JpZC1jb2x1bW46IDI7IH0KICAudGJsLmNhcmRpZnkgdHI6aGFzKHRkW2RhdGEt
+          bGFiZWw9IkluIHJhbmdlIl0pIHRkW2RhdGEtbGFiZWw9IkluIHJhbmdlIl0sIC50YmwuY2FyZGlmeSB0cjpoYXModGRbZGF0YS1sYWJlbD0iNTJXIHJhbmdl
+          Il0pIHRkW2RhdGEtbGFiZWw9IjUyVyByYW5nZSJdIHsgZ3JpZC1jb2x1bW46IDM7IGdyaWQtcm93OiAzOyBhbGlnbi1pdGVtczogY2VudGVyOyB9CiAgLnRi
+          bC5jYXJkaWZ5IHRyOmhhcyh0ZFtkYXRhLWxhYmVsPSJJbiByYW5nZSJdKSB0ZFtkYXRhLWxhYmVsPSJQcmljZSJdOjpiZWZvcmUsIC50YmwuY2FyZGlmeSB0
+          cjpoYXModGRbZGF0YS1sYWJlbD0iSW4gcmFuZ2UiXSkgdGRbZGF0YS1sYWJlbD0iVG9kYXkiXTo6YmVmb3JlLCAudGJsLmNhcmRpZnkgdHI6aGFzKHRkW2Rh
+          dGEtbGFiZWw9IkluIHJhbmdlIl0pIHRkW2RhdGEtbGFiZWw9IkluIHJhbmdlIl06OmJlZm9yZSwKICAudGJsLmNhcmRpZnkgdHI6aGFzKHRkW2RhdGEtbGFi
+          ZWw9IjUyVyByYW5nZSJdKSB0ZFtkYXRhLWxhYmVsPSJQcmljZSJdOjpiZWZvcmUsIC50YmwuY2FyZGlmeSB0cjpoYXModGRbZGF0YS1sYWJlbD0iNTJXIHJh
+          bmdlIl0pIHRkW2RhdGEtbGFiZWw9IlRvZGF5Il06OmJlZm9yZSwgLnRibC5jYXJkaWZ5IHRyOmhhcyh0ZFtkYXRhLWxhYmVsPSI1MlcgcmFuZ2UiXSkgdGRb
+          ZGF0YS1sYWJlbD0iNTJXIHJhbmdlIl06OmJlZm9yZSB7IGRpc3BsYXk6IG5vbmU7IH0KICAudGJsLmNhcmRpZnkgdHI6aGFzKHRkW2RhdGEtbGFiZWw9Iklu
+          IHJhbmdlIl0pIHRkW2RhdGEtbGFiZWw9IkRheSBsb3ciXTo6YmVmb3JlIHsgY29udGVudDogIkwiOyBkaXNwbGF5OiBpbmxpbmU7IG1hcmdpbjogMDsgZm9u
+          dC1zaXplOiA5LjVweDsgfQogIC50YmwuY2FyZGlmeSB0cjpoYXModGRbZGF0YS1sYWJlbD0iSW4gcmFuZ2UiXSkgdGRbZGF0YS1sYWJlbD0iRGF5IGhpZ2gi
+          XTo6YmVmb3JlIHsgY29udGVudDogIkgiOyBkaXNwbGF5OiBpbmxpbmU7IG1hcmdpbjogMDsgZm9udC1zaXplOiA5LjVweDsgfQogIC50YmwuY2FyZGlmeSB0
+          cjpoYXModGRbZGF0YS1sYWJlbD0iNTJXIHJhbmdlIl0pIHRkW2RhdGEtbGFiZWw9IjUyVyBsb3ciXTo6YmVmb3JlIHsgY29udGVudDogIkwiOyBkaXNwbGF5
+          OiBpbmxpbmU7IG1hcmdpbjogMDsgZm9udC1zaXplOiA5LjVweDsgfQogIC50YmwuY2FyZGlmeSB0cjpoYXModGRbZGF0YS1sYWJlbD0iNTJXIHJhbmdlIl0p
+          IHRkW2RhdGEtbGFiZWw9IjUyVyBoaWdoIl06OmJlZm9yZSB7IGNvbnRlbnQ6ICJIIjsgZGlzcGxheTogaW5saW5lOyBtYXJnaW46IDA7IGZvbnQtc2l6ZTog
+          OS41cHg7IH0KICAudGJsLmNhcmRpZnkgdHI6aGFzKHRkW2RhdGEtbGFiZWw9IkluIHJhbmdlIl0pIC5yYmFyLCAudGJsLmNhcmRpZnkgdHI6aGFzKHRkW2Rh
+          dGEtbGFiZWw9IjUyVyByYW5nZSJdKSAucmJhciB7IG1pbi13aWR0aDogNDRweDsgaGVpZ2h0OiA1cHg7IH0K
+B64EOF
+          base64 -d /tmp/block184.b64 > /tmp/block184.css
+          wc -c /tmp/block184.css
       - name: Apply it to css/app.css, rebuild css/all.css, commit
         run: |
           python3 - <<'PYEOF'

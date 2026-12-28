@@ -3395,6 +3395,9 @@ html, body { overscroll-behavior-x: none; }
   .sheet-body { padding-bottom: calc(28px + max(env(safe-area-inset-bottom, 0px), 20px)); }
   .modal { max-height: 82dvh; }
 }
+/* 7.190: the cards are the phone layout; the table is what desktop and the CSV/Excel buttons read. This sits last so it
+   wins over the base .rep-cards rule above, which keeps them off the desktop screens. */
+@media (max-width: 699px) { .rep-cards { display: block; } }
 
 /* == css/themes2.css == */
 /* MarketPulse Pro 2.13.0 - eight new theme kits + styles for the live market bar, Live market screen and search engines.

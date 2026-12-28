@@ -3421,3 +3421,9 @@ html, body { overscroll-behavior-x: none; }
    wins over the base .rep-cards rule above, which keeps them off the desktop screens. */
 @media (max-width: 699px) { .rep-cards { display: block; } }
 @media (max-width: 699px) { .rep-cards { display: block; } .tbl-wrap.rep-table { display: none; } }
+/* 7.190b: the phone report layout, forced. 7.190's rules were being beaten by an earlier .rep-cards display:none
+   somewhere in the built sheet, which left a phone with the table hidden AND the cards hidden. */
+@media (max-width: 699px) {
+  .rep-cards { display: block !important; }
+  .tbl-wrap.rep-table { display: none !important; }
+}

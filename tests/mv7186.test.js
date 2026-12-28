@@ -28,6 +28,10 @@ function check(name, fn) {
 const src = rd('js/app/holdcard-7-186.js');
 const html = rd('index.html');
 
+check('every class he holds is a card, not only the four he named first', function () {
+  assert.ok(/if \(phone\(\) && mode !== 'day' && r && r\.id\) \{/.test(src), 'no class filter left');
+  assert.ok(!/if \(phone\(\)[\s\S]{0,200}ac === 'stock'/.test(src), 'and no allow-list in the condition');
+});
 check('it is a phone-width layout and leaves the desktop row alone', function () {
   assert.ok(/max-width: 699px/.test(src), 'the same phone breakpoint as the rest of the app');
   assert.ok(/return base\.apply\(this, arguments\);/.test(src), 'the old row is used everywhere else');

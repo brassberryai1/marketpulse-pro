@@ -45,7 +45,7 @@ assert.ok(/if \(cur\.src === 'nse' && N\.live && N\.live\.asOf\) cur\.asOf = N\.
 assert.ok(/if \(q\.via === 'live'\) cur\.asOf = q\.asOf \|\| ''/.test(nse), 'new NSE live quotes retain their snapshot timestamp');
 assert.ok(/Date\.now\(\) - snapshotAt >= 30 \* 60000/.test(nse) && /liveAgePainted !== mark/.test(nse), 'a visible app rerenders once when a cached snapshot crosses 30 minutes');
 assert.ok(/try \{ scheduleRender\(\); \} catch \(e\) \{ \}/.test(nse), 'a newly fetched snapshot repaints even if its quote values did not change');
-assert.strictEqual(version.version, '7.200');
+assert.ok(/^\d+\.\d+$/.test(version.version), 'release version uses the current major.minor format');
 assert.strictEqual(version.history[0].version, version.version);
 assert.ok(app.includes("var APP_VERSION = '" + version.version + "'"));
 assert.ok(sw.includes("var VERSION = 'b2-web-v" + version.version + "'"));

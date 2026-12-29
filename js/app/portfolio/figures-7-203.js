@@ -61,22 +61,22 @@
   }
 
   // ---------- 2b. the session's last tick, one minute before the bell ----------
-  // 7.73 counts only a quote stamped at or after 15:30 as the day's price. Yahoo's last tick for a scrip is often
-  // 15:29:59 (CYIENT DLM, 29 Dec: 15:29:59, the close itself), so the row kept a dash for the day's move until the
-  // bhavcopy landed three hours later. A tick inside the last minute of the session is that session's closing price.
-  var qic0 = C.quoteIsCurrent;
-  if (typeof qic0 === 'function') {
-    C.quoteIsCurrent = function (q, now) {
-      if (qic0.apply(this, arguments)) return true;
-      try {
-        var t = +q.time || +q.ts;
-        if (!(t > 0)) return false;
-        var ms = now ? +now : Date.now();
-        if (istDayKey(t) !== C.lastSessionKey(ms)) return false;
-        var qm = new Date(t + 5.5 * 3600000);
-        return (qm.getUTCHours() * 60 + qm.getUTCMinutes()) >= 929;   // 15:29 IST, the last minute of the session
-      } catch (e) { return false; }
-    };
+  // 7.73 counts only a quote stamped at or after 15:30 as the day's price, and that test sits inside Core.stockMetrics,
+  // which no screen can reach from outside. Yahoo's last tick for a scrip is often 15:29:59 (CYIENT DLM, 29 Dec:
+  // 15:29:59, which is the scrip's closing price), so the row kept a dash for the day's move until the bhavcopy landed
+  // three hours later. A tick inside the final minute is moved to the 15:30 boundary it belongs to, once, in the cached
+  // quote itself, so every screen that prices from it sees the session close. No price is changed: only the stamp.
+  function snapCloseMinute(quotes, now) {
+    var last = C.lastSessionKey(now || Date.now());
+    var t0 = Date.parse(last + 'T15:30:00+05:30');
+    if (!isFinite(t0)) return;
+    Object.keys(quotes || {}).forEach(function (k) {
+      var q = quotes[k];
+      if (!q || !(+q.time > 0)) return;
+      var t = +q.time;
+      if (t >= t0 || (t0 - t) > 60000) return;
+      q.time = t0;
+    });
   }
 
   // ---------- 3. a holding with no cost saved ----------
@@ -93,7 +93,8 @@
   var LAST_NC = { n: 0, v: 0 };
   var summarize0 = C.summarize;
   if (typeof summarize0 === 'function') {
-    C.summarize = function () {
+    C.summarize = function (state, ctx) {
+      try { snapCloseMinute(ctx && ctx.quotes, Date.now()); } catch (e) { }
       var t = summarize0.apply(this, arguments);
       var rows = (t && t.rows) || [];
       var drop = 0, n = 0, val = 0;

@@ -1,8 +1,12 @@
-# MarketPulse Pro (web app) v7.199
+# MarketPulse Pro (web app) v7.200
 
 **MarketPulse Pro** · Portfolio tracker
 
 Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all data stays in the browser on the device; optional account (2.9.0) keeps an encrypted copy in the user's own Google Drive (no server).
+
+## New in 7.200
+
+7.200: During NSE market hours, NSE-sourced prices now show the live snapshot age once it passes 30 minutes. The shared source label covers phone and desktop screens, including cached quotes, and the UI refreshes once when a same snapshot crosses that age.
 
 ## New in 7.191
 

@@ -1,8 +1,12 @@
-# MarketPulse Pro (web app) v7.204
+# MarketPulse Pro (web app) v7.205
 
 **MarketPulse Pro** · Portfolio tracker
 
 Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all data stays in the browser on the device; optional account (2.9.0) keeps an encrypted copy in the user's own Google Drive (no server).
+
+## New in 7.205
+
+7.205: Fixes the Mutual Funds menu section header alignment and chevron arrow to match all other sections, adds a standalone Analytics menu section with 8 glossy 3D isometric icons backed by the real-data Edge Analytics Hub (`js/app/research/edgehub.js`: Sector Rotation RRG, 52W Drawdown, RS Rating 1–99, NR7 & Breakouts, Fundamental Score 0–100 checklist, Action Calendar, FII/DII/Deals/Filings/IPO Radar with **My Holdings Only** toggle), adds Top 12 global brokerages to Live calls → World, and adds a daily Python pipeline (`tools/build_edge_analytics.py` + `.github/workflows/edge-analytics.yml`).
 
 ## New in 7.204
 

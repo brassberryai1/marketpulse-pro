@@ -376,7 +376,50 @@ var NAV_ICONS_3D = {
     + '<rect x="12" y="18.5" width="11" height="2.3" rx="1.15" fill="#fff" opacity=".7"/>'
     + '<rect x="12" y="23.5" width="8" height="2.3" rx="1.15" fill="#fff" opacity=".55"/>'
     + '<circle cx="30" cy="26.5" r="8.2" fill="url(#mp3d-w)" stroke="url(#mp3d-a1)" stroke-width="3.6"/>'
-    + '<path d="M36 32.5l6.2 6.2" stroke="url(#mp3d-a2)" stroke-width="4.2" stroke-linecap="round"/>'
+    + '<path d="M36 32.5l6.2 6.2" stroke="url(#mp3d-a2)" stroke-width="4.2" stroke-linecap="round"/>',
+  an_home: '<ellipse cx="24" cy="42" rx="15" ry="3.4" fill="url(#mp3d-sh)"/>'
+    + '<rect x="8" y="25" width="7" height="13" rx="2" fill="url(#mp3d-b2)"/>'
+    + '<rect x="18" y="18" width="7" height="20" rx="2" fill="url(#mp3d-b1)"/>'
+    + '<rect x="28" y="11" width="7" height="27" rx="2" fill="url(#mp3d-a1)"/>'
+    + '<circle cx="29" cy="25" r="8.5" fill="url(#mp3d-w)" fill-opacity=".85" stroke="url(#mp3d-b1)" stroke-width="3"/>'
+    + '<path d="M35.5 31.5l6 6" stroke="url(#mp3d-b3)" stroke-width="4" stroke-linecap="round"/>',
+  an_rotation: '<ellipse cx="24" cy="42" rx="14" ry="3.2" fill="url(#mp3d-sh)"/>'
+    + '<path d="M24 9a15 15 0 0 1 13.8 9.2l-5 2.1A9.5 9.5 0 0 0 24 14.5z" fill="url(#mp3d-b1)"/>'
+    + '<path d="M39 24a15 15 0 0 1-9.2 13.8l-2.1-5A9.5 9.5 0 0 0 33.5 24z" fill="url(#mp3d-a1)"/>'
+    + '<path d="M24 39a15 15 0 0 1-13.8-9.2l5-2.1A9.5 9.5 0 0 0 24 33.5z" fill="url(#mp3d-b2)"/>'
+    + '<path d="M9 24a15 15 0 0 1 9.2-13.8l2.1 5A9.5 9.5 0 0 0 14.5 24z" fill="url(#mp3d-a2)"/>'
+    + '<circle cx="24" cy="24" r="5" fill="url(#mp3d-w)"/>',
+  an_drawdown: '<ellipse cx="24" cy="42" rx="15" ry="3.4" fill="url(#mp3d-sh)"/>'
+    + '<rect x="7" y="8" width="34" height="27" rx="5" fill="url(#mp3d-w)" stroke="url(#mp3d-b2)" stroke-width="1.6"/>'
+    + '<path d="M12 16l8 5 6-3 10 10" fill="none" stroke="url(#mp3d-a1)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<path d="M31 28h5.5v-5.5" fill="none" stroke="url(#mp3d-a2)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<line x1="11" y1="12.5" x2="37" y2="12.5" stroke="url(#mp3d-b1)" stroke-width="2" stroke-dasharray="3 2.5"/>',
+  an_rs: '<ellipse cx="24" cy="42" rx="15" ry="3.4" fill="url(#mp3d-sh)"/>'
+    + '<path d="M24 8l13 5.5v10.5c0 8.5-5.6 14.8-13 17.8-7.4-3-13-9.3-13-17.8V13.5z" fill="url(#mp3d-b1)"/>'
+    + '<path d="M24 14l2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.8-5.4 2.8 1-6-4.4-4.3 6.1-.9z" fill="url(#mp3d-a1)"/>',
+  an_patterns: '<ellipse cx="24" cy="42" rx="15" ry="3.4" fill="url(#mp3d-sh)"/>'
+    + '<rect x="8" y="10" width="32" height="24" rx="4" fill="url(#mp3d-w)" stroke="url(#mp3d-b1)" stroke-width="2.4"/>'
+    + '<path d="M13 27l5.5-7 5 4.5 6.5-8.5 5 5" fill="none" stroke="url(#mp3d-b1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<circle cx="30" cy="16" r="3" fill="url(#mp3d-a1)"/>'
+    + '<rect x="19" y="34" width="10" height="4" rx="2" fill="url(#mp3d-b2)"/>',
+  an_score: '<ellipse cx="24" cy="42" rx="15" ry="3.4" fill="url(#mp3d-sh)"/>'
+    + '<polygon points="24,6 39,14.5 39,31.5 24,40 9,31.5 9,14.5" fill="url(#mp3d-b1)"/>'
+    + '<polygon points="24,13 33,18 33,28 24,33 15,28 15,18" fill="none" stroke="url(#mp3d-a1)" stroke-width="2.6"/>'
+    + '<path d="M19 23.5l3.2 3.2 6.8-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+  an_calendar: '<ellipse cx="24" cy="42" rx="15" ry="3.4" fill="url(#mp3d-sh)"/>'
+    + '<rect x="8" y="11" width="32" height="28" rx="5" fill="url(#mp3d-w)" stroke="url(#mp3d-b2)" stroke-width="1.6"/>'
+    + '<path d="M8 16a5 5 0 0 1 5-5h22a5 5 0 0 1 5 5v5H8z" fill="url(#mp3d-b1)"/>'
+    + '<rect x="15" y="7" width="4" height="8" rx="2" fill="url(#mp3d-a1)"/>'
+    + '<rect x="29" y="7" width="4" height="8" rx="2" fill="url(#mp3d-a1)"/>'
+    + '<circle cx="17" cy="28" r="3" fill="url(#mp3d-b2)"/>'
+    + '<circle cx="24" cy="28" r="3" fill="url(#mp3d-a1)"/>'
+    + '<circle cx="31" cy="28" r="3" fill="url(#mp3d-b1)"/>',
+  an_radar: '<ellipse cx="24" cy="42" rx="15" ry="3.4" fill="url(#mp3d-sh)"/>'
+    + '<path d="M9 19l15-10 15 10v4H9z" fill="url(#mp3d-b1)"/>'
+    + '<rect x="12" y="23" width="5" height="12" rx="1.5" fill="url(#mp3d-b2)"/>'
+    + '<rect x="21.5" y="23" width="5" height="12" rx="1.5" fill="url(#mp3d-b2)"/>'
+    + '<rect x="31" y="23" width="5" height="12" rx="1.5" fill="url(#mp3d-b2)"/>'
+    + '<rect x="8" y="34" width="32" height="5" rx="2" fill="url(#mp3d-a1)"/>'
 };
 var MF_HUB_TILES = [
   { key: 'all', label: 'MF Home', icon: 'mf_home', desc: 'Overview & holdings' },
@@ -403,6 +446,25 @@ function mfMenuSectionHtml() {
   return '<section class="nrg-card nrg-se-sec open nrg-mf-sec">'
     + '<button type="button" class="nav-route nav-route-sheet nrg-se-head nrg-mf-head open" data-mfsec="1" aria-expanded="true" aria-controls="nrg-mfhub"><span class="nrg-txt"><b>Mutual Funds</b><small class="nrg-desc">AMCs · Classes · Broker · Ratings · Plans · Search</small></span><small class="nrg-cnt">' + MF_HUB_TILES.length + '</small><i class="cz-chev nav-grp-chev" data-open="1" aria-hidden="true"></i></button>'
     + '<div class="nrg-subs nrg-se-grid" id="nrg-mfhub">' + tiles + '</div>'
+    + '</section>';
+}
+var EDGE_MENU_TILES = [
+  { key: 'home', label: 'Analytics Home', icon: 'an_home', desc: 'ADR & breadth summary' },
+  { key: 'rotation', label: 'Sector Rotation', icon: 'an_rotation', desc: 'RRG 4 quadrants' },
+  { key: 'drawdown', label: '52W Drawdown', icon: 'an_drawdown', desc: 'High correction %' },
+  { key: 'rs', label: 'RS Rating', icon: 'an_rs', desc: '1–99 relative rank' },
+  { key: 'patterns', label: 'NR7 & Breakouts', icon: 'an_patterns', desc: '4,683 NSE scans' },
+  { key: 'score', label: 'Fund. Score', icon: 'an_score', desc: '0–100 checklist' },
+  { key: 'calendar', label: 'Action Calendar', icon: 'an_calendar', desc: 'Div · Split · FD' },
+  { key: 'radar', label: 'Deals & Filings', icon: 'an_radar', desc: 'FII · IPO · SME' }
+];
+function edgeMenuSectionHtml() {
+  const tiles = EDGE_MENU_TILES.map(t => {
+    return '<button type="button" class="nav-route nav-route-sheet nav-route-subitem' + (t.key === 'home' ? ' nrg-self' : '') + '" data-edgehub="' + esc(t.key) + '"><span class="nrg-icbox">' + navIcon3d(t.icon) + '</span><span class="nrg-glbl">' + esc(t.label) + '</span></button>';
+  }).join('');
+  return '<section class="nrg-card nrg-se-sec open nrg-edge-sec">'
+    + '<button type="button" class="nav-route nav-route-sheet nrg-se-head nrg-mf-head open" data-edgesec="1" aria-expanded="true" aria-controls="nrg-edgehub"><span class="nrg-txt"><b>Analytics</b><small class="nrg-desc">Rotation · Drawdown · RS · Scans · Score · Deals · IPO</small></span><small class="nrg-cnt">' + EDGE_MENU_TILES.length + '</small><i class="cz-chev nav-grp-chev" data-open="1" aria-hidden="true"></i></button>'
+    + '<div class="nrg-subs nrg-se-grid" id="nrg-edgehub">' + tiles + '</div>'
     + '</section>';
 }
 function navIcon3d(tabId) {
@@ -670,7 +732,8 @@ function navSheetHtml(filterQ) {
     const ql = q.toLowerCase();
     const hits = routes.filter(r => menuMatchesFind(r.tab, r.label, q));
     const mfHits = MF_HUB_TILES.filter(t => (t.label + ' ' + t.desc + ' mutual funds mf').toLowerCase().indexOf(ql) >= 0);
-    if (!hits.length && !mfHits.length) return `<div class="menu-find-empty hint">No screen found for "${esc(q)}"</div>`;
+    const edgeHits = EDGE_MENU_TILES.filter(t => (t.label + ' ' + t.desc + ' analytics sector rotation rrg drawdown rs score fii dii deals ipo sme calendar filings').toLowerCase().indexOf(ql) >= 0);
+    if (!hits.length && !mfHits.length && !edgeHits.length) return `<div class="menu-find-empty hint">No screen found for "${esc(q)}"</div>`;
     const routeHtml = hits.map(r => {
       const grp = menuGroupLabelOf(r.tab);
       const subLbl = MENU_GRID_LBL[r.tab] || MENU_SELF_TILE[r.tab] || r.label;
@@ -679,7 +742,10 @@ function navSheetHtml(filterQ) {
     const mfHtml = mfHits.map(t => {
       return `<button type="button" class="nav-route nav-route-sheet" data-mfhub="${esc(t.key)}"><span class="nrg-icbox">${navIcon3d(t.icon)}</span><span class="nrg-glbl">${esc(t.label)}<small class="nav-grp-hint">Mutual Funds</small></span></button>`;
     }).join('');
-    return `<nav aria-label="Matching screens" class="nav-route-list nav-route-sheet nav-route-search nav-grid-4">${routeHtml}${mfHtml}</nav>`;
+    const edgeHtml = edgeHits.map(t => {
+      return `<button type="button" class="nav-route nav-route-sheet" data-edgehub="${esc(t.key)}"><span class="nrg-icbox">${navIcon3d(t.icon)}</span><span class="nrg-glbl">${esc(t.label)}<small class="nav-grp-hint">Analytics</small></span></button>`;
+    }).join('');
+    return `<nav aria-label="Matching screens" class="nav-route-list nav-route-sheet nav-route-search nav-grid-4">${routeHtml}${mfHtml}${edgeHtml}</nav>`;
   }
   if (menuMode() !== 'simple') {
     return `<nav aria-label="Main navigation" class="nav-route-list nav-route-sheet nav-grid-4">${routes.map(r => {
@@ -706,6 +772,7 @@ function navSheetHtml(filterQ) {
     h += `<div class="nrg-subs nrg-se-grid" id="nrg-${esc(mr[0])}"${(open ? '' : ' hidden')}>${subHtml}</div>`;
     h += '</section>';
     if (mr[0] === 'holdings') h += mfMenuSectionHtml();
+    if (mr[0] === 'market') h += edgeMenuSectionHtml();
   });
   return h + '</nav>';
 }
@@ -724,21 +791,22 @@ function openNavSheet() {
       inp.addEventListener('input', () => { q = inp.value || ''; paintList(); });
       inp.addEventListener('keydown', e => {
         if (e.key === 'Enter') {
-          const first = $('[data-navroute], [data-mfhub]', body);
+          const first = $('[data-navroute], [data-mfhub], [data-edgehub]', body);
           if (first) {
             const mf = first.getAttribute('data-mfhub');
             if (mf) { closeTop(); mfHubOpen(mf); return; }
+            const eh = first.getAttribute('data-edgehub');
+            if (eh) { closeTop(); openEdgeHub(eh); return; }
             const d = first.getAttribute('data-navroute');
             if (d) { closeTop(); setTab(d); }
           }
         }
       });
     }
-    const toggleMfSec = btn => {
-      const sec = btn.closest('.nrg-mf-sec');
-      const grid = $('#nrg-mfhub', body);
-      const isOpen = btn.getAttribute('aria-expanded') === 'true';
-      const next = !isOpen;
+    const toggleCustomSec = (btn, secCls, gridId) => {
+      const sec = btn.closest(secCls);
+      const grid = $(gridId, body);
+      const next = btn.getAttribute('aria-expanded') !== 'true';
       btn.setAttribute('aria-expanded', String(next));
       btn.classList.toggle('open', next);
       if (sec) sec.classList.toggle('open', next);
@@ -748,9 +816,13 @@ function openNavSheet() {
     };
     body.onclick = e => {
       const mg = e.target.closest('[data-mfsec]');
-      if (mg) { e.stopPropagation(); e.preventDefault(); toggleMfSec(mg); return; }
+      if (mg) { e.stopPropagation(); e.preventDefault(); toggleCustomSec(mg, '.nrg-mf-sec', '#nrg-mfhub'); return; }
+      const eg = e.target.closest('[data-edgesec]');
+      if (eg) { e.stopPropagation(); e.preventDefault(); toggleCustomSec(eg, '.nrg-edge-sec', '#nrg-edgehub'); return; }
       const mh = e.target.closest('[data-mfhub]');
       if (mh) { e.stopPropagation(); e.preventDefault(); const k = mh.getAttribute('data-mfhub'); closeTop(); mfHubOpen(k); return; }
+      const eh = e.target.closest('[data-edgehub]');
+      if (eh) { e.stopPropagation(); e.preventDefault(); const k = eh.getAttribute('data-edgehub'); closeTop(); openEdgeHub(k); return; }
       const g = e.target.closest('[data-navgrp]');
       if (g) { e.stopPropagation(); e.preventDefault(); menuToggleSub(g.getAttribute('data-navgrp'), g.getAttribute('aria-expanded') !== 'true'); paintList(); return; }
       const b = e.target.closest('[data-navroute]'); if (!b) return;
@@ -761,7 +833,9 @@ function openNavSheet() {
       if (e.target && e.target.id === 'navSheetFind') return;
       if (e.key !== 'Enter' && e.key !== ' ') return;
       const mg = e.target.closest('[data-mfsec]');
-      if (mg) { e.stopPropagation(); e.preventDefault(); toggleMfSec(mg); return; }
+      if (mg) { e.stopPropagation(); e.preventDefault(); toggleCustomSec(mg, '.nrg-mf-sec', '#nrg-mfhub'); return; }
+      const eg = e.target.closest('[data-edgesec]');
+      if (eg) { e.stopPropagation(); e.preventDefault(); toggleCustomSec(eg, '.nrg-edge-sec', '#nrg-edgehub'); return; }
       const g = e.target.closest('[data-navgrp]'); if (!g) return;
       e.stopPropagation(); e.preventDefault(); menuToggleSub(g.getAttribute('data-navgrp'), g.getAttribute('aria-expanded') !== 'true'); paintList();
     };

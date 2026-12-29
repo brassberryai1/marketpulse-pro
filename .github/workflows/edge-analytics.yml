@@ -1,0 +1,35 @@
+name: Edge Analytics Daily Pipeline
+on:
+  schedule:
+    - cron: '30 13 * * 1-5'   # 19:00 IST, right after NSE bhavcopy runs
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: edge-analytics
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compute breadth, sector rotation, and FII/DII JSONs
+        run: python3 tools/build_edge_analytics.py
+      - name: Commit updated analytics JSONs
+        run: |
+          git config user.name "MarketPulse Edge Analytics"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/nse/edge_breadth.json data/nse/sector_rotation.json data/nse/fii_dii.json || true
+          if git diff --staged --quiet; then echo "No new analytics changes."; exit 0; fi
+          git commit -m "analytics: daily breadth, rotation & FII/DII $(date -u +%Y-%m-%d)"
+          git fetch origin main
+          git rebase -X theirs origin/main
+          git push origin HEAD:main || {
+            git fetch origin main
+            git rebase -X theirs origin/main
+            git push origin HEAD:main
+          }

@@ -11427,6 +11427,58 @@ body.dark .mf-hub-tile.on .nrg-glbl,
   font-size: 12.2px;
 }
 
+/* World tab global brokerage houses */
+.cl-whouse {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.cl-wacts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.cl-wacts .cl-go {
+  text-decoration: none;
+  white-space: nowrap;
+}
+.cl-wmore {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.cl-wmore > summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 6px 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cl-wmore > summary::-webkit-details-marker {
+  display: none;
+}
+.cl-wmore > summary::after {
+  content: "▸";
+  font-size: 12px;
+  transition: transform .16s ease;
+}
+.cl-wmore[open] > summary::after {
+  transform: rotate(90deg);
+}
+.cl-pick-sec {
+  font-size: 11px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  padding: 10px 6px 4px;
+}
+
+
 
 /* 7.80: readable small text, aligned figures */
 .li-sub,.hint{font-size:12.5px;line-height:1.45}

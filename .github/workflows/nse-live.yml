@@ -1,22 +1,20 @@
 # MarketPulse Pro 7.14: NSE live quotes for the app, during market hours.
 #
 # NSE sends its CORS headers only for its own domains, so a browser page cannot call the NSE endpoints directly. This
-# workflow is the proxy: every ten minutes while the market is open it asks NSE's own MCP endpoints for the tracked
-# symbols and the main indices and commits data/nse/live.json, which the app reads from its own origin. No account, no
-# key, no third-party service, nothing stored anywhere else.
+# workflow is the proxy: one bounded fetch at each 30-minute market-hours tick asks NSE's own MCP endpoints for tracked
+# symbols and indices, then commits data/nse/live.json for the app to read. No account, no key, no third-party service.
 #
-# The script itself only writes between 08:45 and 16:00 IST on a weekday, and it commits only when the figures really
-# changed, so a holiday or a quiet stretch leaves the repository alone. A missed run costs nothing: the app shows its
-# last figure with the source and the time, and falls back to Upstox, BSE and Yahoo as it always did.
+# tools/nse-data.mjs caps concurrent quote calls, retries transient MCP failures, and leaves live.json unchanged if it
+# receives no usable quotes. Each later schedule tick is a separate attempt; the app also keeps its Upstox, BSE and
+# Yahoo fallbacks.
 # 7.25: re-pushed to re-register the cron with GitHub (a schedule can silently drop off a workflow; this is the one
 # GitHub-side lever available). Nothing else in this file changed.
 name: NSE live quotes
 on:
   schedule:
-    # Morning retry at 09:45 IST covers a missing/delayed open trigger; noon backup remains for session tail.
-    - cron: '45 3 * * 1-5'  # 09:15 IST
-    - cron: '15 4 * * 1-5'  # 09:45 IST morning backup
-    - cron: '45 6 * * 1-5'  # 12:15 IST backup
+    # One fetch at each 30-minute market-hours tick from 09:15 through 15:15 IST.
+    - cron: '45 3 * * 1-5' # 09:15 IST
+    - cron: '15,45 4-9 * * 1-5' # 09:45-15:15 IST every 30 minutes
   workflow_dispatch:
     inputs:
       force:
@@ -31,22 +29,31 @@ concurrency:
 jobs:
   live:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Refresh live quotes until normal market close
+      - name: Fetch one live quote snapshot
         env:
           NSE_FORCE: ${{ inputs.force && '1' || '' }}
         run: |
           set -euo pipefail
+          # Avoid duplicate relay/NSE traffic when delayed schedule events arrive close together.
+          # A missing or unreadable asOf is treated as stale. Explicit force tests bypass the guard.
+          if [ "${NSE_FORCE:-}" != "1" ]; then
+            if snapshot_age_seconds="$(node -e 'const fs=require("fs"); try { const j=JSON.parse(fs.readFileSync("data/nse/live.json","utf8")); const t=Date.parse(j.asOf); if (!Number.isFinite(t)) process.exit(2); console.log(Math.floor((Date.now()-t)/1000)); } catch (e) { process.exit(2); }')"; then
+              if [ "$snapshot_age_seconds" -ge 0 ] && [ "$snapshot_age_seconds" -lt 1200 ]; then
+                echo "Snapshot is ${snapshot_age_seconds}s old, under 20 minutes; skipping this tick."
+                exit 0
+              fi
+            else
+              echo "Could not parse prior live.json asOf; proceeding with a refresh."
+            fi
+          fi
           git config user.name "MarketPulse NSE data"
           git config user.email "actions@users.noreply.github.com"
-          # NSE regular equity trading closes at 15:30 IST.
-          close_epoch="$(TZ=Asia/Kolkata date -d "$(TZ=Asia/Kolkata date +%F) 15:30:00" +%s)"
-          cycle_seconds=1800
 
           publish_snapshot() {
             # This workflow owns data/nse/live.json only; eod.json belongs to nse-eod.yml.
@@ -98,20 +105,5 @@ jobs:
             publish_snapshot
           }
 
-          # Scheduled events run the session loop; manual catch-up/test dispatches stay one-shot.
-          if [ "${GITHUB_EVENT_NAME:-}" != "schedule" ]; then
-            if refresh_once; then exit 0; else exit 1; fi
-          fi
-
-          while [ "$(date +%s)" -lt "$close_epoch" ]; do
-            if ! refresh_once; then
-              echo "This cycle failed; the loop remains active for the next 30-minute attempt."
-            fi
-            now="$(date +%s)"
-            remaining=$((close_epoch - now))
-            if [ "$remaining" -le 0 ]; then break; fi
-            sleep_for="$cycle_seconds"
-            if [ "$sleep_for" -gt "$remaining" ]; then sleep_for="$remaining"; fi
-            sleep "$sleep_for"
-          done
-          echo "Regular session closed at 15:30 IST; no more live snapshots will be written."
+          # The schedule supplies the cadence. Each invocation performs at most one fetch and exits.
+          if refresh_once; then exit 0; else exit 1; fi

@@ -1,9 +1,15 @@
 {
- "version": "7.198",
+ "version": "7.199",
  "notes": [
-  "7.198: The snapshot strip no longer reads as a contradiction: the close date is the NSE bhavcopy it uses, and the second item says plainly whether this device has live prices yet (prices fetched at a time, or no live prices yet). Wording only; no figure or data file changes."
+  "7.199: Uses the built-in /api/proxy route on Node hosting instead of the rate-limited public CORS relay (r.jina.ai), fetches mutual fund NAVs from cached AMFI NAVAll.txt first, prevents temporary outages from blacklisting holdings in noprice, and bypasses service-worker caching for /api/ requests."
  ],
  "history": [
+  {
+   "version": "7.198",
+   "notes": [
+    "7.198: The snapshot strip no longer reads as a contradiction: the close date is the NSE bhavcopy it uses, and the second item says plainly whether this device has live prices yet (prices fetched at a time, or no live prices yet). Wording only; no figure or data file changes."
+   ]
+  },
   {
    "version": "7.197",
    "notes": [

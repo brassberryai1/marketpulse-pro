@@ -123,7 +123,7 @@
  * 4.03: Delete all data moved into Privacy, backup & restore (no new files). */
 // 7.167: cache bump only. The app's files are unchanged from 7.166; what changed is tools/nse-data.mjs, which runs in
 // GitHub Actions and is not part of the shell. The name still moves so every device picks the build up as one release.
-var VERSION = 'b2-web-v7.198';
+var VERSION = 'b2-web-v7.199';
 var STATIC = 'mp-static-1'; // images and libraries: kept across updates. Change this name when one of them changes.
 var isStatic = u => /^(\.\/)?(lib|img|icons)\//.test(u);
 var SHELL = ['css/all.css', 
@@ -245,6 +245,7 @@ self.addEventListener('fetch', e => {
   // (2.9.0: Google sign-in / Drive / Gmail hosts are cross-origin too, so they are never cached or intercepted)
   if (/version\.json$/.test(url.pathname)) return;   // update check: always network
   if (/\/data\/nse\//.test(url.pathname)) return;   // 7.14: NSE's daily and live data files are never served stale
+  if (/^\/api\//.test(url.pathname)) return;       // same-origin proxy API: always network only
   // 6.71: the scanner engine (tesseract + its cores + the English data, 10.5 MB) lives in its own cache, so it is
   // fetched once per device instead of once per app update. SHELL is re-downloaded on every update; this is not.
   // 6.73: serve the engine from its own cache when the file is already there, otherwise a plain network fetch. Storing

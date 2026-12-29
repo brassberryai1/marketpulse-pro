@@ -870,7 +870,7 @@ function refreshAll(opts) {
     const marks = CACHE.noprice || {};
     syms = Object.keys(marks).filter(s => { return syms.indexOf(s) >= 0 || true; });
     Object.keys(marks).forEach(s => { delete marks[s]; });
-  } else if (CACHE.noprice) {
+  } else if (CACHE.noprice && !opts.force) {
     syms = syms.filter(s => !CACHE.noprice[s]);
   }
   if (WEB) {
@@ -904,13 +904,27 @@ function refreshAll(opts) {
     return WEB ? fetchQuotesWeb(rest, onProg).then(n => { errs += n; }, () => { errs += rest.length; })
       : pool(rest, 6, s => { return fetchQuote(s).catch(() => { errs++; }); });
   });
-  const p2 = pool(navCodes, 6, c => { return fetchNav(c).catch(() => { return `fail:${c}`; }); }).then(res => {
+  const fillNavPrev = list => {
+    const needPrev = (list || []).filter(c => { const n = CACHE.navs[c]; return n && !(n.prevNav > 0); }).slice(0, 15);
+    if (!needPrev.length) return;
+    pool(needPrev, 3, c => { return fetchNav(c).catch(() => { }); }).then(() => { saveCache(); if (window.render && !sheetStack.length) render(true); });
+  };
+  const navViaMfapi = list => pool(list, 6, c => { return fetchNav(c).catch(() => { return `fail:${c}`; }); }).then(res => {
     const failed = res.filter(r => { return typeof r === 'string'; }).map(r => { return r.slice(5); });
     if (failed.length) return fetchAmfi(failed).catch(() => { errs++; });
-  }).then(() => {
+  });
+  const p2 = (!navCodes.length ? Promise.resolve() : (WEB
+    ? fetchAmfi(navCodes).then(m => {
+        const missed = navCodes.filter(c => !m[c]);
+        if (Object.keys(m).length) render(true);
+        const tail = missed.length ? navViaMfapi(missed) : Promise.resolve();
+        return tail.then(() => { fillNavPrev(navCodes.filter(c => m[c])); });
+      }, () => navViaMfapi(navCodes))
+    : navViaMfapi(navCodes)
+  )).then(() => {
     const want = navExpectedKey();
     const stale = codes.filter(c => { const n = CACHE.navs[c]; return n && C.navDayKey(n.date) && C.navDayKey(n.date) < want; });
-    if (stale.length) return fetchAmfi(stale).catch(() => { });
+    if (stale.length && !WEB) return fetchAmfi(stale).catch(() => { });
   });
   // 2.6: your API keys run alongside Yahoo / NAVs (they do not wait for the public relays)
   const p0 = refreshLive(opts.force).then(n => { if (n) render(true); }, () => { });
@@ -921,13 +935,18 @@ function refreshAll(opts) {
     clearTimeout(refreshAll._pt); quoteProgress = null;   // 6.22: the counter always ends with the refresh
     // 7.127: remember, after every refresh, which symbols the sources refused. From then on an ordinary refresh does not
     // ask about them at all; only the check on the "Holdings without a live price" list does, and it clears these marks.
+    // Never blacklist holdings because of a temporary relay/proxy/rate-limit outage.
     try {
-      const np = CACHE.noprice || (CACHE.noprice = {});
-      stockSymbols().concat(debtSymbols()).forEach(s => {
-        const q = CACHE.quotes[s];
-        if (!q || !(+q.price > 0)) np[s] = { t: Date.now(), why: 'no price from any source' };
-        else if (np[s]) delete np[s];
-      });
+      const lf = CACHE.lastFail;
+      const outage = !!(lf && Date.now() - (+lf.at || 0) < 60000 && (lf.status === 0 || lf.status === 403 || lf.status === 429 || lf.status >= 500));
+      if (!outage) {
+        const np = CACHE.noprice || (CACHE.noprice = {});
+        stockSymbols().concat(debtSymbols()).forEach(s => {
+          const q = CACHE.quotes[s];
+          if (!q || !(+q.price > 0)) np[s] = { t: Date.now(), why: 'no price from any source' };
+          else if (np[s]) delete np[s];
+        });
+      }
     } catch (e) { }
     CACHE.lastRefresh = Date.now(); saveCache();
     if (exchangeUpdated) render(true);

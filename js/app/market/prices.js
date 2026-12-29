@@ -445,20 +445,12 @@ function clockIST(ms) {
 }
 var VIA_LABEL = { breeze: 'Breeze', custom: 'API', relay: 'relay', direct: '' };
 function srcName(q) { if (!q) return ''; const n = q.src === 'upstox' ? ('Upstox' + (q.seg ? ' ' + q.seg : '')) : (q.src === 'nse' ? 'NSE' : (q.src === 'bse' ? 'BSE' : 'Yahoo')); const v = (q.src === 'nse' || q.src === 'bse') && q.via && VIA_LABEL[q.via] ? ` (${VIA_LABEL[q.via]})` : ''; return n + v; }
-function nseSnapshotAge(q) {
-  if (!q || q.src !== 'nse' || !C.isMarketOpen()) return '';
-  const t = Date.parse(q.asOf || '');
-  if (!(t > 0) || Date.now() - t < 30 * 60000) return '';
-  const age = pxAge(t);
-  return bi(' · snapshot ' + age, ' · स्नैपशॉट ' + age);
-}
 function srcLabel(q) {
   if (!q || !isFinite(q.price)) return '';
   const ex = q.src === 'nse' || q.src === 'bse';
   const fresh = ex && C.isMarketOpen() && Date.now() - (q.time || 0) < 20 * 60000;
-  const snapshotAge = nseSnapshotAge(q);
   if (q.src === 'upstox') return srcName(q) + ' · ' + clockIST(q.time) + (q.stale ? ' · ' + bi('not today', 'आज का नहीं') : '');
-  return srcName(q) + (ex ? (fresh ? ' live' : '') : ' ~15m') + ' · ' + clockIST(q.time) + (q.stale ? ' · old' : '') + snapshotAge;
+  return srcName(q) + (ex ? (fresh ? ' live' : '') : ' ~15m') + ' · ' + clockIST(q.time) + (q.stale ? ' · old' : '');
 }
 function srcTag(q) { const l = srcLabel(q); return l ? `<span class="src src-${esc(q.src || 'yahoo')}">${esc(l)}</span>` : ''; }
 // ---------------- 6.19: where prices come from ----------------
@@ -858,7 +850,7 @@ function priceStamp(q, ys) {
   const LIVE_MS = 6 * 60000;
   const live = age <= LIVE_MS;
   const old = !!C.isMarketOpen() && age > pxOldMs();
-  const body = src + ' · ' + when + ' · ' + (live ? bi('live', 'लाइव') : bi('delayed', 'देरी') + ' · ' + pxAge(q.time)) + nseSnapshotAge(q);
+  const body = src + ' · ' + when + ' · ' + (live ? bi('live', 'लाइव') : bi('delayed', 'देरी') + ' · ' + pxAge(q.time));
   return { ok: !old, today: true, old: old, slow: pxSlow(), age: age, src: src,
     text: (old ? bi('Old price', 'पुराना भाव') + ' · ' : '') + body,
     why: old ? bi('This price is older than the refresh interval you chose, while the market is open', 'बाज़ार खुला है और यह भाव आपके चुने अंतराल से पुराना है') : (live ? '' : bi('Today, but from an earlier fetch - not a live quote', 'आज का है, पर पुराने फ़ेच से - लाइव भाव नहीं')) };

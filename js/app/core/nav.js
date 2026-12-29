@@ -37,7 +37,7 @@ function setDrawerMenuMode(grid) {
     button.title = drawerGridMode ? 'Switch to list menu' : 'Switch to grid menu';
   }
 }
-function openDrawer() { closeOverflowMenu(false); fabOpen(false); closeNavFabMenu(); spClose(); setDrawerMenuMode(drawerGridMode); document.body.classList.add('drawer-open'); $('#menuBtn').setAttribute('aria-expanded', 'true'); renderDrawerScope(); }
+function openDrawer() { closeOverflowMenu(false); fabOpen(false); closeNavFabMenu(); spClose(); setDrawerMenuMode(drawerGridMode); document.body.classList.add('drawer-open'); $('#menuBtn').setAttribute('aria-expanded', 'true'); renderDrawerScope(); bindMenuFind(); }
 function closeDrawer() { document.body.classList.remove('drawer-open'); $('#menuBtn').setAttribute('aria-expanded', 'false'); }
 // 2.13.0: on a laptop / desktop (wide window) the menu is always a permanent left sidebar, expanded or an icon rail
 function drawerIsOverlay() { return !isWide(); }
@@ -60,11 +60,82 @@ function renderSideUser() {
   box.onclick = e => { const b = e.target.closest('[data-su]'); if (!b) return; if (b.getAttribute('data-su') === 'account') openAccount(); else setTab('settings'); };
   const sn = $('#sideScopeName');if (sn) sn.textContent = scopeName();
 }
-// 4.21: simple menu - a short, plain-word menu (default); Settings > Behaviour brings the full menu back
-var MENU_SIMPLE = [['dashboard', 'Home'], ['holdings', 'My Portfolio'], ['market', 'Market'], ['reports', 'Analytics'], ['reminders', 'Alerts'], ['import', 'Add data'], ['settings', 'Settings']]; // 6.10: three plain groups (My Portfolio / Market / Analytics) with the detail one level down // 4.22: charts & ratios back; 4.23: sub menus (MENU_SUBS)
-// 4.23: nothing is hidden - the rest of the screens sit one level down, under the entry they belong to
-// (tap the little arrow beside an entry to open / close its sub menu; the entry itself still opens its own screen)
-var MENU_SUBS = { holdings: [['stocks', 'Stocks'], ['mfs', 'Mutual funds'], ['fds', 'Fixed deposits'], ['sgbs', 'Gold bonds (SGB)'], ['bonds', 'Bonds'], ['family', 'Family'], ['profiles', 'Profiles'], ['docs', 'Documents']], market: [['screener', 'Screener'], ['datacheck', 'Data check'], ['calls', 'Live calls'], ['breadth', 'Market breadth'], ['scans', 'Scans'], ['candle', 'Candle'], ['signals', 'Signals · patterns'], ['fundamentals', 'Fundamentals & ratios'], ['news', 'News']], reports: [['analysis', 'Analysis · sector-wise'], ['downloads', 'Downloads']], import: [['apikeys', 'API keys & live data']] };
+// 7.200: 6 clear, logical menu groups (matching index.html markup order so Simple and Full modes agree).
+// Every tab id stays unchanged so bookmarks, ?tab=... links and saved data remain intact.
+var MENU_SIMPLE = [['dashboard', 'Home'], ['holdings', 'My Portfolio'], ['family', 'Family & Records'], ['market', 'Market & News'], ['reports', 'Research & Tools'], ['settings', 'System & Data']];
+var MENU_SUBS = { holdings: [['stocks', 'Stocks'], ['mfs', 'Mutual funds'], ['fds', 'Fixed deposits'], ['sgbs', 'Gold bonds (SGB)'], ['bonds', 'Bonds']], family: [['profiles', 'Profiles'], ['docs', 'Documents'], ['downloads', 'Downloads']], market: [['breadth', 'Market breadth'], ['calls', 'Live calls'], ['news', 'News']], reports: [['analysis', 'Sector analysis'], ['fundamentals', 'Fundamentals & ratios'], ['screener', 'Screener'], ['scans', 'Scans'], ['candle', 'Candle'], ['signals', 'Signals & patterns']], settings: [['reminders', 'Alerts & reminders'], ['import', 'Add data (Import)'], ['datacheck', 'Data check'], ['apikeys', 'API keys & live data']] };
+var MENU_SELF_TILE = { holdings: 'All holdings', family: 'Family & profiles', market: 'Live market', reports: 'Reports', settings: 'Settings' };
+var MENU_DESC = {
+  dashboard: 'Overview & net worth',
+  holdings: 'Stocks · MFs · FDs · SGB · Bonds',
+  family: 'Members · Profiles · Docs · Exports',
+  market: 'Live · Breadth · Calls · News',
+  reports: 'Reports · Ratios · Screener · Scans',
+  settings: 'Alerts · Import · Audit · API'
+};
+var MENU_FIND_KEYS = {
+  dashboard: 'home overview net worth summary',
+  holdings: 'portfolio all holdings invested value',
+  stocks: 'shares equity nse bse demat',
+  mfs: 'mutual funds sip nav folio amfi',
+  fds: 'fixed deposit bank nbfc maturity interest',
+  sgbs: 'gold sovereign bond bullion',
+  bonds: 'ncd debt debentures coupon',
+  family: 'members accounts folders who owns',
+  profiles: 'pan aadhaar bank dp kyc details',
+  docs: 'documents vault pdf receipt copy',
+  downloads: 'export excel csv pdf statement report',
+  market: 'live market indices nifty sensex commodities',
+  breadth: 'advances declines gainers losers',
+  calls: 'broker tips target live calls',
+  news: 'headlines results dividends events',
+  reports: 'analytics pnl heatmap movers fii dii volume tax',
+  analysis: 'sector industry mcap concentration mix fd ladder income tax',
+  fundamentals: 'pe pb roe roce cfo profit balance sheet ratios',
+  screener: 'filter stocks fundamentals score',
+  scans: 'technical price breakout volume rsi',
+  candle: 'candlestick setups patterns flags',
+  signals: 'chart patterns strategy bullish bearish',
+  settings: 'theme backup drive sync lock language preferences',
+  reminders: 'alerts maturity due notifications price alert',
+  import: 'add data upload statement csv excel pdf cas',
+  datacheck: 'audit verify missing isin price errors',
+  apikeys: 'upstox token relay api keys live data'
+};
+var menuFindQuery = '';
+function menuGroupLabelOf(t) {
+  const top = MENU_SIMPLE.filter(r => r[0] === t)[0];
+  if (top) return '';
+  const par = menuSubParent(t);
+  const pRow = par ? MENU_SIMPLE.filter(r => r[0] === par)[0] : null;
+  return pRow ? pRow[1] : '';
+}
+function menuMatchesFind(tabId, label, q) {
+  if (!q) return true;
+  const parts = q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const hay = [tabId, label || '', menuGroupLabelOf(tabId), MENU_FIND_KEYS[tabId] || '', MENU_SELF_TILE[tabId] || ''].join(' ').toLowerCase();
+  return parts.every(p => hay.indexOf(p) >= 0);
+}
+function bindMenuFind() {
+  const inp = $('#menuFind');
+  if (!inp || inp.getAttribute('data-bound') === '1') return;
+  inp.setAttribute('data-bound', '1');
+  inp.addEventListener('input', () => {
+    menuFindQuery = inp.value || '';
+    menuSubsApply();
+  });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && inp.value) {
+      e.stopPropagation();
+      inp.value = '';
+      menuFindQuery = '';
+      menuSubsApply();
+    } else if (e.key === 'Enter') {
+      const first = $$('#tabbar [data-tab]').filter(b => !b.hidden && !b.classList.contains('sub-closed') && !b.classList.contains('find-hide'))[0];
+      if (first) { setTab(first.getAttribute('data-tab')); }
+    }
+  });
+}
 var menuOpenSubs = (function () { try { return JSON.parse(localStorage.getItem('mv_menu_open') || '{}') || {}; } catch (e) { return {}; } })();
 function menuSubParent(tab) { for (const k in MENU_SUBS) { if (MENU_SUBS[k].some(r => { return r[0] === tab; })) return k; } return ''; }
 function menuToggleSub(parent, on) {
@@ -72,28 +143,64 @@ function menuToggleSub(parent, on) {
   try { localStorage.setItem('mv_menu_open', JSON.stringify(menuOpenSubs)); } catch (e) { }
   menuSubsApply();
 }
-// order, indent, arrows and open / closed state of the drawer / sidebar buttons
+// order, card groups, subtitles, indent, tree branches, arrows and open / closed state of the drawer / sidebar buttons
 function menuSubsApply() {
   const nav = $('#tabbar'); if (!nav) return;
   const simple = menuMode() === 'simple';
+  const q = String(menuFindQuery || '').trim();
   const all = $$('#tabbar [data-tab]');
   all.forEach((b, i) => { if (b.getAttribute('data-ord') === null) b.setAttribute('data-ord', i); });
   const order = [];
+  const byTab = {}; all.forEach(b => { byTab[b.getAttribute('data-tab')] = b; });
   if (simple) {
-    const byTab = {}; all.forEach(b => { byTab[b.getAttribute('data-tab')] = b; });
     MENU_SIMPLE.forEach(r => { if (byTab[r[0]]) { order.push(byTab[r[0]]); (MENU_SUBS[r[0]] || []).forEach(c => { if (byTab[c[0]]) order.push(byTab[c[0]]); }); } });
     all.forEach(b => { if (order.indexOf(b) < 0) order.push(b); });
   } else all.slice().sort((a, b) => { return a.getAttribute('data-ord') - b.getAttribute('data-ord'); }).forEach(b => { order.push(b); });
   const same = order.every((b, i) => { return $$('#tabbar [data-tab]')[i] === b; });
   if (!same) order.forEach(b => { nav.appendChild(b); });
   const activeParent = menuSubParent(tab);
+  const simpleLabelByTab = {};
+  MENU_SIMPLE.forEach(r => { simpleLabelByTab[r[0]] = r[1]; });
+  const lastVisibleChild = {};
+  if (simple && !q) {
+    MENU_SIMPLE.forEach(r => {
+      const vis = (MENU_SUBS[r[0]] || []).filter(c => { const cb = byTab[c[0]]; return cb && !cb.hidden; });
+      if (vis.length) lastVisibleChild[r[0]] = vis[vis.length - 1][0];
+    });
+  }
+  let shown = 0;
   all.forEach(b => {
     const t = b.getAttribute('data-tab');
+    const lblEl = $('span', b);
+    if (lblEl && lblEl.getAttribute('data-lbl-orig') === null) lblEl.setAttribute('data-lbl-orig', lblEl.textContent || t);
+    const origLbl = lblEl ? (lblEl.getAttribute('data-lbl-orig') || t) : t;
+    const isTop = simple && !q && Object.prototype.hasOwnProperty.call(simpleLabelByTab, t);
+    if (lblEl) lblEl.textContent = isTop ? simpleLabelByTab[t] : origLbl;
     const par = simple ? menuSubParent(t) : '';
-    b.classList.toggle('nav-sub', !!par);
-    b.classList.toggle('sub-closed', !!par && !menuOpenSubs[par] && activeParent !== par);
+    const isHit = menuMatchesFind(t, origLbl + ' ' + (simpleLabelByTab[t] || ''), q);
+    const kids = (!q && simple && MENU_SUBS[t]) ? MENU_SUBS[t].filter(c => { const cb = byTab[c[0]]; return cb && !cb.hidden; }).length : 0;
+    const isOpenGrp = kids > 0 && (Object.prototype.hasOwnProperty.call(menuOpenSubs, t) ? !!menuOpenSubs[t] : (activeParent === t));
+    b.classList.toggle('nav-grp-card', isTop);
+    b.classList.toggle('nav-grp-open', isTop && isOpenGrp);
+    b.classList.toggle('nav-grp-home', isTop && t === 'dashboard');
+    b.classList.toggle('nav-sub', !!par && !q);
+    b.classList.toggle('nav-sub-last', !q && !!par && lastVisibleChild[par] === t);
+    b.classList.toggle('sub-closed', !q && !!par && !menuOpenSubs[par] && activeParent !== par);
+    b.classList.toggle('find-hide', !!q && !isHit);
+    if (lblEl) {
+      if (isTop && MENU_DESC[t]) lblEl.setAttribute('data-desc', MENU_DESC[t]);
+      else lblEl.removeAttribute('data-desc');
+    }
+    if (!b.hidden && (!q || isHit)) shown++;
+    let hint = $('.nav-grp-hint', b);
+    if (q && isHit && !b.hidden) {
+      const grp = menuGroupLabelOf(t);
+      if (grp) {
+        if (!hint) { hint = document.createElement('small'); hint.className = 'nav-grp-hint'; b.appendChild(hint); }
+        hint.textContent = grp;
+      } else if (hint) hint.remove();
+    } else if (hint) hint.remove();
     let ch = $('.nav-chev', b);
-    const kids = simple && MENU_SUBS[t] ? MENU_SUBS[t].filter(c => { const cb = $('#tabbar [data-tab="' + c[0] + '"]'); return cb && !cb.hidden; }).length : 0;
     if (kids) {
       if (!ch) { ch = document.createElement('i'); ch.className = 'nav-chev'; ch.setAttribute('data-open', '0'); ch.setAttribute('role', 'button'); ch.setAttribute('tabindex', '0'); ch.onclick = e => { e.stopPropagation(); e.preventDefault(); menuToggleSub(t, ch.getAttribute('data-open') !== '1'); }; ch.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); e.preventDefault(); menuToggleSub(t); } }; b.appendChild(ch); }
       const open = Object.prototype.hasOwnProperty.call(menuOpenSubs, t) ? !!menuOpenSubs[t] : (activeParent === t);   // 6.30: an explicit close wins
@@ -101,6 +208,11 @@ function menuSubsApply() {
       ch.setAttribute('data-n', kids);
     } else if (ch) ch.remove();
   });
+  let empty = $('#menuFindEmpty');
+  if (q && !shown) {
+    if (!empty) { empty = document.createElement('div'); empty.id = 'menuFindEmpty'; empty.className = 'menu-find-empty hint'; nav.appendChild(empty); }
+    empty.textContent = `No screen found for "${q}"`;
+  } else if (empty) empty.remove();
 }
 // 4.24: Detail / Compact view. Compact (default): long cards fold to their heading; tap the heading (or its arrow) to open.
 // "Detail" shows every card in full as before. The bar at the top of each screen switches both ways and has Open all / Fold all.
@@ -195,49 +307,85 @@ function navRouteHtml(route, style) {
   const role = style === 'sheet' ? '' : ' role="menuitem"';
   return `<button type="button"${role} class="nav-route nav-route-${esc(style)}${(route.sub ? ' nav-route-subitem' : '')}" data-navroute="${esc(route.tab)}">${route.icon}<span>${esc(route.label)}</span></button>`;
 }
+function navSheetSoloHtml(r, descHtml) {
+  return '<div class="nrg-card nrg-card-solo"><button type="button" class="nav-route nav-route-sheet nav-route-solo" data-navroute="' + esc(r.tab) + '">' + r.icon + '<span class="nrg-txt"><b>' + esc(r.label) + '</b>' + descHtml + '</span></button></div>';
+}
+function navSheetSubHtml(tiles, selfLbl) {
+  return tiles.map((t, idx) => {
+    const extraCls = idx === 0 && selfLbl ? ' nrg-self' : '';
+    return '<button type="button" class="nav-route nav-route-sheet nav-route-subitem' + extraCls + '" data-navroute="' + esc(t.tab) + '">' + t.icon + '<span>' + esc(t.label) + '</span></button>';
+  }).join('');
+}
 // 6.11: the Navigate sheet follows the simple menu's groups. Top-level entries are full-width rows;
 // a group with screens under it opens its sub tiles in place (same open/close state as the drawer menu).
 // Full menu mode keeps the flat 2-column grid.
-function navSheetHtml() {
+function navSheetHtml(filterQ) {
   const routes = navigationRoutes();
+  const q = String(filterQ || '').trim();
+  if (q) {
+    const byTab = {}; routes.forEach(r => { byTab[r.tab] = r; });
+    const hits = routes.filter(r => menuMatchesFind(r.tab, r.label, q));
+    if (!hits.length) return `<div class="menu-find-empty hint">No screen found for "${esc(q)}"</div>`;
+    return `<nav aria-label="Matching screens" class="nav-route-list nav-route-sheet nav-route-search">${hits.map(r => {
+      const grp = menuGroupLabelOf(r.tab);
+      const subLbl = MENU_SELF_TILE[r.tab] || r.label;
+      return `<button type="button" class="nav-route nav-route-sheet" data-navroute="${esc(r.tab)}">${r.icon}<span>${esc(subLbl)}${grp ? `<small class="nav-grp-hint">${esc(grp)}</small>` : ''}</span></button>`;
+    }).join('')}</nav>`;
+  }
   if (menuMode() !== 'simple') return `<nav aria-label="Main navigation" class="nav-route-list nav-route-sheet">${routes.map(r => { return navRouteHtml(r, 'sheet'); }).join('')}</nav>`;
   const byTab = {}; routes.forEach(r => { byTab[r.tab] = r; });
   let h = '<nav aria-label="Main navigation" class="nav-route-list nav-route-sheet nav-route-grouped">';
   MENU_SIMPLE.forEach(mr => {
     const r = byTab[mr[0]]; if (!r) return;
     const kids = (MENU_SUBS[mr[0]] || []).filter(c => { return byTab[c[0]]; });
-    if (!kids.length) { h += navRouteHtml(r, 'sheet'); return; }
-    // 6.30: the group row is a switch, not a door. Amit tapped "Analytics" and landed on the Reports page, because the
-    // row both toggled the group and navigated to the group's own screen. Now a row with screens under it only opens and
-    // closes them, and every door is a tile inside: the group's own screen is always the first tile, so nothing is
-    // orphaned by taking the navigation off the row (6.14's requirement) and one tap can never do two things.
+    const descHtml = MENU_DESC[mr[0]] ? '<small class="nrg-desc">' + esc(MENU_DESC[mr[0]]) + '</small>' : '';
+    if (!kids.length) { h += navSheetSoloHtml(r, descHtml); return; }
+    // 6.30: the group row is a switch, not a door. Every door is a tile inside, with the group's own screen first.
     const touched = Object.prototype.hasOwnProperty.call(menuOpenSubs, mr[0]);
     const open = touched ? !!menuOpenSubs[mr[0]] : (menuSubParent(tab) === mr[0]);
-    const SELF_TILE = { holdings: 'All holdings', market: 'Live market', reports: 'Reports', import: 'Import' };
+    const SELF_TILE = MENU_SELF_TILE;
     const tiles = kids.map(c => { return byTab[c[0]]; });
     if (SELF_TILE[mr[0]]) tiles.unshift(Object.assign({}, r, { label: SELF_TILE[mr[0]], sub: true }));
-    h += `<button type="button" class="nav-route nav-route-sheet nav-route-group${(open ? ' open' : '')}" data-navgrp="${esc(mr[0])}" aria-expanded="${open}" aria-controls="nrg-${esc(mr[0])}" aria-label="${(open ? 'Hide' : 'Show')} ${tiles.length} screens under ${esc(r.label)}">${r.icon}<span>${esc(r.label)}</span><small class="nrg-cnt">${tiles.length}</small><i class="cz-chev nav-grp-chev" data-open="${(open ? 1 : 0)}" aria-hidden="true"></i></button>`;
-    h += `<div class="nrg-subs" id="nrg-${esc(mr[0])}"${(open ? '' : ' hidden')}>${tiles.map(t => { return navRouteHtml(t, 'sheet'); }).join('')}</div>`;
+    const subHtml = navSheetSubHtml(tiles, SELF_TILE[mr[0]]);
+    h += '<div class="nrg-card' + (open ? ' open' : '') + '">';
+    h += `<button type="button" class="nav-route nav-route-sheet nav-route-group${(open ? ' open' : '')}" data-navgrp="${esc(mr[0])}" aria-expanded="${open}" aria-controls="nrg-${esc(mr[0])}" aria-label="${(open ? 'Hide' : 'Show')} ${tiles.length} screens under ${esc(r.label)}">${r.icon}<span class="nrg-txt"><b>${esc(r.label)}</b>${descHtml}</span><small class="nrg-cnt">${tiles.length}</small><i class="cz-chev nav-grp-chev" data-open="${(open ? 1 : 0)}" aria-hidden="true"></i></button>`;
+    h += `<div class="nrg-subs" id="nrg-${esc(mr[0])}"${(open ? '' : ' hidden')}>${subHtml}</div>`;
+    h += '</div>';
   });
   return h + '</nav>';
 }
 function openNavSheet() {
   closeDrawer(); closeOverflowMenu(false); closeNavFabMenu();
   openSheet('Navigate', body => {
-    const paint = () => { body.innerHTML = navSheetHtml() + navThemeControlHtml(); };
-    paint();
+    let q = '';
+    const paintList = () => {
+      const box = $('#navSheetList', body);
+      if (box) box.innerHTML = navSheetHtml(q) + navThemeControlHtml();
+    };
+    body.innerHTML = `<div class="nav-find-wrap"><input id="navSheetFind" type="search" class="menu-find-inp" placeholder="Find a screen (FD, news, ratio, API, backup…)" aria-label="Find a screen"></div><div id="navSheetList"></div>`;
+    paintList();
+    const inp = $('#navSheetFind', body);
+    if (inp) {
+      inp.addEventListener('input', () => { q = inp.value || ''; paintList(); });
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          const first = $('[data-navroute]', body);
+          if (first) { const d = first.getAttribute('data-navroute'); closeTop(); setTab(d); }
+        }
+      });
+    }
     body.onclick = e => {
       const g = e.target.closest('[data-navgrp]');
-      // 6.30: a group the current screen sits inside starts open. Tapping it must close it, not "toggle" it open again.
-      if (g) { e.stopPropagation(); e.preventDefault(); menuToggleSub(g.getAttribute('data-navgrp'), g.getAttribute('aria-expanded') !== 'true'); paint(); return; }
+      if (g) { e.stopPropagation(); e.preventDefault(); menuToggleSub(g.getAttribute('data-navgrp'), g.getAttribute('aria-expanded') !== 'true'); paintList(); return; }
       const b = e.target.closest('[data-navroute]'); if (!b) return;
       const destination = b.getAttribute('data-navroute');
       closeTop(); setTab(destination);
     };
     body.onkeydown = e => {
+      if (e.target && e.target.id === 'navSheetFind') return;
       if (e.key !== 'Enter' && e.key !== ' ') return;
       const g = e.target.closest('[data-navgrp]'); if (!g) return;
-      e.stopPropagation(); e.preventDefault(); menuToggleSub(g.getAttribute('data-navgrp'), g.getAttribute('aria-expanded') !== 'true'); paint();
+      e.stopPropagation(); e.preventDefault(); menuToggleSub(g.getAttribute('data-navgrp'), g.getAttribute('aria-expanded') !== 'true'); paintList();
     };
   }, '', { size: 'form' });
 }
@@ -286,30 +434,52 @@ function renderDrawerScope() {
   const box = $('#drawerScope');if (!box) return;
   const ft = folderTypes();
   const sugg = organiseSuggestions().length;
-  let x = `<div class="ds-top"><div class="ds-label">Viewing</div><button type="button" class="ds-edit${(drawerEdit ? ' on' : '')}" id="dsEdit" aria-pressed="${drawerEdit}">${(drawerEdit ? '✓ Done' : '✎ Edit')}</button></div>`;
+  const DS_TAG = { stock: 'Stocks', mf: 'MF', fd: 'FD', other: 'Other' };
+  let x = `<div class="ds-top"><div class="ds-label">Viewing · Family folders</div><button type="button" class="ds-edit${(drawerEdit ? ' on' : '')}" id="dsEdit" aria-pressed="${drawerEdit}">${(drawerEdit ? '✓ Done' : '✎ Edit')}</button></div>`;
   x += `<div class="ds-chips"><button type="button" class="ds-chip${(!isScoped() && !clsFilter ? ' on' : '')}" data-scope="" data-cls="">👪 Whole family</button></div>`;
-  const nIss = issueCount();
-  x += `<div class="ds-tools"><button type="button" class="ds-tool" id="dsCheck">🩺 Check accounts${(nIss ? ` <b>${nIss}</b>` : '')}</button><button type="button" class="ds-tool" id="dsFix">🛠️ Check &amp; fix records${((() => { const n = typeof recordIssueCount === 'function' ? recordIssueCount() : 0; return n ? ` <b>${n}</b>` : ''; }))()}</button><button type="button" class="ds-tool" id="dsManage">👥 Manage profiles</button>${((() => { let nNt = 0; try { nNt = notTradingList({}).length; } catch (e) { } return `<button type="button" class="ds-tool" id="dsNotTrading">💤 Not trading${(nNt ? ` <b>${nNt}</b>` : '')}</button>`; }))()}</div>`;
   if (sugg) x += `<button type="button" class="ds-org" id="dsOrg">✨ Organise into main names <b>${sugg}</b></button>`;
   if (drawerEdit) x += '<div class="ds-hint">Tap ✎ to rename, add a sub-folder, move under a main name or change the order. Long-press works too.</div>';
-  DS_SECS.forEach(sec => {
-    let rows = '';
-    (S.persons || []).forEach(p => {
-      const fs = personFolders(p.id).filter(m => { return ft[m.id] && ft[m.id][sec[0]] !== undefined; });
-      if (!fs.length) return;
-      const key = sec[0] + ':' + p.id;
-      const onP = personFilter === p.id && (clsFilter === sec[0]);
-      const subOn = memberFilter && fs.some(m => { return m.id === memberFilter; }) && clsFilter === sec[0];
-      const canExp = fs.length > 1 || (fs[0] && folderLabel(fs[0], p) !== 'Main account');
-      const open = canExp && (drawerExp[key] || subOn || drawerEdit);
-      rows += `<div class="ds-p${(open ? ' open' : '')}"><div class="ds-prow"><button type="button" class="ds-row ds-main${(onP ? ' on' : '')}" data-scope="p:${esc(p.id)}" data-cls="${sec[0]}" data-lp="p:${esc(p.id)}"><i class="dot" style="background:${esc(p.color || '#999')}"></i><span class="ds-n">${esc(p.name)}</span>${(fs.length > 1 ? `<small class="ds-cnt">${fs.length}</small>` : '')}</button>${(canExp ? `<button type="button" class="ds-exp" data-exp="${esc(key)}" aria-label="${(open ? 'Hide' : 'Show')} sub-folders of ${esc(p.name)}" aria-expanded="${!!open}"><i class="cz-chev" data-open="${(open ? 1 : 0)}" aria-hidden="true"></i></button>` : '')}${(drawerEdit ? `<button type="button" class="ds-pen" data-act="p:${esc(p.id)}" aria-label="Edit ${esc(p.name)}">✎</button>` : '')}</div>`;
-      if (open) rows += `<div class="ds-subs">${fs.map(m => {
-  return `<div class="ds-prow"><button type="button" class="ds-row ds-subf${(memberFilter === m.id && clsFilter === sec[0] ? ' on' : '')}" data-scope="f:${esc(m.id)}" data-cls="${sec[0]}" data-lp="f:${esc(m.id)}"><span class="ds-tree">└</span><span class="ds-n">${esc(folderLabel(m, p))}</span>${(m.broker && C.personKey(brokerShort(m.broker)) !== C.personKey(folderLabel(m, p)) ? `<small class="ds-bk">${esc(brokerShort(m.broker))}</small>` : '')}</button>${(drawerEdit ? `<button type="button" class="ds-pen" data-act="f:${esc(m.id)}" aria-label="Edit folder ${esc(m.name)}">✎</button>` : '')}</div>`;
-}).join('')}${(drawerEdit ? `<button type="button" class="ds-addsub" data-addsub="${esc(p.id)}">+ Sub-folder</button>` : '')}</div>`;
-      rows += '</div>';
+  let personRows = '';
+  (S.persons || []).forEach(p => {
+    const fs = personFolders(p.id);
+    if (!fs.length) return;
+    const pCnt = { stock: 0, mf: 0, fd: 0, other: 0 };
+    let pTotal = 0;
+    fs.forEach(m => {
+      const mt = ft[m.id] || {};
+      Object.keys(mt).forEach(k => { pCnt[k] = (pCnt[k] || 0) + (+mt[k] || 0); pTotal += (+mt[k] || 0); });
     });
-    if (rows) x += `<div class="ds-sec"><div class="ds-sec-h"><span>${sec[1]}</span>${esc(sec[2])}</div>${rows}</div>`;
+    const metaParts = ['stock', 'mf', 'fd', 'other'].filter(k => pCnt[k] > 0).map(k => DS_TAG[k] + ' ' + pCnt[k]);
+    const metaTxt = metaParts.length ? metaParts.join(' · ') : (fs.length + (fs.length === 1 ? ' account' : ' accounts'));
+    const key = 'person:' + p.id;
+    const onP = personFilter === p.id;
+    const subOn = memberFilter && fs.some(m => { return m.id === memberFilter; });
+    const canExp = fs.length > 1 || (fs[0] && folderLabel(fs[0], p) !== 'Main account') || metaParts.length > 1;
+    const open = canExp && (drawerExp[key] || subOn || drawerEdit);
+    personRows += `<div class="ds-p ds-person-card${(open ? ' open' : '')}"><div class="ds-prow"><button type="button" class="ds-row ds-main${(onP ? ' on' : '')}" data-scope="p:${esc(p.id)}" data-cls="" data-lp="p:${esc(p.id)}"><i class="dot" style="background:${esc(p.color || '#999')}"></i><span class="ds-txt"><span class="ds-n">${esc(p.name)}</span><small class="ds-meta">${esc(metaTxt)}</small></span>${(pTotal > 0 ? `<small class="ds-cnt">${pTotal}</small>` : '')}</button>${(canExp ? `<button type="button" class="ds-exp" data-exp="${esc(key)}" aria-label="${(open ? 'Hide' : 'Show')} accounts of ${esc(p.name)}" aria-expanded="${!!open}"><i class="cz-chev ds-chev" data-open="${(open ? 1 : 0)}" aria-hidden="true"></i></button>` : '')}${(drawerEdit ? `<button type="button" class="ds-pen" data-act="p:${esc(p.id)}" aria-label="Edit ${esc(p.name)}">✎</button>` : '')}</div>`;
+    if (open) {
+      let subBody = '';
+      if (metaParts.length > 1) {
+        subBody += `<div class="ds-p-cls">${['stock', 'mf', 'fd', 'other'].filter(k => pCnt[k] > 0).map(k => `<button type="button" class="ds-p-chip${(personFilter === p.id && clsFilter === k ? ' on' : '')}" data-scope="p:${esc(p.id)}" data-cls="${k}">${DS_TAG[k]} <b>${pCnt[k]}</b></button>`).join('')}</div>`;
+      }
+      subBody += fs.map(m => {
+        const mt = ft[m.id] || {};
+        let fTotal = 0;
+        const fKinds = [];
+        ['stock', 'mf', 'fd', 'other'].forEach(k => { if (mt[k] > 0) { fTotal += mt[k]; fKinds.push(DS_TAG[k]); } });
+        if (!fKinds.length) {
+          Object.keys(mt).forEach(k => { if (DS_TAG[k]) fKinds.push(DS_TAG[k]); });
+        }
+        const bk = m.broker && C.personKey(brokerShort(m.broker)) !== C.personKey(folderLabel(m, p)) ? brokerShort(m.broker) : '';
+        const tag = [bk, fKinds.join('/')].filter(Boolean).join(' · ');
+        return `<div class="ds-prow"><button type="button" class="ds-row ds-subf${(memberFilter === m.id ? ' on' : '')}" data-scope="f:${esc(m.id)}" data-cls="" data-lp="f:${esc(m.id)}"><span class="ds-tree">└</span><span class="ds-n">${esc(folderLabel(m, p))}</span>${(tag ? `<small class="ds-bk">${esc(tag)}</small>` : '')}${(fTotal > 0 ? `<small class="ds-cnt">${fTotal}</small>` : '')}</button>${(drawerEdit ? `<button type="button" class="ds-pen" data-act="f:${esc(m.id)}" aria-label="Edit folder ${esc(m.name)}">✎</button>` : '')}</div>`;
+      }).join('');
+      if (drawerEdit) subBody += `<button type="button" class="ds-addsub" data-addsub="${esc(p.id)}">+ Sub-folder</button>`;
+      personRows += `<div class="ds-subs">${subBody}</div>`;
+    }
+    personRows += '</div>';
   });
+  if (personRows) x += `<div class="ds-sec ds-people">${personRows}</div>`;
   // 2.7.1: main names without any sub-folder (new profiles, or every folder moved away) were invisible here
   const bare = (S.persons || []).filter(p => { return !personFolders(p.id).length; });
   if (bare.length) x += `<div class="ds-sec"><div class="ds-sec-h"><span>👤</span>No sub-folders yet</div>${bare.map(p => { return `<div class="ds-prow"><button type="button" class="ds-row ds-main ds-bare" data-bare="${esc(p.id)}" data-lp="p:${esc(p.id)}"><i class="dot" style="background:${esc(p.color || '#999')}"></i><span class="ds-n">${esc(p.name)}</span><small class="ds-cnt">+ add</small></button></div>`; }).join('')}</div>`;
@@ -318,6 +488,10 @@ function renderDrawerScope() {
   const orphan = S.members.filter(m => { return !person(m.personId); });
   if (orphan.length) x += `<div class="ds-sec"><div class="ds-sec-h">📁 No main name</div>${orphan.map(m => { return `<div class="ds-prow"><button type="button" class="ds-row ds-subf" data-scope="f:${esc(m.id)}" data-cls="" data-lp="f:${esc(m.id)}"><span class="ds-n">${esc(m.name)}</span></button></div>`; }).join('')}</div>`;
   x += `<div class="ds-label ds-label2">Asset type</div><div class="ds-chips ds-cls">${viewClsList().map(c => { return `<button type="button" class="ds-chip${(clsFilter === c[0] ? ' on' : '')}" data-vcls="${c[0]}">${(c[0] ? c[1] : '🧩 All')}</button>`; }).join('')}</div>`;
+  const nIss = issueCount();
+  const nRec = typeof recordIssueCount === 'function' ? recordIssueCount() : 0;
+  let nNt = 0; try { nNt = notTradingList({}).length; } catch (e) { }
+  x += `<div class="ds-label ds-label2">Tools</div><div class="ds-tools ds-tools-grid"><button type="button" class="ds-tool" id="dsCheck"><span>🩺 Check accounts</span>${(nIss ? `<b>${nIss}</b>` : '')}</button><button type="button" class="ds-tool" id="dsFix"><span>🛠️ Fix records</span>${(nRec ? `<b>${nRec}</b>` : '')}</button><button type="button" class="ds-tool" id="dsManage"><span>👥 Manage profiles</span></button><button type="button" class="ds-tool" id="dsNotTrading"><span>💤 Not trading</span>${(nNt ? `<b>${nNt}</b>` : '')}</button></div>`;
   box.innerHTML = x;
   let lpFired = false;
   $$('[data-scope]', box).forEach(b => {

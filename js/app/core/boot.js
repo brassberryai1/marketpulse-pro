@@ -110,6 +110,7 @@ function boot() {
   initSidePanel();
   $('#menuBtn').onclick = () => { if (document.body.classList.contains('drawer-open')) closeDrawer(); else openPrimaryNav(); };
   $('#drawerMenuMode').onclick = () => { setDrawerMenuMode(!drawerGridMode); };
+  if (typeof bindMenuFind === 'function') bindMenuFind();
   const navFab = $('#navFab');if (navFab) navFab.onclick = e => { e.stopPropagation(); openNavFabMenu(); };
   const navFabMenu = $('#navFabMenu');if (navFabMenu) navFabMenu.onclick = e => {
       const b = e.target.closest('[data-navroute]'); if (!b) return;

@@ -349,18 +349,27 @@ function isinNameMismatch(h) {
   const mine = nameTokensOf(h.name);
   const theirs = nameTokensOf(owner);
   if (!mine.length || !theirs.length) return '';
-  const hit = mine.some(function(w) { return theirs.indexOf(w) >= 0; });
+  const hit = mine.some(function(w) {
+    return theirs.some(function(t) {
+      if (t === w) return true;
+      // Handle broker truncations (e.g. INFRASTRUC vs INFRASTRUCTURE, BEARING vs BEARINGS) while keeping short prefixes like SANCO vs SANCODE distinct.
+      return w.length >= 6 && t.length >= 6 && (t.indexOf(w) === 0 || w.indexOf(t) === 0);
+    });
+  });
   return hit ? '' : owner;
 }
 function suspectReason(h) {
   if (!h || h.type !== 'stock') return '';
-  const owner = isinNameMismatch(h);
-  if (owner) return 'its ISIN belongs to ' + owner + ', not ' + (h.name || 'this company');
   const isin = String(h.isin || '').trim().toUpperCase(), sym = String(h.symbol || '').trim().toUpperCase();
   if (!isin) return 'ISIN is missing';
   if (!/^IN[A-Z0-9]{9}\d$/.test(isin)) return 'ISIN ' + isin + ' is not in a valid format';
   const listed = isinForSymbol(sym);
   if (listed && listed !== isin) return 'ISIN does not match ' + sym + ' (exchange list has ' + listed + ')';
+  // If the exchange list confirms both the symbol and ISIN point to the same security, skip fuzzy name checks.
+  if (!(listed && listed === isin)) {
+    const owner = isinNameMismatch(h);
+    if (owner) return 'its ISIN belongs to ' + owner + ', not ' + (h.name || 'this company');
+  }
   const q = +h.qty || 0, avg = +h.avgPrice || 0, lp = +h.lastPrice || 0;
   if (!(q > 0)) return '';
   const inv = q * avg, val = q * lp;
@@ -368,19 +377,25 @@ function suspectReason(h) {
   if (inv > 0 && val > 20 * inv) return 'value is ' + Math.round(val / inv) + 'x what it cost';
   return '';
 }
-function suspectHoldings() { return (S.holdings || []).filter(function(h) { return !!suspectReason(h); }); }
-function suspectCardHtml() {
-  const list = suspectHoldings();
+function suspectHoldings(filterType) {
+  if (filterType && filterType !== 'all' && filterType !== 'stock') return [];
+  return (S.holdings || []).filter(function(h) { return !!suspectReason(h); });
+}
+function suspectCardHtml(filterType) {
+  const list = suspectHoldings(filterType);
   if (!list.length) return '';
   const body = list.map(function(h) {
-    return '<div class="list-item"><div class="grow"><div class="li-title">' + esc(C.stockName(h) || h.symbol || 'Holding') + ' <span class="badge">CHECK</span></div>'
-      + '<div class="li-sub">' + esc(h.symbol || '') + (h.isin ? ' · ' + esc(h.isin) : '') + ' · ' + esc(suspectReason(h)) + ' · tap to open and check the symbol and ISIN</div></div>'
+    return '<div class="list-item suspect-row" data-hid="' + esc(h.id) + '" role="button" tabindex="0"><div class="grow"><div class="li-title">' + esc(C.stockName(h) || h.symbol || 'Holding') + ' <span class="badge">CHECK</span></div>'
+      + '<div class="li-sub suspect-why">' + esc(h.symbol || '') + (h.isin ? ' · ' + esc(h.isin) : '') + ' · ' + esc(suspectReason(h)) + '</div></div>'
       + '<div class="li-right"><b>' + C.fmtINR((+h.qty || 0) * (+h.lastPrice || 0), 0) + '</b><span class="muted small">at that price</span></div></div>';
   }).join('');
-  return '<div class="card" style="padding:6px 14px;margin-top:10px;border-color:#b4541a"><h3>⚠️ ' + list.length + ' holding' + (list.length === 1 ? ' looks wrong' : 's look wrong') + ' '
-    + '<span class="muted small">check ISIN, symbol and price</span></h3>' + body
+  const openAttr = list.length <= 3 ? ' open' : '';
+  return '<div class="card suspect-card"><details class="suspect-details"' + openAttr + '>'
+    + '<summary class="suspect-sum"><span class="suspect-title">⚠️ ' + list.length + ' stock' + (list.length === 1 ? ' holding needs' : ' holdings need') + ' a check</span>'
+    + '<span class="muted small suspect-sub">ISIN, symbol or price · tap to ' + (list.length <= 3 ? 'hide' : 'view') + ' rows</span></summary>'
+    + '<div class="suspect-body">' + body
     // 7.67: the warning card also opens the tick list, so a wrong company is fixed by him, row by row
-    + '<div class="row" style="margin:8px 0 4px"><button type="button" class="btn sm ghost" data-isinfix="1">🆔 Check these rows\' ISINs</button></div></div>';
+    + '<div class="row" style="margin:10px 0 4px"><button type="button" class="btn sm ghost" data-isinfix="1">🆔 Check these rows\' ISINs</button></div></div></details></div>';
 }
 function nonTradingRows(rows) {
   // The test is the NSE bhavcopy, not the row: a scrip NSE did not trade today and that no quote reaches is not trading.
@@ -573,10 +588,12 @@ function renderHoldings(el, opts) {
   h += `<button class="chip${(holdFilter.pnl === 'gain' ? ' on' : '')}" data-pnl="gain">Gainers</button>`;
   h += `<button class="chip${(holdFilter.pnl === 'loss' ? ' on' : '')}" data-pnl="loss">Losers</button></div>`;
   h += shortCardHtml();   // 6.75: the count of holdings the app thinks are short, right at the top
-  h += suspectCardHtml();   // 7.62: a value 20x its cost is a suspect row, not a profit
+  const scopeCls = lock || holdFilter.cls || 'all';
+  const showIsinTools = scopeCls === 'all' || scopeCls === 'stock';
+  h += suspectCardHtml(scopeCls);   // 7.62 / 7.201: stock-only check so Mutual funds / FDs / Bonds never show equity warnings
   // 7.67: he asked to tick each ISIN change himself, so this opens the tick list; nothing is written here
-  const missIsin = (typeof isinMissing === 'function' ? isinMissing().length : 0);
-  const isinCheck = missIsin + (typeof suspectHoldings === 'function' ? suspectHoldings().length : 0);
+  const missIsin = showIsinTools && typeof isinMissing === 'function' ? isinMissing().length : 0;
+  const isinCheck = showIsinTools ? (missIsin + (typeof suspectHoldings === 'function' ? suspectHoldings(scopeCls).length : 0)) : 0;
   if (isinCheck && !comb && !pfOn) h += `<div class="row wrap gap" style="margin:8px 0"><button type="button" class="btn sm ghost" data-fillisin="1">🆔 Fix ISINs${(missIsin ? ` (${missIsin} missing)` : '')}</button><span class="small muted">the Screener reads a company by ISIN · you tick each row</span></div>`;
   // 7.191: the accounts view carries its own total card, so the strip, the donut and the split line stay out of it
   if (pfOn) { }

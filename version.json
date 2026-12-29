@@ -1,13 +1,19 @@
 {
- "version": "7.200",
+ "version": "7.202",
  "notes": [
-  "7.200: During NSE market hours, NSE-sourced prices now show the live snapshot age once it passes 30 minutes. The same shared source label covers phone and desktop screens, including cached quotes."
+  "7.202: Fixes the live market ticker bar right-edge fade and cutoff so percentages remain sharp and chips fit cleanly on desktop, fixes sidebar brand icon/text clipping and single-line encryption note, and keeps the desktop System & Data menu group ordered directly above its sub-items with clean topbar separation."
  ],
  "history": [
   {
+   "version": "7.201",
+   "notes": [
+    "7.201: Redesigns the drawer/sidebar menu and mobile Navigate sheet with card-style groups, 1-line subtitles, count pills, real expand arrows (▸/▾), and tree connector lines; simplifies Viewing folders into a person-first expandable tree with a compact Tools grid; and fixes Mutual funds showing false stock ISIN/name mismatch warnings by scoping suspect checks to stocks/all, trusting exchange-confirmed symbol+ISIN pairs, handling long-token broker truncations, and making warning rows collapsible, wrapped, and clickable."
+   ]
+  },
+  {
    "version": "7.200",
    "notes": [
-    "7.200: During NSE market hours, NSE-sourced prices now show the live snapshot age once it passes 30 minutes. The same shared source label covers phone and desktop screens, including cached quotes."
+    "7.200: Organizes all 27 screens into 6 clear menu groups (Home, My Portfolio, Family & Records, Market & News, Research & Tools, System & Data) in both Simple and Full menu modes, adds quick menu search in the sidebar and Navigate sheet, organizes all 64 js/app scripts into 5 domain subfolders (core, portfolio, market, research, system), and adds docs/FOLDER-MAP.md."
    ]
   },
   {

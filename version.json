@@ -1,9 +1,21 @@
 {
- "version": "7.199",
+ "version": "7.200",
  "notes": [
-  "7.199: Uses the built-in /api/proxy route on Node hosting instead of the rate-limited public CORS relay (r.jina.ai), fetches mutual fund NAVs from cached AMFI NAVAll.txt first, prevents temporary outages from blacklisting holdings in noprice, and bypasses service-worker caching for /api/ requests."
+  "7.200: During NSE market hours, NSE-sourced prices now show the live snapshot age once it passes 30 minutes. The same shared source label covers phone and desktop screens, including cached quotes."
  ],
  "history": [
+  {
+   "version": "7.200",
+   "notes": [
+    "7.200: During NSE market hours, NSE-sourced prices now show the live snapshot age once it passes 30 minutes. The same shared source label covers phone and desktop screens, including cached quotes."
+   ]
+  },
+  {
+   "version": "7.199",
+   "notes": [
+    "7.199: Uses the built-in /api/proxy route on Node hosting instead of the rate-limited public CORS relay (r.jina.ai), fetches mutual fund NAVs from cached AMFI NAVAll.txt first, prevents temporary outages from blacklisting holdings in noprice, and bypasses service-worker caching for /api/ requests."
+   ]
+  },
   {
    "version": "7.198",
    "notes": [

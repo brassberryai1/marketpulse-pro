@@ -1,8 +1,12 @@
-# MarketPulse Pro (web app) v7.203
+# MarketPulse Pro (web app) v7.204
 
 **MarketPulse Pro** · Portfolio tracker
 
 Family portfolio tracker (stocks, MFs, FDs, PPF/EPF/NPS…). Static PWA: all data stays in the browser on the device; optional account (2.9.0) keeps an encrypted copy in the user's own Google Drive (no server).
+
+## New in 7.204
+
+7.204: Upgrades the Menu / Navigate sheet (including Market & News and Research & Tools) to a clean StockEdge-style 4-column open icon grid with glossy 3D isometric blue and amber SVG icons, adds matching full-color 3D icons in the sidebar and drawer grid mode, and adds `js/app/portfolio/figures-7-203.js` to the offline service-worker precache.
 
 ## New in 7.203
 

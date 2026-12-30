@@ -193,6 +193,28 @@ function callsWorldStaleHtml(d) {
   return '<div class="cl-cov cl-stale">' + esc('The live read failed just now. Showing the last copy read on this device, from ' + callsFmtLong(d.asOf) + '. The Indian list is unaffected.') + '</div>';
 }
 
+// 7.210: two routes, in this order. First the page itself; if that host cannot be reached from this network - his phone
+// cannot reach it at all while the same URL answers from elsewhere - the free public relay the app already uses for NSE
+// and BSE quotes reads the same page and hands back its HTML, so the same parser reads it. Same source, same date, and
+// the screen says when the relay was the route. Nothing is stored in the build either way.
+var WORLD_RELAY = 'https://r.jina.ai/';
+function callsWorldRead() {
+  function parse(html, what) {
+    var d = callsParseWorld(html);
+    if (!d) throw new Error(what);
+    return d;
+  }
+  return fetch(WORLD_SRC_URL, { cache: 'no-cache' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(function (html) { CALLS.worldRoute = 'direct'; return parse(html, 'the page did not have the table it used to'); })
+    .catch(function (first) {
+      return fetch(WORLD_RELAY + WORLD_SRC_URL, { cache: 'no-cache', headers: { 'X-Return-Format': 'html' } })
+        .then(function (r) { if (!r.ok) throw new Error('relay HTTP ' + r.status); return r.text(); })
+        .then(function (html) { CALLS.worldRoute = 'relay'; return parse(html, 'the relay did not return the table'); })
+        .catch(function (second) { throw (first || second); });
+    });
+}
+
 function callsLoadWorld() {
   var today = callsWorldDay(), held = null;
   try { held = JSON.parse(localStorage.getItem(WORLD_CACHE_KEY) || 'null'); } catch (e) { held = null; }
@@ -204,11 +226,8 @@ function callsLoadWorld() {
     CALLS.worldErr = 'this browser cannot read another page';
     return Promise.resolve(null);
   }
-  return fetch(WORLD_SRC_URL, { cache: 'no-cache' })
-    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-    .then(function (html) {
-      var d = callsParseWorld(html);
-      if (!d) throw new Error('the page did not have the table it used to');
+  return callsWorldRead()
+    .then(function (d) {
       CALLS.world = d; CALLS.worldErr = '';
       try { localStorage.setItem(WORLD_CACHE_KEY, JSON.stringify(d)); } catch (e) { }
       return d;
@@ -612,7 +631,7 @@ function callsDrawWorld(main) {
         ? 'The live read failed just now. Nothing has been read on this device yet \u2014 tap Retry, or open a house\u2019s own site. The Indian list is unaffected.'
         : 'Reading the live list from ' + WORLD_SRC_NAME + '\u2026') + '</div>'
       + '<div class="cl-brokers cl-wrap">' + callsWorldTopChipsHtml([], CALLS.wbroker) + '</div>'
-      + '<div class="hint mt"><a href="' + WORLD_SRC_URL + '" target="_blank" rel="noopener">Open ' + WORLD_SRC_NAME + ' in a new tab</a></div>'
+      + '<div class="hint mt"><a class="cl-go" href="' + WORLD_SRC_URL + '" target="_blank" rel="noopener">Open ' + WORLD_SRC_NAME + ' in a new tab</a></div>'
       + '<div class="hint mt"><button type="button" class="btn sm" id="clWorldRetry">Retry the live read</button></div></div>';
     if (CALLS.wbroker) {
       x += '<div class="card cl-empty"><div class="hint">' + esc('Live feed is unavailable right now. Open India news for ' + CALLS.wbroker + ': ')
@@ -630,7 +649,7 @@ function callsDrawWorld(main) {
   x += '<div class="card cl-head"><b>Live calls \u00b7 World</b>' + callsWorldStaleHtml(d)
     + '<div class="hint">' + esc('Calls from the global houses on companies listed outside India, mostly the US. Every row names the firm, the analyst where the source names one, the date, and the target in the currency the source printed it in. Nothing here is our opinion.') + '</div>'
     + '<div class="cl-cov">' + esc(list.length + ' calls \u00b7 ' + brokers.length + ' houses \u00b7 ' + withTarget + ' with a published target') + '</div>'
-    + '<div class="cl-cov">' + esc('Read on this device on ' + callsFmtLong(d.readOn || d.asOf) + ' from ' + WORLD_SRC_NAME + '\u2019s public page, and read again the next day rather than on every open. Newest call in the list: ' + (list[0] ? callsFmtLong(list[0].date) : '\u2014') + '.') + '</div>'
+    + '<div class="cl-cov">' + esc('Read on this device on ' + callsFmtLong(d.readOn || d.asOf) + ' from ' + WORLD_SRC_NAME + '\u2019s public page' + (CALLS.worldRoute === 'relay' ? ' through the free public relay' : '') + ', and read again the next day rather than on every open. Newest call in the list: ' + (list[0] ? callsFmtLong(list[0].date) : '\u2014') + '.') + '</div>'
     + '<div class="cl-brokers cl-wrap">' + callsWorldTopChipsHtml(list, CALLS.wbroker) + '</div>'
     + '<div class="cl-filters">' + callsChips() + '</div>'
     + '<div class="cl-brokers cl-scroll">' + callsBrokerChips(list, CALLS.wbroker) + '</div>'

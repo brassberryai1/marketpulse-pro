@@ -1,9 +1,15 @@
 {
- "version": "7.209",
+ "version": "7.210",
  "notes": [
-  "7.209: One network blip is now one error report instead of dozens: a failed GET gets one short retry, and what still fails is held as a single line naming the window and the hosts. Answers that are not faults - an Upstox intraday-candle 400 for a key it does not list, and the websocket feed authorize refusing an Analytics Token - are no longer reported. Display and network only; no figure or data file is touched."
+  "7.210: The World read now has two routes: the page itself first, and when that host cannot be reached from the phone's network the free public relay the app already uses for NSE/BSE reads the same page as HTML for the same parser. Same source and date on screen, with the route named when it was the relay. The Analyst Ledger link takes the app's own link colour instead of the browser default blue."
  ],
  "history": [
+  {
+   "version": "7.209",
+   "notes": [
+    "7.209: One network blip is now one error report instead of dozens: a failed GET gets one short retry, and what still fails is held as a single line naming the window and the hosts. Answers that are not faults - an Upstox intraday-candle 400 for a key it does not list, and the websocket feed authorize refusing an Analytics Token - are no longer reported. Display and network only; no figure or data file is touched."
+   ]
+  },
   {
    "version": "7.208",
    "notes": [

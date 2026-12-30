@@ -1,9 +1,15 @@
 {
- "version": "7.210",
+ "version": "7.211",
  "notes": [
-  "7.210: The World read now has two routes: the page itself first, and when that host cannot be reached from the phone's network the free public relay the app already uses for NSE/BSE reads the same page as HTML for the same parser. Same source and date on screen, with the route named when it was the relay. The Analyst Ledger link takes the app's own link colour instead of the browser default blue."
+  "7.211: The Analyst Ledger link on the World tab takes the theme accent instead of the browser default blue. Style only."
  ],
  "history": [
+  {
+   "version": "7.210",
+   "notes": [
+    "7.210: The World read now has two routes: the page itself first, and when that host cannot be reached from the phone's network the free public relay the app already uses for NSE/BSE reads the same page as HTML for the same parser. Same source and date on screen, with the route named when it was the relay. The Analyst Ledger link takes the app's own link colour instead of the browser default blue."
+   ]
+  },
   {
    "version": "7.209",
    "notes": [

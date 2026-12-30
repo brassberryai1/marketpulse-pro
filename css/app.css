@@ -3478,3 +3478,5 @@ html, body { overscroll-behavior-x: none; }
 .nav-route-search .nav-grp-hint { margin-left: 0; }
 .menu-find-empty { padding: 12px 14px; text-align: center; }
 .side-rail .menu-find-wrap { display: none; }
+/* 7.206: the line that says a failed live read is showing the bundled copy. Amber, so it reads as a notice, not a figure. */
+.cl-stale { color: #e8a21c; font-weight: 600; }

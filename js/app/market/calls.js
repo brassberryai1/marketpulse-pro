@@ -179,21 +179,18 @@ function callsParseWorld(html, docFor) {
 }
 
 // 7.206: a failed read never leaves a dead screen. The last good read on this device is used first, then the dated
-// copy bundled with the app; the screen says which one it is showing and from when. Nothing is invented.
+// copy read on this device; the screen says which one it is showing and from when. Nothing is invented.
 function callsWorldFallback(reason) {
   CALLS.worldErr = reason || 'the page could not be reached';
   CALLS.worldStale = '';
   var held = null;
   try { held = JSON.parse(localStorage.getItem(WORLD_CACHE_KEY) || 'null'); } catch (e) { held = null; }
   if (held && held.calls && held.calls.length) { CALLS.world = held; CALLS.worldStale = 'device'; return held; }
-  var snap = (typeof window !== 'undefined') ? window.WORLD_SNAPSHOT : null;
-  if (snap && snap.calls && snap.calls.length) { CALLS.world = snap; CALLS.worldStale = 'bundle'; return snap; }
   return null;
 }
 function callsWorldStaleHtml(d) {
   if (!CALLS.worldStale) return '';
-  var how = CALLS.worldStale === 'device' ? 'the last copy read on this device' : 'the dated copy bundled with the app';
-  return '<div class="cl-cov cl-stale">' + esc('The live read failed just now (' + (CALLS.worldErr || 'no reason given') + '). Showing ' + how + ': data as of ' + callsFmtLong(d.asOf) + '. The Indian list is unaffected.') + '</div>';
+  return '<div class="cl-cov cl-stale">' + esc('The live read failed just now. Showing the last copy read on this device, from ' + callsFmtLong(d.asOf) + '. The Indian list is unaffected.') + '</div>';
 }
 
 function callsLoadWorld() {
@@ -612,10 +609,11 @@ function callsDrawWorld(main) {
   if (!d) {
     x += '<div class="card cl-head"><b>Live calls \u00b7 World</b>' + callsWorldStaleHtml(d)
       + '<div class="hint">' + esc(CALLS.worldErr
-        ? 'The live global table could not be read on this device just now (' + CALLS.worldErr + '). This device has no saved copy of that table yet, so there is nothing older to show. The Indian list is unaffected.'
+        ? 'The live read failed just now. Nothing has been read on this device yet \u2014 tap Retry, or open a house\u2019s own site. The Indian list is unaffected.'
         : 'Reading the live list from ' + WORLD_SRC_NAME + '\u2026') + '</div>'
       + '<div class="cl-brokers cl-wrap">' + callsWorldTopChipsHtml([], CALLS.wbroker) + '</div>'
-      + '<div class="hint mt"><a href="' + WORLD_SRC_URL + '" target="_blank" rel="noopener">Open ' + WORLD_SRC_NAME + ' in a new tab</a></div></div>';
+      + '<div class="hint mt"><a href="' + WORLD_SRC_URL + '" target="_blank" rel="noopener">Open ' + WORLD_SRC_NAME + ' in a new tab</a></div>'
+      + '<div class="hint mt"><button type="button" class="btn sm" id="clWorldRetry">Retry the live read</button></div></div>';
     if (CALLS.wbroker) {
       x += '<div class="card cl-empty"><div class="hint">' + esc('Live feed is unavailable right now. Open India news for ' + CALLS.wbroker + ': ')
         + '<a href="' + esc(callsWorldNewsUrl(CALLS.wbroker)) + '" target="_blank" rel="noopener">' + esc(CALLS.wbroker) + ' India calls \u2197</a></div></div>';
@@ -652,7 +650,7 @@ function callsDrawWorld(main) {
   var noPrice = rows.filter(function (c) { return c.target && callsPriceWorld(c) === null; }).length;
   x += '<div class="card"><div class="hint">' + esc('What this screen does not have, and why: no global house\'s call on an Indian share inside the table above. Those are published as news articles, so use the India calls links above for Moneycontrol, ET Markets, CNBC-TV18 and NDTV Profit.') + '</div>'
     + (noPrice ? '<div class="hint mt">' + esc(noPrice + ' of these ' + rows.length + ' have no live price on this device yet, so their upside is left blank rather than borrowed from a website.') + '</div>' : '')
-    + '<div class="hint mt">' + esc('Read on this device from ' + WORLD_SRC_NAME + '\u2019s public page, which is linked on every row. When the live read fails, the app shows the dated copy bundled with it and says so.') + '</div></div>';
+    + '<div class="hint mt">' + esc('Read on this device from ' + WORLD_SRC_NAME + '\u2019s public page, which is linked on every row. When the live read fails, the app shows the last copy read on this device and says so.') + '</div></div>';
 
   main.innerHTML = x;
   callsWire(main);

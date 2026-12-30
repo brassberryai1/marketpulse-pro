@@ -1,9 +1,15 @@
 {
- "version": "7.207",
+ "version": "7.208",
  "notes": [
-  "7.207: Every global house on the World tab now carries an Open link to its own official site, and the line that says a failed live read is showing the dated copy now appears on the populated list as well as the empty state, so old data can never sit there unlabelled. Nothing is read from those house sites; the link is the fallback."
+  "7.208: The bundled copy of the World table is out of the repo. A failed live read now shows the last copy read on this device with its date, or - when this device has never read it - the house list with an Open link to each house's own site and a Retry. Nothing from the aggregator page is stored in the build."
  ],
  "history": [
+  {
+   "version": "7.207",
+   "notes": [
+    "7.207: Every global house on the World tab now carries an Open link to its own official site, and the line that says a failed live read is showing the dated copy now appears on the populated list as well as the empty state, so old data can never sit there unlabelled. Nothing is read from those house sites; the link is the fallback."
+   ]
+  },
   {
    "version": "7.206",
    "notes": [

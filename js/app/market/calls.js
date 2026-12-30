@@ -29,26 +29,26 @@ var WORLD_CACHE_KEY = 'fp_calls_world_v1';
 // Note: global houses publish India calls primarily via news feeds (Moneycontrol, ET Markets, CNBC-TV18, NDTV Profit),
 // not free public tables, so every house card links to a live India-filtered news search and never fabricates calls.
 var CALLS_WORLD_TOP = [
-  { name: 'Jefferies', region: 'USA', match: /jefferies/i },
-  { name: 'Nomura', region: 'Japan', match: /nomura/i },
-  { name: 'Goldman Sachs', region: 'USA', match: /goldman/i },
-  { name: 'Morgan Stanley', region: 'USA', match: /morgan stanley/i },
-  { name: 'CLSA', region: 'Hong Kong', match: /\bclsa\b/i },
-  { name: 'J.P. Morgan', region: 'USA', match: /j\.?\s*p\.?\s*morgan|jpmorgan/i },
-  { name: 'Citi', region: 'USA', note: 'Citigroup', match: /\bciti\b|citigroup/i },
-  { name: 'UBS', region: 'Switzerland', note: 'Credit Suisse merged into UBS', match: /\bubs\b|credit suisse/i },
-  { name: 'Macquarie', region: 'Australia', match: /macquarie/i },
-  { name: 'BofA Securities', region: 'USA', note: 'Bank of America', match: /bofa|bank of america|merrill/i },
-  { name: 'HSBC', region: 'UK / Hong Kong', match: /\bhsbc\b/i },
-  { name: 'Bernstein', region: 'USA', match: /bernstein/i }
+  { name: 'Jefferies', site: 'https://www.jefferies.com/', region: 'USA', match: /jefferies/i },
+  { name: 'Nomura', site: 'https://www.nomura.com/', region: 'Japan', match: /nomura/i },
+  { name: 'Goldman Sachs', site: 'https://www.goldmansachs.com/', region: 'USA', match: /goldman/i },
+  { name: 'Morgan Stanley', site: 'https://www.morganstanley.com/', region: 'USA', match: /morgan stanley/i },
+  { name: 'CLSA', site: 'https://www.clsa.com/', region: 'Hong Kong', match: /\bclsa\b/i },
+  { name: 'J.P. Morgan', site: 'https://www.jpmorgan.com/', region: 'USA', match: /j\.?\s*p\.?\s*morgan|jpmorgan/i },
+  { name: 'Citi', site: 'https://www.citigroup.com/', region: 'USA', note: 'Citigroup', match: /\bciti\b|citigroup/i },
+  { name: 'UBS', site: 'https://www.ubs.com/', region: 'Switzerland', note: 'Credit Suisse merged into UBS', match: /\bubs\b|credit suisse/i },
+  { name: 'Macquarie', site: 'https://www.macquarie.com/', region: 'Australia', match: /macquarie/i },
+  { name: 'BofA Securities', site: 'https://business.bofa.com/', region: 'USA', note: 'Bank of America', match: /bofa|bank of america|merrill/i },
+  { name: 'HSBC', site: 'https://www.hsbc.com/', region: 'UK / Hong Kong', match: /\bhsbc\b/i },
+  { name: 'Bernstein', site: 'https://www.bernstein.com/', region: 'USA', match: /bernstein/i }
 ];
 var CALLS_WORLD_MORE = [
-  { name: 'Investec', region: 'UK / South Africa', note: 'Active on midcaps & financials', match: /investec/i },
-  { name: 'BNP Paribas', region: 'France', match: /bnp\s*paribas/i },
-  { name: 'Barclays', region: 'UK', match: /barclays/i },
-  { name: 'Deutsche Bank', region: 'Germany', match: /deutsche/i },
-  { name: 'Daiwa', region: 'Japan', match: /daiwa/i },
-  { name: 'Société Générale', region: 'France', match: /soci[eé]t[eé]\s*g[eé]n[eé]rale|socgen/i }
+  { name: 'Investec', site: 'https://www.investec.com/', region: 'UK / South Africa', note: 'Active on midcaps & financials', match: /investec/i },
+  { name: 'BNP Paribas', site: 'https://group.bnpparibas/en/', region: 'France', match: /bnp\s*paribas/i },
+  { name: 'Barclays', site: 'https://home.barclays/', region: 'UK', match: /barclays/i },
+  { name: 'Deutsche Bank', site: 'https://www.db.com/', region: 'Germany', match: /deutsche/i },
+  { name: 'Daiwa', site: 'https://www.daiwa-grp.jp/english/', region: 'Japan', match: /daiwa/i },
+  { name: 'Société Générale', site: 'https://www.societegenerale.com/en', region: 'France', match: /soci[eé]t[eé]\s*g[eé]n[eé]rale|socgen/i }
 ];
 var CALLS_WORLD_ALL = CALLS_WORLD_TOP.concat(CALLS_WORLD_MORE);
 
@@ -87,6 +87,7 @@ function callsWorldHouseRowHtml(h, list, active) {
     + '<div class="cl-main"><div class="cl-name">' + esc(h.name) + '</div>'
     + '<div class="cl-meta">' + esc(meta) + '</div></div>'
     + '<div class="cl-wacts">' + filterBtn
+    + (h.site ? '<a class="cl-go" href="' + esc(h.site) + '" target="_blank" rel="noopener" title="Open ' + esc(h.name) + '\u2019s own site">Open \u2197</a>' : '')
     + '<a class="cl-go" href="' + esc(callsWorldNewsUrl(h.name)) + '" target="_blank" rel="noopener">India calls \u2197</a></div></div>';
 }
 function callsWorldTopChipsHtml(list, active) {
@@ -628,7 +629,7 @@ function callsDrawWorld(main) {
   if (CALLS.wbroker) rows = rows.filter(function (c) { return callsWorldMatchesHouse(c, CALLS.wbroker); });
   var withTarget = list.filter(function (c) { return c.target; }).length;
   var brokers = callsBrokers(list);
-  x += '<div class="card cl-head"><b>Live calls \u00b7 World</b>'
+  x += '<div class="card cl-head"><b>Live calls \u00b7 World</b>' + callsWorldStaleHtml(d)
     + '<div class="hint">' + esc('Calls from the global houses on companies listed outside India, mostly the US. Every row names the firm, the analyst where the source names one, the date, and the target in the currency the source printed it in. Nothing here is our opinion.') + '</div>'
     + '<div class="cl-cov">' + esc(list.length + ' calls \u00b7 ' + brokers.length + ' houses \u00b7 ' + withTarget + ' with a published target') + '</div>'
     + '<div class="cl-cov">' + esc('Read on this device on ' + callsFmtLong(d.readOn || d.asOf) + ' from ' + WORLD_SRC_NAME + '\u2019s public page, and read again the next day rather than on every open. Newest call in the list: ' + (list[0] ? callsFmtLong(list[0].date) : '\u2014') + '.') + '</div>'

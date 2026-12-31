@@ -1,4 +1,4 @@
-# MarketPulse Pro (web app) v7.212
+# MarketPulse Pro (web app) v7.213
 
 **MarketPulse Pro** · Portfolio tracker
 

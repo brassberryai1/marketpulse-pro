@@ -267,7 +267,7 @@ function saveCache() {
       if (!ok) return writeCacheLocal(light);
       // 7.163: when the large store cannot be written, the bulky part is simply not kept - it is fetched again.
       // Writing it into localStorage (as before) is what pushed this site's shared 5 MB over the edge.
-      return cacheDb('readwrite', st => st.put(JSON.parse(JSON.stringify(heavy)), 'heavy')).then(() => writeCacheLocal(light), () => writeCacheLocal(light));
+      return cacheDb('readwrite', st => st.put(heavy, 'heavy')).then(() => writeCacheLocal(light), () => writeCacheLocal(light));
     });
   }, 300);
 }
@@ -416,10 +416,12 @@ function webTtl(url) {
   if (/getQouteSearch/.test(url)) return 24 * 3600000;
   return 0;
 }
-function yahoo(path, pri) {
+function yahoo(path, pri, hostIdx) {
   const o = pri ? { pri: true } : null;
-  return httpGet(`https://query1.finance.yahoo.com${path}`, null, o).catch(() => {
-    return httpGet(`https://query2.finance.yahoo.com${path}`, null, o);
+  const h1 = (hostIdx & 1) ? 'query2' : 'query1';
+  const h2 = (hostIdx & 1) ? 'query1' : 'query2';
+  return httpGet(`https://${h1}.finance.yahoo.com${path}`, null, o).catch(() => {
+    return httpGet(`https://${h2}.finance.yahoo.com${path}`, null, o);
   });
 }
 function pool(items, n, fn) {

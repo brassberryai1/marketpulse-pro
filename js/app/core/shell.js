@@ -815,7 +815,7 @@ function tableHtml(id, cols, items, opts) {
   if (opts.limit) list = list.slice(0, opts.limit);
   const sortable = cols.filter(c => { return c.v; });
   let h = sortable.length > 1 ? `<div class="tbl-sort"><button type="button" class="chip" data-tsort="${esc(id)}">⇅ ${stripTags(col.label)}${(st.dir === 'asc' ? ' ↑' : ' ↓')}</button></div>` : '';
-  h += `<div class="tbl-wrap cardwrap"><table class="tbl cardify" data-tbl="${esc(id)}"><thead><tr>`;
+  h += `<div class="tbl-wrap cardwrap${(opts.card ? ' rp-tbl-wrap' : '')}"><table class="tbl cardify" data-tbl="${esc(id)}"><thead><tr>`;
   cols.forEach(c => { h += `<th class="${(c.num ? 'num ' : '')}${(c.hideSm ? 'hide-sm ' : '')}${(c.v ? 'sortable' : '')}${(st.k === c.k ? ' on' : '')}"${(c.v ? ` data-sort="${c.k}"` : '')}>${c.label}${(st.k === c.k ? (st.dir === 'asc' ? ' ▲' : ' ▼') : '')}</th>`; });
   h += '</tr></thead><tbody>';
   if (!list.length) h += `<tr><td colspan="${cols.length}" class="muted" style="text-align:center;padding:18px">${esc(opts.empty || 'Nothing to show')}</td></tr>`;
@@ -825,14 +825,27 @@ function tableHtml(id, cols, items, opts) {
   });
   if (opts.foot) { let fi = 0; h += `<tr class="tfoot">${opts.foot.replace(/<td/g, () => { const c = cols[fi++]; return c ? `<td data-label="${esc(stripTags(c.label))}"` : '<td'; })}</tr>`; }
   h += '</tbody></table></div>';
-  // 7.190: the same rows as cards for a phone, beside the table rather than instead of it
-  if (repPhone()) {
+  if (opts.card) {
+    h += `<div class="rp-cards" data-rpcards="${esc(id)}">`;
+    h += list.length ? list.map(opts.card).join('') : `<div class="muted" style="text-align:center;padding:18px">${esc(opts.empty || 'Nothing to show')}</div>`;
+    if (opts.footCard) h += opts.footCard;
+    h += '</div>';
+  } else if (repPhone()) {
+    // 7.190: the same rows as cards for a phone, beside the table rather than instead of it
     h = h.replace('<div class="tbl-wrap cardwrap"><table class="tbl cardify"', '<div class="tbl-wrap cardwrap rep-table"><table class="tbl cardify"');
     h += '<div class="rep-cards">' + (list.length ? list.map(it => { return repCardHtml(it, cols, opts); }).join('') : `<div class="rep-card"><div class="rc-l1"><span class="rc-t muted">${esc(opts.empty || 'Nothing to show')}</span></div></div>`) + '</div>';
   }
   return h;
 }
-function stripTags(s) { return new DOMParser().parseFromString(String(s), 'text/html').body.textContent; } // DOMParser does not run scripts or load images
+var _stripMemo = {};
+function stripTags(s) {
+  const k = String(s);
+  if (k.indexOf('<') < 0 && k.indexOf('&') < 0) return k;
+  if (_stripMemo[k] !== undefined) return _stripMemo[k];
+  const txt = new DOMParser().parseFromString(k, 'text/html').body.textContent || '';
+  if (Object.keys(_stripMemo).length < 500) _stripMemo[k] = txt;
+  return txt;
+} // DOMParser does not run scripts or load images
 // 4.25: every report table gets CSV / Excel buttons (exports the rows as shown, in the current sort order)
 function tableRowsOf(tbl) {
   const cellText = td => { return Array.prototype.map.call(td.childNodes, n => { return (n.textContent || '').replace(/\s+/g, ' ').trim(); }).filter(Boolean).join(' · '); };
@@ -890,8 +903,9 @@ function bindTables(el, rerender) {
     };
   });
   $$('tr[data-sym], .rep-card[data-sym]', el).forEach(tr => { tr.onclick = () => { openStockBySym(tr.getAttribute('data-sym')); }; });
-  $$('tr[data-pf]', el).forEach(tr => { tr.onclick = () => { openPortfolioReport(tr.getAttribute('data-pf')); }; });
-  $$('tr[data-id]', el).forEach(tr => { tr.onclick = () => { openHolding(tr.getAttribute('data-id')); }; });
+  $$('.hcard[data-sym]', el).forEach(tr => { tr.onclick = () => { openStockBySym(tr.getAttribute('data-sym')); }; });
+  $$('tr[data-pf], .hcard[data-pf], .rep-card[data-pf]', el).forEach(tr => { tr.onclick = () => { openPortfolioReport(tr.getAttribute('data-pf')); }; });
+  $$('tr[data-id], .hcard[data-id], .rep-card[data-id]', el).forEach(tr => { tr.onclick = () => { openHolding(tr.getAttribute('data-id')); }; });
 }
 function openStockBySym(ys) {
   const h = S.holdings.filter(x => { return x.type === 'stock' && C.yahooSymbol(x.symbol, x.exchange) === ys && inScope(x.memberId); })[0] ||

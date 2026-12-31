@@ -1232,7 +1232,7 @@ function showUnpriced() {
     if (!grouped) rows.forEach(r => { x += rowHtml(r); });
     // 7.127: this is the ONLY place their prices are looked up. An ordinary refresh skips them, so the portfolio refresh
     // gets faster and quieter, and a deliberate check here is the only thing that asks the sources about them again.
-    x += '<div class="row gap wrap mt"><button type="button" class="btn sm" data-unprefresh="1">' + (rows.length ? 'Check these ' + rows.length + ' again' : 'Check again') + '</button><button type="button" class="btn ghost sm" data-unpcopy="1">Copy this list</button></div>'
+    x += '<div class="row gap wrap mt"><button type="button" class="btn sm" data-unprefresh="1">' + (rows.length ? 'Check these ' + rows.length + ' again' : 'Check again') + '</button><button type="button" class="btn ghost sm" data-unpcopy="1">Copy list</button><button type="button" class="btn ghost sm" data-unpshare="1">📤 Send / share</button><button type="button" class="btn ghost sm" data-unpcsv="1">⬇ CSV</button></div>'
       + '<p class="hint">An ordinary refresh does not ask about these: their prices are looked up only when you press the button above. A holding that answers gets its live price; one that does not stays here, counted at its cost.</p></div>';
     body.innerHTML = x;
     const rf2 = $('[data-unprefresh]', body);
@@ -1244,14 +1244,34 @@ function showUnpriced() {
         else done();
       } catch (e) { done(); }
     };
+    const reportText = () => 'MarketPulse Pro · Missing data report (' + rows.length + ')\n' + rows.map(line).join('\n');
     const cp = $('[data-unpcopy]', body);
     if (cp) cp.onclick = () => {
-      const txt = 'MarketPulse Pro · holdings without a live price\n' + rows.map(line).join('\n');
+      const txt = reportText();
       const done = () => { try { toast('List copied'); } catch (e) { } };
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, () => { fallbackCopy(txt); done(); });
         else { fallbackCopy(txt); done(); }
       } catch (e) { fallbackCopy(txt); done(); }
+    };
+    const sh = $('[data-unpshare]', body);
+    if (sh) sh.onclick = () => {
+      const txt = reportText();
+      if (navigator.share) { navigator.share({ title: 'MarketPulse Pro · Missing data report', text: txt }).catch(() => { }); return; }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast('Report copied to share'), () => { fallbackCopy(txt); toast('Report copied to share'); });
+        else { fallbackCopy(txt); toast('Report copied to share'); }
+      } catch (e) { fallbackCopy(txt); toast('Report copied to share'); }
+    };
+    const csvBtn = $('[data-unpcsv]', body);
+    if (csvBtn) csvBtn.onclick = () => {
+      const hdr = ['Symbol', 'Name', 'Folder', 'Last Price', 'Source', 'Reason'];
+      const escCsv = v => { const s = String(v || ''); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+      const out = [hdr.map(escCsv).join(',')].concat(rows.map(r => {
+        const h = r.h || {};
+        return [C.stockLabel(h) || h.symbol || '', r.name || '', r.member || '', (isFinite(+r.m.price) && +r.m.price > 0 ? +r.m.price : ''), srcWord(r.m.priceSource), whyOf(r)].map(escCsv).join(',');
+      })).join('\r\n');
+      saveFile('MarketPulse-Missing-Data-' + isoDay(new Date()) + '.csv', 'text/csv;charset=utf-8', '\ufeff' + out);
     };
   });
   function fallbackCopy(txt) {

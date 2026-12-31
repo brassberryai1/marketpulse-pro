@@ -880,14 +880,16 @@ function refreshAll(opts) {
     syms = syms.filter(s => !CACHE.noprice[s]);
   }
   if (WEB) {
-    // respect cache lifetimes: 5 min in market hours, 15 min otherwise; a manual refresh still skips quotes < 20 s old
+    // respect cache lifetimes in market hours; once settled after 15:45 IST, keep until next trading open
     const ttl = opts.force ? 20000 : quoteTtl();
-    syms = syms.filter(s => { const q = CACHE.quotes[s]; return !q || !q.ts || Date.now() - q.ts > ttl; });
+    syms = syms.filter(s => !quoteFresh(CACHE.quotes[s], opts.force, ttl));
   }
   let codes = {}; S.holdings.forEach(h => { if (h.type === 'mf' && h.schemeCode) codes[h.schemeCode] = 1; });
   codes = Object.keys(codes);
-  const navCodes = codes.filter(c => { const n = CACHE.navs[c]; return opts.force || !n || Date.now() - n.ts > 3 * 3600000; });
+  const pollEnd = !C.isPollWindow() ? C.lastPollEnd() : 0;
+  const navCodes = codes.filter(c => { const n = CACHE.navs[c]; return opts.force || !n || (pollEnd ? n.ts < pollEnd : Date.now() - n.ts > 3 * 3600000); });
   if (!syms.length && !navCodes.length) {
+    if (!opts.force && pollEnd && CACHE.lastRefresh >= pollEnd) return Promise.resolve();
     if (opts.force && !exchangeDue(true).length && !liveDue(true).length) toast('Nothing to refresh');
     else if ((exchangeDue(opts.force).length || liveDue(opts.force).length) && !refreshing) { refreshing = true; $('#btnRefresh').classList.add('spin'); return refreshLive(opts.force).catch(() => { }).then(() => { return refreshExchange(opts.force); }).catch(() => { }).then(() => { refreshing = false; $('#btnRefresh').classList.remove('spin'); saveCache(); render(true); if (window.checkPriceAlerts) checkPriceAlerts(); if (opts.force) toast('Live prices updated'); }); }
     return Promise.resolve();
@@ -906,8 +908,7 @@ function refreshAll(opts) {
     const ttl = opts.force ? 20000 : quoteTtl();
     let rest = sourceWanted('yahoo') ? syms.filter(s => {
       if (priced.indexOf(s) >= 0) return false;
-      const q = CACHE.quotes[s];
-      return !q || !q.ts || Date.now() - q.ts > ttl;
+      return !quoteFresh(CACHE.quotes[s], opts.force, ttl);
     }) : [];
     // 6.52: on automatic refreshes, skip symbols that failed Yahoo within the last 10 minutes so dead/unmapped symbols do not stall every refresh
     if (!opts.force && CACHE.noprice) {

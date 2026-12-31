@@ -100,12 +100,17 @@ function ensureAvgVol(force) {
   if (avgVolJob) return avgVolJob;
   CACHE.avgVol = CACHE.avgVol || {};
   const today = istDayKey();
-  const syms = stockSymbols().filter(sy => { const v = CACHE.avgVol[sy]; return force || !v || istDayKey(v.ts) !== today; });
+  const pollEnd = !C.isPollWindow() ? C.lastPollEnd() : 0;
+  const syms = stockSymbols().filter(sy => {
+    if (!force && CACHE.noprice && CACHE.noprice[sy]) return false;
+    const v = CACHE.avgVol[sy];
+    return force || !v || (istDayKey(v.ts) !== today && !(pollEnd && v.ts >= pollEnd));
+  });
   if (!syms.length) return Promise.resolve();
   const batches = []; for (let i = 0; i < syms.length; i += 20) batches.push(syms.slice(i, i + 20));
   function miss(b) { b.forEach(sy => { if (!CACHE.avgVol[sy]) CACHE.avgVol[sy] = { ts: Date.now(), avg: null, bars: 0 }; else CACHE.avgVol[sy].ts = Date.now(); }); }
-  avgVolJob = pool(batches, 2, b => {
-    return yahoo(`/v7/finance/spark?symbols=${b.map(encodeURIComponent).join(',')}&range=3mo&interval=1d`).then(t => {
+  avgVolJob = pool(batches, 2, (b, idx) => {
+    return yahoo(`/v7/finance/spark?symbols=${b.map(encodeURIComponent).join(',')}&range=3mo&interval=1d`, false, idx).then(t => {
       const m = A.parseAvgVolume(t);
       b.forEach(sy => { const v = m[sy]; CACHE.avgVol[sy] = v && v.avg > 0 ? { ts: Date.now(), avg: v.avg, bars: v.bars } : { ts: Date.now(), avg: null, bars: 0 }; });
     }, () => { miss(b); });
@@ -237,7 +242,7 @@ function renderReports(el) {
   let x = `<div class="chips rp-chips">${RP_SECTIONS.map(s => { return `<button class="chip${(rpSec === s[0] ? ' on' : '')}" data-rp="${s[0]}">${s[1]}</button>`; }).join('')}</div>`;
   const pinned = spItems().indexOf(`rp:${rpSec}`) >= 0;
   const rm = RP_META[rpSec] || ['📊', rpSec];
-  x += `<div class="rp-pinbar"><span class="muted small">${rm[0]} ${esc(rm[1])}</span><button type="button" class="btn sm ghost${(pinned ? ' on' : '')}" id="rpPin" data-pin="rp:${esc(rpSec)}">${(pinned ? '📌 In side panel' : '📌 Add to side panel')}</button></div>`;
+  x += `<div class="rp-pinbar"><span class="muted small">${rm[0]} ${esc(rm[1])}</span><span class="row gap"><button type="button" class="btn sm ghost" data-act="unpriced">⚠ Missing data</button><button type="button" class="btn sm ghost${(pinned ? ' on' : '')}" id="rpPin" data-pin="rp:${esc(rpSec)}">${(pinned ? '📌 In side panel' : '📌 Add to side panel')}</button></span></div>`;
   x += `<div class="rp-status">${priceStatusHtml(t, true)}`;
   if (statsProgress && !mfMode) x += `<div class="pstat" id="statsProg">📈 Loading 52-week / all-time data <span>${statsProgress.done} / ${statsProgress.total}</span><div class="prog"><i style="width:${(statsProgress.done / statsProgress.total * 100).toFixed(0)}%"></i></div></div>`;
   // 6.53: every number in this line comes from the rows in view; a filtered count next to an unfiltered folder total read as "0 stocks across 17 folders"

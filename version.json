@@ -1,9 +1,15 @@
 {
- "version": "7.213",
+ "version": "7.214",
  "notes": [
-  "7.213: Faster boot, NSE-first quote refresh, parallel Yahoo queries, smooth table/card rendering, and 4-line report cards on phones."
+  "7.214: Skip redundant post-close and weekend/holiday fetches once settled after 15:45 IST, speed up Reports, and add Share/CSV to Missing Data report."
  ],
  "history": [
+  {
+   "version": "7.213",
+   "notes": [
+    "7.213: Faster boot, NSE-first quote refresh, parallel Yahoo queries, smooth table/card rendering, and 4-line report cards on phones."
+   ]
+  },
   {
    "version": "7.212",
    "notes": [

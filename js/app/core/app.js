@@ -405,6 +405,15 @@ function refreshMinutes() { const v = String((typeof S !== 'undefined' && S && S
 // the installed app keeps its own 60 s cache, which is now the web default too, so phone and laptop behave the same.
 // A closed market never polls: the automatic refresh only runs while the exchange is open, so this only sets market hours.
 function quoteTtl() { const mins = refreshMinutes(); return C.isPollWindow() ? (WEB ? mins * 60000 : 60000) : 15 * 60000; } // 4.20: Settings > Behaviour > Refresh speed
+function quoteFresh(q, force, ttl) {
+  if (!q || !q.ts) return false;
+  if (force) return Date.now() - q.ts < 20000;
+  if (!C.isPollWindow()) {
+    const end = C.lastPollEnd();
+    if (end && q.ts >= end) return true;
+  }
+  return Date.now() - q.ts < (ttl != null ? ttl : quoteTtl());
+}
 function webTtl(url) {
   if (/news\.google\.com/.test(url)) return 3 * 3600000;
   if (/\/v8\/finance\/chart\/[^?]*\?range=5d&interval=5m/.test(url)) return C.isMarketOpen() ? 60000 : 10 * 60000; // 2.19.3: Home hero chart
